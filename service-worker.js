@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nini-adventures-v23';
+const CACHE_NAME = 'nini-adventures-v25';
 const CACHE_PREFIX = 'nini-adventures-';
 const APP_ASSETS = [
     './',
@@ -6,11 +6,16 @@ const APP_ASSETS = [
     './manifest.webmanifest',
     './style.css',
     './navigation-jeux.js',
+    './titre-demarrage.js',
+    './assets/fonts/LuckiestGuy-Regular.ttf',
+    './assets/fonts/LilitaOne-Regular.ttf',
     './nini-bubulles.js',
     './nini-jump.js',
     './nini-tetris.js',
     './music/Tetrisou.mp3',
     './assets/nini-tetris-matin.png',
+    './assets/nini-depart.png',
+    './assets/nini-page-haut.png',
     './assets/nini-tetris-jour.png',
     './assets/nini-tetris-emotions.png',
     './assets/combo/combo1.mp3',

@@ -8173,3 +8173,217 @@ body #jeu-tetris #tetris-message-nini { margin: 0; font-size: 11px; line-height:
         font-size: 24px;
     }
 }
+
+
+/* =====================================================
+   Fonds animés : écran de démarrage et en-tête
+===================================================== */
+
+body .ecran-demarrage {
+    background: #0f0a1e;
+    animation: none;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+body .ecran-demarrage::before,
+body .ecran-demarrage::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+}
+
+body .ecran-demarrage::before {
+    inset: -6%;
+    background: url("assets/nini-depart.png") center / cover no-repeat;
+    animation: niniDeriveDepart 26s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+body .ecran-demarrage::after {
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(10, 5, 25, 0.55), rgba(10, 5, 25, 0.1) 70%);
+}
+
+@keyframes niniDeriveDepart {
+    from { transform: scale(1.02) translate(-1.5%, -1%); }
+    to   { transform: scale(1.12) translate(1.5%, 1%); }
+}
+
+body .nini-header {
+    background: #1b1030;
+    isolation: isolate;
+    min-height: clamp(58px, 8vh, 96px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+body .nini-header::before {
+    inset: 0 -5%;
+    top: 0;
+    left: -5%;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    opacity: 1;
+    z-index: -1;
+    background: url("assets/nini-page-haut.png") 50% 30% / cover no-repeat;
+    animation: niniDeriveHaut 20s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+body .nini-header::after {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    opacity: 1;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(10, 5, 25, 0.2), rgba(10, 5, 25, 0.5));
+}
+
+body .nini-header h1,
+body .nini-header .header-logo {
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 2px 12px rgba(10, 5, 25, 0.85);
+}
+
+@keyframes niniDeriveHaut {
+    from { transform: scale(1.02) translateX(-2%); }
+    to   { transform: scale(1.1) translateX(2%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body .ecran-demarrage::before,
+    body .nini-header::before { animation: none; }
+}
+/* Écrans étroits : l'image est balayée de gauche à droite pour tout montrer */
+@keyframes niniPanFond {
+    from { background-position: 0% 50%; }
+    to   { background-position: 100% 50%; }
+}
+
+@media (max-aspect-ratio: 1/1) {
+    body .ecran-demarrage::before {
+        inset: 0;
+        background-position: 0% 50%;
+        animation: niniPanFond 28s ease-in-out infinite alternate;
+    }
+}
+
+@media (max-width: 700px) {
+    body .nini-header::before {
+        inset: 0;
+        left: 0;
+        background-position: 0% 50%;
+        animation: niniPanFond 22s ease-in-out infinite alternate;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body .ecran-demarrage::before,
+    body .nini-header::before { animation: none; }
+}
+
+/* =====================================================
+   Écran de démarrage : titre canvas et boutons kawaii
+===================================================== */
+
+@font-face { font-family: "Luckiest Guy"; src: url("assets/fonts/LuckiestGuy-Regular.ttf?v=2") format("truetype"); font-display: swap; }
+@font-face { font-family: "Lilita One"; src: url("assets/fonts/LilitaOne-Regular.ttf") format("truetype"); font-display: swap; }
+
+body .titre-demarrage {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.titre-canvas {
+    display: block;
+    width: min(92vw, 640px);
+    aspect-ratio: 720 / 250;
+    max-height: 30vh;
+    animation: titreApparition 1.2s ease both;
+}
+
+body .boutons-demarrage {
+    gap: 16px;
+    margin-top: 14px;
+}
+
+body .boutons-demarrage button {
+    position: relative;
+    overflow: hidden;
+    min-width: 240px;
+    padding: 12px 30px;
+    border: 3px solid #fff !important;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #c79bff 0%, #9a5cf0 50%, #6a35c4 100%);
+    color: #fff;
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    text-shadow: 0 3px 0 #3d1a7a, 0 0 10px rgba(230, 200, 255, 0.7);
+    box-shadow:
+        0 6px 0 #3d1a7a,
+        0 0 22px rgba(170, 110, 255, 0.75),
+        inset 0 -4px 8px rgba(40, 10, 100, 0.4);
+    transition: scale 0.18s ease, translate 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+body .boutons-demarrage button { font-family: "Lilita One", "Arial Black", sans-serif; font-size: 1.5rem; }
+
+body .boutons-demarrage button::before {
+    content: "✦";
+    margin-right: 10px;
+    color: #fff;
+    text-shadow: 0 0 8px #e3c4ff;
+}
+
+body .boutons-demarrage button::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 12%;
+    width: 76%;
+    height: 38%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+    pointer-events: none;
+}
+
+body .boutons-demarrage button:hover,
+body .boutons-demarrage button:focus-visible {
+    scale: 1.07;
+    translate: 0 -3px;
+    filter: brightness(1.12);
+    box-shadow: 0 6px 0 #3d1a7a, 0 0 32px rgba(200, 150, 255, 0.95), inset 0 -4px 8px rgba(40, 10, 100, 0.4);
+}
+
+body .boutons-demarrage button:active {
+    scale: 0.97;
+    translate: 0 4px;
+    box-shadow: 0 2px 0 #3d1a7a, 0 0 16px rgba(170, 110, 255, 0.6);
+}
+
+@media (max-width: 480px) {
+    body .boutons-demarrage button {
+        width: min(80vw, 300px);
+        min-width: 0;
+        padding: 10px 14px;
+        white-space: nowrap;
+    }
+    body .boutons-demarrage button:nth-child(n) { font-size: 1rem; letter-spacing: 0; }
+    body .boutons-demarrage button::before { margin-right: 6px; }
+}
+
+@media (max-height: 520px) {
+    body .boutons-demarrage { gap: 8px; margin-top: 6px; }
+    body .boutons-demarrage button { padding: 6px 26px; }
+}
