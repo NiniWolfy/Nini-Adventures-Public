@@ -67,11 +67,12 @@
 
         tetris: "jeu-tetris",
 
+        rush: "jeu-rush",
+
         jump: "jeu-jump",
 
 
 
-        rush: "jeu-rush",
 
 
 
@@ -133,11 +134,11 @@
             zonePause: "tetris",
 
             sauvegardes: [
-                "nini-tetris-record"
+                "nini-tetris-record",
+                "nini-tetris-partie"
             ]
 
         },
-
 
 
 
@@ -733,6 +734,11 @@
                     ? fonctions.recommencer
                     : null,
 
+            sauvegarder:
+                typeof fonctions.sauvegarder === "function"
+                    ? fonctions.sauvegarder
+                    : null,
+
             commandes:
                 fonctions.commandes ?? null
 
@@ -1106,6 +1112,10 @@
                         ↻ Recommencer
                     </button>
 
+                    <button class="nini-sauvegarder" type="button" hidden>
+                        💾 Sauvegarder la partie
+                    </button>
+
                     <button class="nini-commandes" type="button">
                         ⌨ Commandes
                     </button>
@@ -1144,6 +1154,25 @@
         interfacePause
             .querySelector(".nini-recommencer")
             .addEventListener("click", () => recommencerJeu());
+
+
+        const boutonSauvegarde =
+            interfacePause.querySelector(".nini-sauvegarder");
+
+
+        if (
+            fonctionsPauseNini[jeuActuel]?.sauvegarder &&
+            boutonSauvegarde
+        ) {
+
+            boutonSauvegarde.hidden = false;
+
+            boutonSauvegarde.addEventListener(
+                "click",
+                sauvegarderPartie
+            );
+
+        }
 
 
         interfacePause
@@ -1216,6 +1245,15 @@
         if (menu) {
 
             menu.hidden = false;
+
+            const texte =
+                menu.querySelector(".nini-menu-pause-contenu p");
+
+            if (texte) {
+
+                texte.textContent = "Ta partie est suspendue.";
+
+            }
 
         }
 
@@ -1365,6 +1403,57 @@
 
 
         return resultat;
+
+    }
+
+
+    function sauvegarderPartie() {
+
+        const fonction =
+            fonctionsPauseNini[jeuActuel]?.sauvegarder;
+
+
+        const message =
+            interfacePause?.querySelector(
+                ".nini-menu-pause-contenu p"
+            );
+
+
+        if (!fonction || !message) {
+
+            return false;
+
+        }
+
+
+        let reussi = false;
+
+        let resultat;
+
+        try {
+
+            resultat = fonction();
+
+            reussi = resultat !== false && typeof resultat !== "string";
+
+        } catch (erreur) {
+
+            console.error(
+                `Nini Adventures : erreur sauvegarde pour ${jeuActuel} :`,
+                erreur
+            );
+
+        }
+
+
+        message.textContent = reussi
+            ? "Partie sauvegardée !"
+            : typeof resultat === "string"
+                ? resultat
+                : "Impossible de sauvegarder la partie.";
+
+
+        return reussi;
 
     }
 
@@ -1934,6 +2023,14 @@
                 background: linear-gradient(135deg, #2e9b86, #26775f);
             }
 
+            .nini-menu-pause-contenu > .nini-sauvegarder {
+                background: linear-gradient(135deg, #3f78b8, #345c93);
+            }
+
+            .nini-menu-pause-contenu > .nini-sauvegarder[hidden] {
+                display: none;
+            }
+
             .nini-menu-pause-contenu > .nini-accueil {
                 background: linear-gradient(135deg, #b95d78, #923e5a);
             }
@@ -2338,8 +2435,6 @@
 
 
 })();
-
-
 
 
 

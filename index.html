@@ -620,6 +620,7 @@
                         aria-label="Plateau de jeu Nini Tetris">
                     </canvas>
                     <div id="tetris-combo-annonce" class="tetris-combo-annonce" aria-live="polite"></div>
+                    <div id="tetris-tutoriel" class="tetris-tutoriel" aria-live="polite" hidden></div>
 
                 </div>
 
@@ -680,6 +681,14 @@
                 Commencer une partie
             </button>
 
+            <button type="button" id="tetris-charger" hidden>
+                Charger la partie sauvegardée
+            </button>
+
+            <button type="button" id="tetris-tutoriel-bouton" onclick="demarrerTetrisTutoriel()">
+                Tutoriel
+            </button>
+
             <div id="tetris-fin" role="dialog" aria-modal="true" aria-labelledby="tetris-titre-fin" hidden>
 
                 <h3 id="tetris-titre-fin">GAME OVER</h3>
@@ -712,46 +721,35 @@
                 ← Retour à l'accueil
             </button>
 
-            <div class="rush-entete">
-
-                <h2>Nini Rush</h2>
-
-                <p>
-                    Prête à courir ?
-                    Récupère les pièces et évite les obstacles !
-                </p>
-
-            </div>
-
-            <div class="rush-hud">
-
-                <div class="rush-stat">
-                    <span>PIÈCES</span>
-                    <strong id="rush-pieces">0</strong>
-                </div>
-
-                <div class="rush-stat">
-                    <span>SCORE</span>
-                    <strong id="rush-score">0</strong>
-                </div>
-
-                <div class="rush-stat">
-                    <span>DISTANCE</span>
-                    <strong id="rush-distance">0 m</strong>
-                </div>
-
-                <div class="rush-stat">
-                    <span>RECORD</span>
-                    <strong id="rush-record">0</strong>
-                </div>
-
-            </div>
-
             <div class="rush-zone" id="rush-pause-zone">
 
                 <canvas id="rush-canvas" aria-label="Jeu Nini Rush">
                     Ton navigateur ne prend pas en charge Canvas.
                 </canvas>
+
+                <div class="rush-hud">
+
+                    <div class="rush-stat">
+                        <span>PIÈCES</span>
+                        <strong id="rush-pieces">0</strong>
+                    </div>
+
+                    <div class="rush-stat">
+                        <span>SCORE</span>
+                        <strong id="rush-score">0</strong>
+                    </div>
+
+                    <div class="rush-stat">
+                        <span>DISTANCE</span>
+                        <strong id="rush-distance">0 m</strong>
+                    </div>
+
+                    <div class="rush-stat">
+                        <span>RECORD</span>
+                        <strong id="rush-record">0</strong>
+                    </div>
+
+                </div>
 
                 <div id="rush-demarrage" class="rush-overlay">
 
@@ -810,21 +808,16 @@
 
                 </div>
 
+                <div class="rush-commandes-mobiles">
+
+                    <button type="button" id="rush-gauche" aria-label="Aller à gauche">◀</button>
+                    <button type="button" id="rush-saut" aria-label="Sauter">⬆</button>
+                    <button type="button" id="rush-glisse" aria-label="Glisser">⬇</button>
+                    <button type="button" id="rush-droite" aria-label="Aller à droite">▶</button>
+
+                </div>
+
             </div>
-
-            <div class="rush-commandes-mobiles">
-
-                <button type="button" id="rush-gauche" aria-label="Aller à gauche">◀</button>
-                <button type="button" id="rush-saut" aria-label="Sauter">⬆</button>
-                <button type="button" id="rush-glisse" aria-label="Glisser">⬇</button>
-                <button type="button" id="rush-droite" aria-label="Aller à droite">▶</button>
-
-            </div>
-
-            <p class="rush-conseil">
-                Astuce : change de voie pour éviter les obstacles,
-                saute par-dessus les barrières et glisse sous les poutres !
-            </p>
 
         </section>
 </main>

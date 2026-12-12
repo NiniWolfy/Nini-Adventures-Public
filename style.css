@@ -7394,3 +7394,119 @@ footer p:last-child {
 
 
 
+
+#jeu-tetris #tetris-charger {
+    min-width: 220px;
+    min-height: 48px;
+    margin: 0 auto 15px;
+}
+
+#jeu-tetris #tetris-charger[hidden] { display: none; }
+
+@media (max-width: 600px) {
+    #jeu-tetris #tetris-charger {
+        flex: 0 0 auto;
+        min-height: 38px;
+        margin: 3px auto;
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+}
+
+#jeu-tetris #tetris-tutoriel-bouton {
+    min-width: 220px;
+    min-height: 48px;
+    margin: 0 auto 15px;
+}
+
+.tetris-tutoriel {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    z-index: 5;
+    padding: 8px 10px;
+    border-radius: 12px;
+    color: #fff;
+    background: rgba(36, 25, 65, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    pointer-events: none;
+}
+
+.tetris-tutoriel[hidden] { display: none; }
+
+@media (max-width: 600px) {
+    #jeu-tetris #tetris-tutoriel-bouton {
+        flex: 0 0 auto;
+        min-height: 38px;
+        margin: 3px auto;
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+}
+
+/* Nini Rush : HUD et commandes dans la fenêtre de jeu */
+#jeu-rush .rush-zone {
+    height: clamp(420px, 72vh, 640px);
+    max-height: calc(100svh - 150px);
+}
+
+#jeu-rush .rush-hud {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 92px;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    pointer-events: none;
+}
+
+#jeu-rush .rush-hud .rush-stat {
+    min-width: 0;
+    padding: 4px 6px;
+    background: rgba(18, 19, 38, 0.62);
+    backdrop-filter: blur(2px);
+}
+
+#jeu-rush .rush-commandes-mobiles {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 4;
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin: 0;
+}
+
+#jeu-rush .rush-commandes-mobiles button {
+    flex: 1 1 0;
+    max-width: 90px;
+    min-width: 0;
+    opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+    #jeu-rush .rush-zone {
+        flex: 1 1 auto;
+        height: calc(100svh - 150px);
+        min-height: 360px;
+    }
+
+    #jeu-rush .rush-hud {
+        right: 84px;
+        gap: 3px;
+    }
+
+    #jeu-rush .rush-hud .rush-stat {
+        padding: 3px 2px;
+        font-size: 8px;
+    }
+}

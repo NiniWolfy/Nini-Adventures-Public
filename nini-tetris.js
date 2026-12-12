@@ -42,6 +42,9 @@ const TETRIS_CASE = 30;
 const TETRIS_CLE_RECORD = "nini-tetris-record";
 const TETRIS_VOLUME_MUSIQUE = 0.2;
 const TETRIS_VOLUME_MUSIQUE_EFFET = 0.004;
+const TETRIS_VOLUME_MUSIQUE_PAUSE = 0.05;
+const TETRIS_DUREE_TRANSITION_PAUSE = 1500;
+const TETRIS_CLE_PARTIE = "nini-tetris-partie";
 const TETRIS_SONS_COMBO = [
     "assets/combo/combo1.mp3",
     "assets/combo/combo2.mp3",
@@ -67,6 +70,13 @@ let recordTetris = 0;
 let vitesseTetris = 700;
 
 let tetrisEnCours = false;
+let tetrisEnPause = false;
+let tetrisTutoriel = false;
+let tetrisTutorielEtape = 0;
+let tetrisTutorielPrepare = false;
+let tetrisTimeoutTutoriel = null;
+let tetrisTransitionLente = false;
+let tetrisComboRestant = 0;
 let tetrisAnimation = null;
 
 let dernierDropTetris = 0;
@@ -137,24 +147,34 @@ function tetrisChargerApplaudissements() {
 }
 
 function tetrisActualiserVolumeMusique() {
-    if (!tetrisMusique || !tetrisEnCours || !tetrisSonActif || tetrisFondu !== null) return;
-    const cible = tetrisParole || tetrisApplaudissement || tetrisMinuteriePose !== null
-        ? TETRIS_VOLUME_MUSIQUE_EFFET
-        : TETRIS_VOLUME_MUSIQUE;
+    if (!tetrisMusique || (!tetrisEnCours && !tetrisEnPause) || !tetrisSonActif || tetrisFondu !== null) return;
+    const effetEnCours = tetrisParole || tetrisApplaudissement || tetrisMinuteriePose !== null;
+    const cible = tetrisEnPause
+        ? TETRIS_VOLUME_MUSIQUE_PAUSE
+        : effetEnCours ? TETRIS_VOLUME_MUSIQUE_EFFET : TETRIS_VOLUME_MUSIQUE;
     if (tetrisTransitionVolume !== null && tetrisVolumeCible === cible) return;
 
     tetrisArreterTransitionVolume();
     const volumeInitial = tetrisMusique.volume;
-    if (volumeInitial === cible) return;
+    if (volumeInitial === cible) {
+        tetrisTransitionLente = false;
+        return;
+    }
 
     const debut = performance.now();
-    const duree = cible < volumeInitial ? 200 : 500;
+    const lente = tetrisTransitionLente && cible !== TETRIS_VOLUME_MUSIQUE_EFFET;
+    const duree = lente ? TETRIS_DUREE_TRANSITION_PAUSE : cible < volumeInitial ? 200 : 500;
     tetrisVolumeCible = cible;
     tetrisTransitionVolume = setInterval(() => {
         const progression = Math.min(1, (performance.now() - debut) / duree);
         const lissage = progression * progression * (3 - 2 * progression);
-        tetrisMusique.volume = volumeInitial + (cible - volumeInitial) * lissage;
-        if (progression >= 1) tetrisArreterTransitionVolume();
+        tetrisMusique.volume = progression >= 1
+            ? cible
+            : volumeInitial + (cible - volumeInitial) * lissage;
+        if (progression >= 1) {
+            tetrisArreterTransitionVolume();
+            tetrisTransitionLente = false;
+        }
     }, 16);
 }
 
@@ -167,7 +187,7 @@ function tetrisArreterTransitionVolume() {
 }
 
 function tetrisJouerMusique() {
-    if (!tetrisEnCours || !tetrisSonActif) return;
+    if ((!tetrisEnCours && !tetrisEnPause) || !tetrisSonActif) return;
 
     if (!tetrisMusique) {
         tetrisMusique = new Audio("music/Tetrisou.mp3");
@@ -336,7 +356,7 @@ window.addEventListener("nini:son-change", evenement => {
             tetrisMusique.pause();
             tetrisMusique.volume = TETRIS_VOLUME_MUSIQUE;
         }
-    } else if (tetrisEnCours) {
+    } else if (tetrisEnCours || tetrisEnPause) {
         tetrisInitialiserAudio();
         tetrisJouerMusique();
     }
@@ -569,9 +589,9 @@ function tetrisCopierForme(forme) {
 function tetrisCreerPiece() {
     const types = Object.keys(TETRIS_FORMES);
 
-    const type = types[
-        Math.floor(Math.random() * types.length)
-    ];
+    const type = tetrisTutoriel && tetrisTutorielEtape >= 4
+        ? "O"
+        : types[Math.floor(Math.random() * types.length)];
 
     const forme = tetrisCopierForme(TETRIS_FORMES[type]);
 
@@ -612,7 +632,8 @@ function tetrisCollision(
     piece,
     decalageX = 0,
     decalageY = 0,
-    forme = null
+    forme = null,
+    grille = grilleTetris
 ) {
     if (!piece) return true;
 
@@ -639,7 +660,7 @@ function tetrisCollision(
 
             if (
                 positionY >= 0 &&
-                grilleTetris[positionY][positionX] !== null
+                grille[positionY][positionX] !== null
             ) {
                 return true;
             }
@@ -659,6 +680,7 @@ function tetrisDeplacer(direction) {
 
     if (!tetrisCollision(pieceTetris, direction, 0)) {
         pieceTetris.x += direction;
+        tetrisTutorielAction(0);
         tetrisDessiner();
     }
 }
@@ -677,6 +699,7 @@ function tetrisDescendre(ajouterPoints = false) {
         if (ajouterPoints) {
             scoreTetris += 1;
             tetrisActualiserInformations();
+            tetrisTutorielAction(2);
         }
 
         tetrisDessiner();
@@ -703,6 +726,7 @@ function tetrisChuteRapide() {
 
     scoreTetris += distance * 2;
 
+    tetrisTutorielAction(3);
     tetrisActualiserInformations();
     tetrisBloquerPiece();
 }
@@ -753,6 +777,7 @@ function tetrisRotation() {
             pieceTetris.forme = nouvelleForme;
             pieceTetris.x += decalage;
 
+            tetrisTutorielAction(1);
             tetrisDessiner();
             return;
         }
@@ -814,6 +839,7 @@ function tetrisBloquerPiece() {
 
     if (!tetrisEnCours) return;
 
+    tetrisTutorielApresPose();
     tetrisSauvegarderRecord();
     tetrisCreerProchainePiece();
     tetrisDessiner();
@@ -852,6 +878,7 @@ function tetrisSupprimerLignes() {
 
         lignesTetris += lignesSupprimees;
         tetrisAjouterCombo();
+        tetrisTutorielLigne();
 
         const nouveauNiveau =
             Math.floor(lignesTetris / 10) + 1;
@@ -927,7 +954,7 @@ function tetrisChargerRecord() {
 
 
 function tetrisSauvegarderRecord() {
-    if (scoreTetris <= recordTetris) return;
+    if (tetrisTutoriel || scoreTetris <= recordTetris) return;
 
     recordTetris = scoreTetris;
 
@@ -1290,7 +1317,7 @@ function tetrisBoucle(timestamp) {
    24. DÉMARRER UNE PARTIE
 ===================================================== */
 
-function demarrerTetris() {
+function demarrerTetris(etat = null) {
     console.log("Démarrage de Nini Tetris...");
 
     if (!tetrisCanvas || !tetrisCtx) {
@@ -1315,6 +1342,9 @@ function demarrerTetris() {
     tetrisArreterFondu();
     tetrisArreterEffets();
     tetrisArreterTransitionVolume();
+    tetrisTransitionLente = false;
+    tetrisEnPause = false;
+    tetrisTutorielArreter();
     tetrisReinitialiserCombo();
     tetrisEnCours = true;
     tetrisInitialiserAudio();
@@ -1337,15 +1367,37 @@ function demarrerTetris() {
     accumulationTetris = 0;
 
     tetrisCreerGrille();
+
+    if (etat) {
+        grilleTetris = etat.grille;
+        scoreTetris = etat.score;
+        lignesTetris = etat.lignes;
+        niveauTetris = etat.niveau;
+        vitesseTetris = etat.vitesse;
+        tetrisPiecesPosees = etat.piecesPosees;
+    }
+
     tetrisDemarrerCompagnon();
 
-    pieceTetris = null;
-    prochainePieceTetris = tetrisCreerPiece();
+    if (etat) {
+        pieceTetris = etat.piece;
+        prochainePieceTetris = etat.prochainePiece;
+        tetrisDessinerProchainePiece();
+    } else {
+        pieceTetris = null;
+        prochainePieceTetris = tetrisCreerPiece();
 
-    tetrisCreerProchainePiece();
+        tetrisCreerProchainePiece();
+    }
 
     if (tetrisElementFin) {
         tetrisElementFin.hidden = true;
+    }
+
+    tetrisActualiserBoutonCharger();
+
+    if (typeof window.activerPauseJeu === "function") {
+        window.activerPauseJeu("nini-tetris");
     }
 
     tetrisActualiserInformations();
@@ -1365,6 +1417,11 @@ function tetrisTerminer() {
     if (!tetrisEnCours) return;
 
     tetrisEnCours = false;
+    tetrisEnPause = false;
+    if (!tetrisTutoriel) tetrisSupprimerSauvegarde();
+    if (typeof window.desactiverPauseJeu === "function") {
+        window.desactiverPauseJeu("nini-tetris");
+    }
     tetrisArreterCompagnon();
     tetrisReinitialiserCombo();
     tetrisArreterEffets();
@@ -1402,6 +1459,10 @@ function tetrisTerminer() {
 
 function arreterTetris() {
     tetrisEnCours = false;
+    tetrisEnPause = false;
+    tetrisTutorielArreter();
+    tetrisTransitionLente = false;
+    tetrisComboRestant = 0;
     tetrisArreterFondu();
     tetrisArreterEffets();
     tetrisArreterTransitionVolume();
@@ -1417,6 +1478,278 @@ function arreterTetris() {
 
     dernierDropTetris = 0;
     accumulationTetris = 0;
+}
+
+
+/* =====================================================
+   26 bis. PAUSE, SAUVEGARDE ET CHARGEMENT
+===================================================== */
+
+function tetrisMettreEnPause() {
+    if (!tetrisEnCours) return;
+
+    tetrisEnCours = false;
+    tetrisEnPause = true;
+    tetrisTransitionLente = true;
+
+    if (tetrisAnimation !== null) {
+        cancelAnimationFrame(tetrisAnimation);
+        tetrisAnimation = null;
+    }
+    dernierDropTetris = 0;
+
+    if (tetrisTimeoutCombo !== null) {
+        clearTimeout(tetrisTimeoutCombo);
+        tetrisTimeoutCombo = null;
+        tetrisComboRestant = Math.max(
+            0,
+            5000 - (performance.now() - tetrisDerniereLigne)
+        );
+    } else {
+        tetrisComboRestant = 0;
+    }
+
+    tetrisArreterCompagnon();
+    tetrisArreterEffets();
+    tetrisAfficherNini(...tetrisActiviteHeure().slice(0, 2), "Petite pause…");
+    tetrisActualiserVolumeMusique();
+}
+
+function tetrisReprendrePartie() {
+    if (!tetrisEnPause) return;
+
+    tetrisEnPause = false;
+    tetrisEnCours = true;
+    tetrisTransitionLente = true;
+
+    if (tetrisCombo > 0 && tetrisComboRestant > 0) {
+        tetrisDerniereLigne = performance.now() - (5000 - tetrisComboRestant);
+        tetrisTimeoutCombo = setTimeout(tetrisReinitialiserCombo, tetrisComboRestant);
+    } else if (tetrisCombo > 0) {
+        tetrisReinitialiserCombo();
+    }
+    tetrisComboRestant = 0;
+
+    tetrisDemarrerCompagnon();
+    tetrisJouerMusique();
+
+    dernierDropTetris = 0;
+    tetrisDessiner();
+    tetrisAnimation = requestAnimationFrame(tetrisBoucle);
+}
+
+function tetrisCopierPiece(piece) {
+    return {
+        type: piece.type,
+        forme: tetrisCopierForme(piece.forme),
+        couleur: piece.couleur,
+        x: piece.x,
+        y: piece.y
+    };
+}
+
+function tetrisPieceValide(piece) {
+    return Boolean(piece) &&
+        Object.prototype.hasOwnProperty.call(TETRIS_FORMES, piece.type) &&
+        typeof piece.couleur === "string" &&
+        /^#[0-9a-f]{6}$/i.test(piece.couleur) &&
+        Number.isInteger(piece.x) &&
+        Number.isInteger(piece.y) &&
+        Array.isArray(piece.forme) &&
+        piece.forme.length > 0 &&
+        piece.forme.length <= 4 &&
+        piece.forme.every(ligne =>
+            Array.isArray(ligne) &&
+            ligne.length === piece.forme[0].length &&
+            ligne.length > 0 &&
+            ligne.length <= 4 &&
+            ligne.every(cellule => cellule === 0 || cellule === 1));
+}
+
+function tetrisGrilleValide(grille) {
+    return Array.isArray(grille) &&
+        grille.length === TETRIS_LIGNES &&
+        grille.every(ligne =>
+            Array.isArray(ligne) &&
+            ligne.length === TETRIS_COLONNES &&
+            ligne.every(cellule =>
+                cellule === null ||
+                (typeof cellule === "string" && /^#[0-9a-f]{6}$/i.test(cellule))));
+}
+
+function tetrisLirePartie() {
+    try {
+        const brut = localStorage.getItem(TETRIS_CLE_PARTIE);
+        if (!brut) return null;
+
+        const etat = JSON.parse(brut);
+        const entier = valeur => Number.isInteger(valeur) && valeur >= 0;
+
+        if (
+            !etat ||
+            !tetrisGrilleValide(etat.grille) ||
+            !tetrisPieceValide(etat.piece) ||
+            !tetrisPieceValide(etat.prochainePiece) ||
+            !entier(etat.score) ||
+            !entier(etat.lignes) ||
+            !entier(etat.piecesPosees) ||
+            !Number.isInteger(etat.niveau) || etat.niveau < 1 ||
+            !Number.isFinite(etat.vitesse) || etat.vitesse < 100 || etat.vitesse > 700
+        ) {
+            return null;
+        }
+
+        if (tetrisCollision(etat.piece, 0, 0, null, etat.grille)) return null;
+
+        return etat;
+    } catch (erreur) {
+        return null;
+    }
+}
+
+function tetrisSauvegarderPartie() {
+    if (tetrisTutoriel) return "Le tutoriel ne se sauvegarde pas.";
+    if (!tetrisEnPause || !pieceTetris || !prochainePieceTetris) return false;
+
+    try {
+        localStorage.setItem(TETRIS_CLE_PARTIE, JSON.stringify({
+            version: 1,
+            grille: grilleTetris.map(ligne => [...ligne]),
+            piece: tetrisCopierPiece(pieceTetris),
+            prochainePiece: tetrisCopierPiece(prochainePieceTetris),
+            score: scoreTetris,
+            lignes: lignesTetris,
+            niveau: niveauTetris,
+            vitesse: vitesseTetris,
+            piecesPosees: tetrisPiecesPosees
+        }));
+    } catch (erreur) {
+        console.warn("Nini Tetris : impossible de sauvegarder la partie.", erreur);
+        return false;
+    }
+
+    tetrisRetourMenu();
+    return true;
+}
+
+function tetrisRetourMenu() {
+    arreterTetris();
+    if (typeof window.desactiverPauseJeu === "function") {
+        window.desactiverPauseJeu("nini-tetris");
+    }
+    tetrisCreerGrille();
+    pieceTetris = null;
+    tetrisDessiner();
+    tetrisAfficherNini(...tetrisActiviteHeure());
+    tetrisActualiserBoutonCharger();
+}
+
+/* =====================================================
+   TUTORIEL
+===================================================== */
+
+const TETRIS_TUTORIEL_TEXTES = [
+    "Étape 1/6 : déplace la pièce avec ← → (ou les boutons).",
+    "Étape 2/6 : tourne-la avec ↑ (ou le bouton ↻).",
+    "Étape 3/6 : accélère la descente avec ↓.",
+    "Étape 4/6 : fais-la tomber d'un coup avec Espace (ou Chute).",
+    "Étape 5/6 : complète la ligne du bas avec le carré !",
+    "Étape 6/6 : vite, une 2e ligne en 5 s lance un COMBO !",
+    "Bravo, le tutoriel est terminé !"
+];
+
+function tetrisTutorielAfficher() {
+    const bandeau = document.getElementById("tetris-tutoriel");
+    if (!bandeau) return;
+
+    bandeau.hidden = !tetrisTutoriel;
+    if (tetrisTutoriel) bandeau.textContent = TETRIS_TUTORIEL_TEXTES[tetrisTutorielEtape];
+}
+
+function tetrisTutorielArreter() {
+    clearTimeout(tetrisTimeoutTutoriel);
+    tetrisTimeoutTutoriel = null;
+    tetrisTutoriel = false;
+    tetrisTutorielEtape = 0;
+    tetrisTutorielAfficher();
+}
+
+function tetrisTutorielAction(etape) {
+    if (!tetrisTutoriel || tetrisTutorielEtape !== etape) return;
+
+    tetrisTutorielEtape++;
+    tetrisTutorielAfficher();
+}
+
+function tetrisTutorielApresPose() {
+    if (!tetrisTutoriel || tetrisTutorielEtape !== 4 || tetrisTutorielPrepare) return;
+
+    // Deux lignes presque pleines, à compléter avec deux carrés.
+    tetrisCreerGrille();
+    for (let x = 0; x < TETRIS_COLONNES; x++) {
+        if (x !== 4 && x !== 5) grilleTetris[19][x] = TETRIS_COULEURS.J;
+        if (x > 1 && x !== 4 && x !== 5) grilleTetris[18][x] = TETRIS_COULEURS.S;
+    }
+    tetrisTutorielPrepare = true;
+    prochainePieceTetris = tetrisCreerPiece();
+}
+
+function tetrisTutorielLigne() {
+    if (!tetrisTutoriel || tetrisTutorielEtape < 4) return;
+
+    tetrisTutorielEtape = tetrisTutorielEtape === 4 ? 5 : 6;
+    tetrisTutorielAfficher();
+
+    if (tetrisTutorielEtape === 6) {
+        tetrisTimeoutTutoriel = setTimeout(tetrisRetourMenu, 4000);
+    }
+}
+
+function demarrerTetrisTutoriel() {
+    demarrerTetris();
+    if (!tetrisEnCours) return;
+
+    tetrisTutoriel = true;
+    tetrisTutorielEtape = 0;
+    tetrisTutorielPrepare = false;
+    vitesseTetris = 1000;
+    tetrisTutorielAfficher();
+}
+
+function tetrisSupprimerSauvegarde() {
+    try {
+        localStorage.removeItem(TETRIS_CLE_PARTIE);
+    } catch (erreur) {
+        console.warn("Nini Tetris : impossible de supprimer la sauvegarde.", erreur);
+    }
+    tetrisActualiserBoutonCharger();
+}
+
+function tetrisActualiserBoutonCharger() {
+    const bouton = document.getElementById("tetris-charger");
+    if (!bouton) return;
+
+    const disponible = tetrisLirePartie() !== null;
+    bouton.hidden = tetrisEnCours || tetrisEnPause || !disponible;
+
+    const demarrer = document.getElementById("tetris-demarrer");
+    if (demarrer) {
+        demarrer.textContent = disponible ? "Nouvelle partie" : "Commencer une partie";
+    }
+}
+
+function tetrisChargerPartie() {
+    const etat = tetrisLirePartie();
+    if (!etat) {
+        tetrisActualiserBoutonCharger();
+        return;
+    }
+
+    demarrerTetris(etat);
+
+    if (typeof window.mettreEnPauseNini === "function") {
+        window.mettreEnPauseNini("nini-tetris");
+    }
 }
 
 
@@ -1495,6 +1828,11 @@ tetrisConnecterBouton(
 );
 
 tetrisConnecterBouton(
+    document.getElementById("tetris-charger"),
+    tetrisChargerPartie
+);
+
+tetrisConnecterBouton(
     tetrisBoutonChute,
     tetrisChuteRapide
 );
@@ -1532,6 +1870,21 @@ function tetrisConnecterBoutonJouer() {
 /* =====================================================
    30. COMPATIBILITÉ NAVIGATION-JEUX.JS
 ===================================================== */
+
+if (typeof enregistrerPauseJeu === "function") {
+    enregistrerPauseJeu("nini-tetris", {
+        pause: tetrisMettreEnPause,
+        reprise: tetrisReprendrePartie,
+        recommencer: () => tetrisTutoriel ? demarrerTetrisTutoriel() : demarrerTetris(),
+        sauvegarder: tetrisSauvegarderPartie,
+        commandes:
+            "← / → : Déplacer\n" +
+            "↑ : Tourner\n" +
+            "↓ : Accélérer\n" +
+            "ESPACE : Chute rapide\n" +
+            "Sur mobile : boutons tactiles."
+    });
+}
 
 if (typeof enregistrerArretJeu === "function") {
     enregistrerArretJeu(
@@ -1575,6 +1928,7 @@ function initialiserTetris() {
     }
 
     tetrisConnecterBoutonJouer();
+    tetrisActualiserBoutonCharger();
 
     console.log("Nini Tetris : fichier chargé correctement !");
 }
@@ -1582,6 +1936,7 @@ function initialiserTetris() {
 
 // Fonctions accessibles depuis le HTML.
 window.demarrerTetris = demarrerTetris;
+window.demarrerTetrisTutoriel = demarrerTetrisTutoriel;
 window.arreterTetris = arreterTetris;
 
 
@@ -1602,4 +1957,4 @@ if (document.readyState === "loading") {
 
 
 
-if (typeof window.enregistrerRepriseJeu === "function") { window.enregistrerRepriseJeu("nini-tetris", () => {}); }
+if (typeof window.enregistrerRepriseJeu === "function") { window.enregistrerRepriseJeu("nini-tetris", tetrisActualiserBoutonCharger); }

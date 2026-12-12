@@ -47,6 +47,7 @@
 
     let chronometre = null;
     let surveillanceBombes = null;
+    let pauseEcoulee = null;
     let intervalleCompte = null;
 
     let timeoutDemarrage = null;
@@ -439,6 +440,73 @@ function initialiserHUDInterne() {
 
         timeoutDemarrage = null;
         timeoutAnimationBulle = null;
+
+        pauseEcoulee = null;
+
+        if (typeof window.desactiverPauseJeu === "function") {
+            window.desactiverPauseJeu("eclate-bulles");
+        }
+    }
+
+    function demarrerMinuteries() {
+        chronometre = setInterval(() => {
+            if (!partieEnCours) return;
+
+            tempsRestant--;
+
+            actualiserInformations();
+
+            if (tempsRestant <= 0) {
+                terminerJeu();
+            }
+        }, 1000);
+
+        surveillanceBombes = setInterval(() => {
+            surveillerApparitionBombes();
+        }, 100);
+    }
+
+    function mettreBubullesEnPause() {
+        if (!partieEnCours || pauseEcoulee !== null) return;
+
+        // Termine l'éclatement en cours pour ne pas figer une bulle à moitié éclatée.
+        if (timeoutAnimationBulle !== null) {
+            clearTimeout(timeoutAnimationBulle);
+            timeoutAnimationBulle = null;
+            bulle.classList.remove("bulle-eclate");
+            deplacerBulle();
+            animationEnCours = false;
+            actualiserInformations();
+        }
+
+        clearInterval(chronometre);
+        clearInterval(surveillanceBombes);
+        chronometre = null;
+        surveillanceBombes = null;
+
+        pauseEcoulee = Date.now() - dernierSpawnBombe;
+
+        bombesActives.forEach(bombe => {
+            if (bombe.animationDeplacement) bombe.animationDeplacement.pause();
+        });
+    }
+
+    function reprendreBubulles() {
+        if (pauseEcoulee === null) return;
+
+        dernierSpawnBombe = Date.now() - pauseEcoulee;
+        pauseEcoulee = null;
+
+        bombesActives.forEach(bombe => {
+            if (bombe.animationDeplacement) bombe.animationDeplacement.play();
+        });
+
+        demarrerMinuteries();
+    }
+
+    function recommencerBubulles() {
+        nettoyerPartie();
+        demarrerJeu();
     }
 
     function nettoyerPartie() {
@@ -2218,29 +2286,19 @@ function lancerPartieApresCompte() {
 
     deplacerBulle();
 
-    chronometre = setInterval(() => {
-        if (!partieEnCours) return;
-
-        tempsRestant--;
-
-        actualiserInformations();
-
-        if (tempsRestant <= 0) {
-            terminerJeu();
-        }
-    }, 1000);
+    demarrerMinuteries();
 
     dernierSpawnBombe = Date.now();
-
-    surveillanceBombes = setInterval(() => {
-        surveillerApparitionBombes();
-    }, 100);
 
     timeoutDemarrage = setTimeout(() => {
         compteARebours.hidden = true;
         compteARebours.classList.remove("go");
         timeoutDemarrage = null;
     }, 450);
+
+    if (typeof window.activerPauseJeu === "function") {
+        window.activerPauseJeu("eclate-bulles", zoneJeu);
+    }
 }
 
     /* =================================================
@@ -3035,7 +3093,8 @@ function lancerPartieApresCompte() {
             if (
                 event.target !== bulle &&
                 !bulle.contains(event.target) &&
-                !event.target.closest(".bombe-jeu")
+                !event.target.closest(".bombe-jeu") &&
+                !event.target.closest(".nini-interface-pause")
             ) {
                 raterBulle();
             }
@@ -3130,6 +3189,17 @@ function lancerPartieApresCompte() {
             "eclate-bulles",
             arreterBubulles
         );
+    }
+
+    if (typeof window.enregistrerPauseJeu === "function") {
+        window.enregistrerPauseJeu("eclate-bulles", {
+            pause: mettreBubullesEnPause,
+            reprise: reprendreBubulles,
+            recommencer: recommencerBubulles,
+            commandes:
+                "Clique ou touche les bulles pour les éclater.\n" +
+                "Évite les bombes et ne rate pas les bulles."
+        });
     }
 
     if (typeof window.enregistrerRepriseJeu === "function") {
