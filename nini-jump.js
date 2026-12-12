@@ -5370,7 +5370,7 @@ function jumpPointerEnfonce(event) {
     }
 
     if (jumpEtat === "gameover") {
-        if (pos.y >= 375 && pos.y <= 495) {
+        if (pos.y >= 440 && pos.y <= 510) {
             jumpNouvellePartie();
         }
 
@@ -6819,21 +6819,33 @@ jumpDessinerPause = function () {
    GAME OVER
 --------------------------------------------------------- */
 
+const jumpNiniPleureImage = new Image();
+jumpNiniPleureImage.src = "assets/nini-tetris-emotions.png";
+
 jumpDessinerGameOver = function () {
     jumpCtx.save();
 
     jumpCtx.fillStyle = "rgba(12,7,28,0.82)";
     jumpCtx.fillRect(0, 0, JUMP_LARGEUR, JUMP_HAUTEUR);
 
-    jumpNiniPanneau(30, 125, 340, 350, 22);
+    jumpNiniPanneau(30, 20, 340, 560, 22);
 
-    jumpTexte("PARTIE TERMINÉE", 200, 180, 25, "#ffacd4", true);
-    jumpTexte("Niveau atteint : " + jumpNiveau, 200, 240, 18, "#ffffff", true);
-    jumpTexte("Hauteur : " + Math.floor(jumpHauteurMax) + " m", 200, 275, 16, "#e1d1ff");
-    jumpTexte("Score : " + jumpScore, 200, 310, 20, "#ffd58a", true);
-    jumpTexte("Record : " + jumpRecord, 200, 345, 16, "#ffffff");
+    if (jumpNiniPleureImage.complete && jumpNiniPleureImage.naturalWidth) {
+        const image = Math.floor(performance.now() / 450) % 4;
+        jumpCtx.drawImage(
+            jumpNiniPleureImage,
+            image * 300, 900, 300, 300,
+            100, 32, 200, 200
+        );
+    }
 
-    jumpNiniBouton(75, 385, 250, 48, "REJOUER", "violet");
+    jumpTexte("PARTIE TERMINÉE", 200, 262, 25, "#ffacd4", true);
+    jumpTexte("Niveau atteint : " + jumpNiveau, 200, 312, 18, "#ffffff", true);
+    jumpTexte("Hauteur : " + Math.floor(jumpHauteurMax) + " m", 200, 345, 16, "#e1d1ff");
+    jumpTexte("Score : " + jumpScore, 200, 380, 20, "#ffd58a", true);
+    jumpTexte("Record : " + jumpRecord, 200, 412, 16, "#ffffff");
+
+    jumpNiniBouton(75, 450, 250, 48, "REJOUER", "violet");
 
     jumpCtx.restore();
 };

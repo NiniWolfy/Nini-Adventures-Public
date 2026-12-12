@@ -2578,6 +2578,7 @@ function lancerPartieApresCompte() {
             boutonRetourNiveaux.hidden = false;
         }
 
+        finJeu.classList.remove("fin-defaite");
         finJeu.hidden = false;
 
         if (boutonDemarrer) {
@@ -2710,6 +2711,7 @@ function lancerPartieApresCompte() {
             boutonRetourNiveaux.hidden = false;
         }
 
+        finJeu.classList.add("fin-defaite");
         finJeu.hidden = false;
 
         if (boutonDemarrer) {

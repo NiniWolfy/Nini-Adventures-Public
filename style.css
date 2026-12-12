@@ -8530,3 +8530,26 @@ canvas:focus {
 .projet-texte hr { border: 0; height: 2px; margin: 20px 0 4px; background: linear-gradient(90deg, transparent, #b98aff, transparent); }
 .projet-texte a { color: #ffd1f2; font-weight: 700; word-break: break-all; }
 .projet-texte .projet-centre { text-align: center; }
+/* ===== Nini qui pleure (écrans de défaite) ===== */
+.nini-pleure {
+    width: min(38vw, 30vh, 170px);
+    aspect-ratio: 1;
+    flex: none;
+    margin: 0 auto 4px;
+    background: url("assets/nini-tetris-emotions.png") 0 100% / 400% 400% no-repeat;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .4));
+    animation: nini-pleure-images 1.8s steps(1, end) infinite;
+}
+
+#fin-jeu:not(.fin-defaite) .nini-pleure { display: none; }
+
+@keyframes nini-pleure-images {
+    0% { background-position-x: 0%; }
+    25% { background-position-x: 33.333333%; }
+    50% { background-position-x: 66.666667%; }
+    75%, 100% { background-position-x: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nini-pleure { animation: none; background-position-x: 33.333333%; }
+}
