@@ -1,55 +1,76 @@
 (function () {
-    const canvas = document.getElementById('titre-canvas');
-    const ecran = document.getElementById('ecran-demarrage');
-    if (!canvas || !ecran) return;
-
-    const ctx = canvas.getContext('2d');
-    const L = 720;
-    const H = 250;
     const FONT = '"Luckiest Guy", "Arial Black", sans-serif';
-    const etincelles = Array.from({ length: 14 }, (_, i) => ({
-        x: 30 + ((i * 53) % (L - 60)),
-        y: 20 + ((i * 37) % (H - 40)),
-        phase: i * 0.9,
-        taille: 5 + (i % 4) * 2
-    }));
     const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ecranDemarrage = document.getElementById('ecran-demarrage');
 
-    function ajuster() {
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        const largeur = canvas.clientWidth || L;
-        canvas.width = Math.round(largeur * ratio);
-        canvas.height = Math.round(largeur * ratio * H / L);
+    const titres = [
+        {
+            canvas: document.getElementById('titre-canvas'),
+            visible: () => !!ecranDemarrage && ecranDemarrage.style.display !== 'none',
+            L: 720,
+            H: 250,
+            lignes: [['NINI', 78, 120, 0], ['ADVENTURES !', 180, 82, 1.2]],
+            nbEtincelles: 14
+        },
+        {
+            canvas: document.getElementById('titre-canvas-header'),
+            visible: () => true,
+            L: 720,
+            H: 100,
+            lignes: [['NINI ADVENTURES !', 50, 66, 0]],
+            nbEtincelles: 8
+        }
+    ].filter((t) => t.canvas);
+
+    if (!titres.length) return;
+
+    titres.forEach((t) => {
+        t.ctx = t.canvas.getContext('2d');
+        t.etincelles = Array.from({ length: t.nbEtincelles }, (_, i) => ({
+            x: 30 + ((i * 53) % (t.L - 60)),
+            y: 12 + ((i * 37) % (t.H - 24)),
+            phase: i * 0.9,
+            taille: 4 + (i % 4) * 2
+        }));
+    });
+
+    function ratio() {
+        return Math.min(window.devicePixelRatio || 1, 2);
     }
 
-    function ligne(texte, cx, cy, taille, t, decalage) {
+    function ajuster(t) {
+        const largeur = t.canvas.clientWidth || t.L;
+        t.canvas.width = Math.round(largeur * ratio());
+        t.canvas.height = Math.round(largeur * ratio() * t.H / t.L);
+    }
+
+    function ligne(t, texte, cy, taille, temps, decalage) {
+        const ctx = t.ctx;
+        const cx = t.L / 2;
         ctx.font = taille + 'px ' + FONT;
         const largeur = ctx.measureText(texte).width;
-        const maxi = L - 60;
+        const maxi = t.L - 60;
         if (largeur > maxi) ctx.font = (taille * maxi / largeur) + 'px ' + FONT;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineJoin = 'round';
-        const y = cy + Math.sin(t * 2 + decalage) * 4;
+        const y = cy + Math.sin(temps * 2 + decalage) * (t.H < 150 ? 2 : 4);
         const hauteur = parseFloat(ctx.font);
+        const relief = Math.round(hauteur * 0.09);
 
         ctx.save();
         ctx.shadowColor = 'rgba(190, 120, 255, 0.9)';
         ctx.shadowBlur = 26;
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = hauteur * 0.2;
-        ctx.strokeText(texte, cx, y + 9);
+        ctx.strokeText(texte, cx, y + relief);
         ctx.restore();
 
-        ctx.fillStyle = '#4a1f8a';
-        for (let i = 9; i >= 1; i--) {
-            ctx.strokeStyle = '#4a1f8a';
-            ctx.lineWidth = hauteur * 0.2;
-            ctx.strokeText(texte, cx, y + i);
-        }
+        ctx.strokeStyle = '#4a1f8a';
+        ctx.lineWidth = hauteur * 0.2;
+        for (let i = relief; i >= 1; i--) ctx.strokeText(texte, cx, y + i);
 
         ctx.strokeStyle = '#fff';
-        ctx.lineWidth = hauteur * 0.2;
         ctx.strokeText(texte, cx, y);
 
         const degrade = ctx.createLinearGradient(0, y - hauteur / 2, 0, y + hauteur / 2);
@@ -63,13 +84,13 @@
         ctx.globalAlpha = 0.35;
         ctx.fillStyle = '#fff';
         ctx.beginPath();
-        ctx.rect(cx - L / 2, y - hauteur / 2, L, hauteur * 0.28);
+        ctx.rect(0, y - hauteur / 2, t.L, hauteur * 0.28);
         ctx.clip();
         ctx.fillText(texte, cx, y);
         ctx.restore();
     }
 
-    function etincelle(x, y, r, alpha) {
+    function etincelle(ctx, x, y, r, alpha) {
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.fillStyle = '#fff';
@@ -86,25 +107,26 @@
         ctx.restore();
     }
 
-    function dessiner(temps) {
-        const t = mouvementReduit ? 0 : temps / 1000;
-        ctx.setTransform(canvas.width / L, 0, 0, canvas.width / L, 0, 0);
-        ctx.clearRect(0, 0, L, H);
-        ligne('NINI', L / 2, 78, 120, t, 0);
-        ligne('ADVENTURES !', L / 2, 180, 82, t, 1.2);
-        etincelles.forEach((e) => {
-            const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.2 + e.phase));
-            etincelle(e.x, e.y, e.taille * (0.7 + 0.3 * a), a);
+    function dessiner(t, temps) {
+        if (!t.canvas.clientWidth) return;
+        if (Math.abs(t.canvas.width - t.canvas.clientWidth * ratio()) > 2) ajuster(t);
+        const ctx = t.ctx;
+        const s = mouvementReduit ? 0 : temps / 1000;
+        ctx.setTransform(t.canvas.width / t.L, 0, 0, t.canvas.width / t.L, 0, 0);
+        ctx.clearRect(0, 0, t.L, t.H);
+        t.lignes.forEach(([texte, cy, taille, decalage]) => ligne(t, texte, cy, taille, s, decalage));
+        t.etincelles.forEach((e) => {
+            const a = 0.35 + 0.65 * Math.abs(Math.sin(s * 2.2 + e.phase));
+            etincelle(ctx, e.x, e.y, e.taille * (0.7 + 0.3 * a), a);
         });
     }
 
     function boucle(temps) {
-        if (ecran.style.display !== 'none') dessiner(temps);
+        titres.forEach((t) => { if (t.visible()) dessiner(t, temps); });
         if (!mouvementReduit) requestAnimationFrame(boucle);
     }
 
-    ajuster();
-    window.addEventListener('resize', () => { ajuster(); dessiner(performance.now()); });
     const police = document.fonts && document.fonts.load ? document.fonts.load('80px "Luckiest Guy"') : Promise.resolve();
     police.catch(() => {}).then(() => requestAnimationFrame(boucle));
+    window.addEventListener('resize', () => titres.forEach((t) => { ajuster(t); dessiner(t, performance.now()); }));
 })();

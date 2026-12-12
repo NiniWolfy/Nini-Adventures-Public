@@ -8387,3 +8387,20 @@ body .boutons-demarrage button:active {
     body .boutons-demarrage { gap: 8px; margin-top: 6px; }
     body .boutons-demarrage button { padding: 6px 26px; }
 }
+/* Titre canvas dans l'en-tête de sélection */
+body .nini-header .header-logo h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.titre-canvas-header {
+    display: block;
+    width: min(88vw, 560px);
+    aspect-ratio: 720 / 100;
+    max-height: 9vh;
+    margin: 0 auto;
+}
