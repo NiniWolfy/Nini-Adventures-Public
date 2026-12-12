@@ -1964,7 +1964,10 @@ function jumpActualiserCamera() {
     if (!jumpJoueur) return;
 
     if (!jumpCameraFigee) {
-        jumpCamera = jumpJoueur.y - JUMP_POSITION_JOUEUR;
+        jumpCamera = Math.min(
+            jumpCamera,
+            jumpJoueur.y - JUMP_POSITION_JOUEUR
+        );
     }
 
     if (jumpJoueur.y < jumpMeilleurePositionY) {
@@ -5724,7 +5727,10 @@ function jumpAjusterHauteur() {
     jumpAppliquerResolution();
 
     if (jumpJoueur && !jumpCameraFigee) {
-        jumpCamera = jumpJoueur.y - JUMP_POSITION_JOUEUR;
+        jumpCamera = Math.min(
+            jumpCamera,
+            jumpJoueur.y - JUMP_POSITION_JOUEUR
+        );
     }
 
     jumpDessiner();
