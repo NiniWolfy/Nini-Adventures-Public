@@ -878,11 +878,23 @@
                 keepAwake = capacitor.registerPlugin('KeepAwake');
             } else if ('wakeLock' in navigator) {
                 let wakeLock = null;
+                let refusVeilleSignale = false;
                 keepAwake = {
                     async keepAwake() {
                         if (!wakeLock || wakeLock.released) {
-                            wakeLock = await navigator.wakeLock.request('screen');
+                            try {
+                                wakeLock = await navigator.wakeLock.request('screen');
+                                refusVeilleSignale = false;
+                            } catch (erreur) {
+                                if (erreur?.name !== 'NotAllowedError') throw erreur;
+                                if (!refusVeilleSignale) {
+                                    console.warn("Nini Adventures : le navigateur refuse de maintenir l'écran allumé ; il pourra se mettre en veille.", erreur);
+                                    refusVeilleSignale = true;
+                                }
+                                return false;
+                            }
                         }
+                        return true;
                     },
                     async allowSleep() {
                         if (wakeLock) {
@@ -908,7 +920,7 @@
                         if (ecranMaintenuAllume === doitResterAllume) return;
 
                         if (doitResterAllume) {
-                            await keepAwake.keepAwake();
+                            if (await keepAwake.keepAwake() === false) return;
                         } else {
                             await keepAwake.allowSleep();
                         }
