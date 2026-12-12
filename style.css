@@ -8437,3 +8437,21 @@ body .nini-accueil-entete p {
     margin-right: auto;
     text-align: center;
 }
+
+/* Pas de carré de focus ni de surbrillance au toucher sur les bulles et zones de jeu */
+#zone-jeu, #zone-jeu *, #bulle, .bombe-jeu,
+#jeu-jump canvas, #jeu-tetris canvas, #jeu-rush canvas, #jeu canvas {
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    touch-action: manipulation;
+}
+
+#bulle:focus, #bulle:active, #bulle:focus-visible, .bombe-jeu:focus, .bombe-jeu:focus-visible {
+    outline: none !important;
+    box-shadow: none;
+}
+
+button:focus:not(:focus-visible),
+canvas:focus {
+    outline: none;
+}
