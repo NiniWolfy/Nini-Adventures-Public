@@ -7395,38 +7395,13 @@ footer p:last-child {
 
 
 
-#jeu-tetris #tetris-charger {
-    min-width: 220px;
-    min-height: 48px;
-    margin: 0 auto 15px;
-}
-
-#jeu-tetris #tetris-charger[hidden] { display: none; }
-
-@media (max-width: 600px) {
-    #jeu-tetris #tetris-charger {
-        flex: 0 0 auto;
-        min-height: 38px;
-        margin: 3px auto;
-        padding: 7px 12px;
-        font-size: 12px;
-    }
-}
-
-#jeu-tetris #tetris-tutoriel-bouton {
-    min-width: 220px;
-    min-height: 48px;
-    margin: 0 auto 15px;
-}
-
 .tetris-tutoriel {
     position: absolute;
     left: 6px;
     right: 6px;
-    bottom: 6px;
+    top: 6px;
     z-index: 5;
     padding: 8px 10px;
-    border-radius: 12px;
     color: #fff;
     background: rgba(36, 25, 65, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.3);
@@ -7437,16 +7412,6 @@ footer p:last-child {
 }
 
 .tetris-tutoriel[hidden] { display: none; }
-
-@media (max-width: 600px) {
-    #jeu-tetris #tetris-tutoriel-bouton {
-        flex: 0 0 auto;
-        min-height: 38px;
-        margin: 3px auto;
-        padding: 7px 12px;
-        font-size: 12px;
-    }
-}
 
 /* Nini Rush : HUD et commandes dans la fenêtre de jeu */
 #jeu-rush .rush-zone {
@@ -7510,3 +7475,125 @@ footer p:last-child {
         font-size: 8px;
     }
 }
+
+/* Menu de démarrage Nini Tetris (même principe que Nini Jump) */
+#jeu-tetris #tetris-menu {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    overflow-y: auto;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(10, 7, 25, 0.5), rgba(10, 7, 25, 0.72));
+    backdrop-filter: blur(2px);
+}
+
+#jeu-tetris #tetris-menu[hidden] { display: none; }
+
+#jeu-tetris #tetris-menu .jump-menu-carte {
+    width: min(100%, 290px);
+    margin: auto;
+    padding: 18px 16px 15px;
+}
+
+#jeu-tetris #tetris-menu .jump-menu-embleme {
+    width: 62px;
+    height: 62px;
+    margin-bottom: 9px;
+}
+
+#jeu-tetris #tetris-menu .jump-menu-embleme-animal { font-size: 34px; }
+
+#jeu-tetris #tetris-menu h3 {
+    margin: 6px 0;
+    color: #fff8ff;
+    font-size: clamp(22px, 6vw, 27px);
+    line-height: 1.12;
+    text-shadow: 0 0 14px rgba(207, 176, 255, 0.48);
+}
+
+#jeu-tetris #tetris-menu p {
+    max-width: 31ch;
+    margin: 0 auto 10px;
+    color: #e4d9f4;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#jeu-tetris #tetris-menu button {
+    margin: 0;
+}
+
+#jeu-tetris #tetris-menu #tetris-demarrer {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border: 1px solid rgba(238, 216, 255, 0.4);
+    border-radius: 16px;
+    background: linear-gradient(115deg, #a56af0, #7548c8 58%, #514099);
+    box-shadow: 0 8px 20px rgba(91, 52, 153, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    font-size: 13px;
+}
+
+#jeu-tetris #tetris-menu #tetris-demarrer span:last-child {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 16px;
+}
+
+#jeu-tetris #tetris-menu #tetris-charger,
+#jeu-tetris #tetris-menu #tetris-tutoriel-bouton {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    margin: 8px 0 0;
+    border: 1px solid rgba(220, 196, 255, 0.3);
+    border-radius: 14px;
+    background: rgba(232, 216, 255, 0.07);
+    box-shadow: none;
+    color: #e6d9f7;
+    font-size: 12px;
+}
+
+#jeu-tetris #tetris-menu #tetris-charger:hover:not(:disabled),
+#jeu-tetris #tetris-menu #tetris-tutoriel-bouton:hover:not(:disabled) {
+    background: rgba(232, 216, 255, 0.14);
+    box-shadow: none;
+}
+
+#jeu-tetris #tetris-menu #tetris-charger[hidden] { display: none !important; }
+
+#jeu-tetris #tetris-menu .jump-menu-aide {
+    margin-top: 10px;
+    font-size: 9px;
+}
+
+.tetris-compte {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: clamp(64px, 18vw, 110px);
+    font-weight: 900;
+    text-shadow: 0 0 22px rgba(207, 176, 255, 0.9), 0 4px 14px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.tetris-compte[hidden] { display: none; }

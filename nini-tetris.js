@@ -1395,6 +1395,8 @@ function demarrerTetris(etat = null) {
     }
 
     tetrisActualiserBoutonCharger();
+    tetrisAfficherMenu(false);
+    tetrisArreterCompte();
 
     if (typeof window.activerPauseJeu === "function") {
         window.activerPauseJeu("nini-tetris");
@@ -1460,6 +1462,7 @@ function tetrisTerminer() {
 function arreterTetris() {
     tetrisEnCours = false;
     tetrisEnPause = false;
+    tetrisArreterCompte();
     tetrisTutorielArreter();
     tetrisTransitionLente = false;
     tetrisComboRestant = 0;
@@ -1478,6 +1481,56 @@ function arreterTetris() {
 
     dernierDropTetris = 0;
     accumulationTetris = 0;
+    tetrisAfficherMenu(true);
+}
+
+
+/* =====================================================
+   MENU DE DÉMARRAGE ET COMPTE À REBOURS
+===================================================== */
+
+let tetrisTimeoutCompte = null;
+
+function tetrisAfficherMenu(afficher) {
+    const menu = document.getElementById("tetris-menu");
+    if (menu) menu.hidden = !afficher;
+
+    if (afficher) {
+        if (tetrisElementFin) tetrisElementFin.hidden = true;
+        tetrisActualiserBoutonCharger();
+    }
+}
+
+function tetrisArreterCompte() {
+    clearTimeout(tetrisTimeoutCompte);
+    tetrisTimeoutCompte = null;
+
+    const compte = document.getElementById("tetris-compte");
+    if (compte) compte.hidden = true;
+}
+
+function tetrisLancerCompte(apres) {
+    tetrisArreterCompte();
+
+    const compte = document.getElementById("tetris-compte");
+    let nombre = 3;
+
+    function etape() {
+        if (nombre === 0) {
+            tetrisArreterCompte();
+            apres();
+            return;
+        }
+
+        if (compte) {
+            compte.textContent = nombre;
+            compte.hidden = false;
+        }
+        nombre--;
+        tetrisTimeoutCompte = setTimeout(etape, 800);
+    }
+
+    etape();
 }
 
 
@@ -1486,6 +1539,11 @@ function arreterTetris() {
 ===================================================== */
 
 function tetrisMettreEnPause() {
+    if (tetrisTimeoutCompte !== null) {
+        tetrisArreterCompte();
+        return;
+    }
+
     if (!tetrisEnCours) return;
 
     tetrisEnCours = false;
@@ -1516,6 +1574,12 @@ function tetrisMettreEnPause() {
 }
 
 function tetrisReprendrePartie() {
+    if (!tetrisEnPause) return;
+
+    tetrisLancerCompte(tetrisRelancerPartie);
+}
+
+function tetrisRelancerPartie() {
     if (!tetrisEnPause) return;
 
     tetrisEnPause = false;
@@ -1730,9 +1794,9 @@ function tetrisActualiserBoutonCharger() {
     if (!bouton) return;
 
     const disponible = tetrisLirePartie() !== null;
-    bouton.hidden = tetrisEnCours || tetrisEnPause || !disponible;
+    bouton.hidden = !disponible;
 
-    const demarrer = document.getElementById("tetris-demarrer");
+    const demarrer = document.getElementById("tetris-demarrer-libelle");
     if (demarrer) {
         demarrer.textContent = disponible ? "Nouvelle partie" : "Commencer une partie";
     }
@@ -1746,10 +1810,8 @@ function tetrisChargerPartie() {
     }
 
     demarrerTetris(etat);
-
-    if (typeof window.mettreEnPauseNini === "function") {
-        window.mettreEnPauseNini("nini-tetris");
-    }
+    tetrisMettreEnPause();
+    tetrisReprendrePartie();
 }
 
 
@@ -1928,7 +1990,7 @@ function initialiserTetris() {
     }
 
     tetrisConnecterBoutonJouer();
-    tetrisActualiserBoutonCharger();
+    tetrisAfficherMenu(true);
 
     console.log("Nini Tetris : fichier chargé correctement !");
 }
@@ -1957,4 +2019,4 @@ if (document.readyState === "loading") {
 
 
 
-if (typeof window.enregistrerRepriseJeu === "function") { window.enregistrerRepriseJeu("nini-tetris", tetrisActualiserBoutonCharger); }
+if (typeof window.enregistrerRepriseJeu === "function") { window.enregistrerRepriseJeu("nini-tetris", () => tetrisAfficherMenu(!tetrisEnCours && !tetrisEnPause)); }
