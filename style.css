@@ -1,0 +1,7203 @@
+﻿
+/* =====================================================
+   NINI ADVENTURES
+   FEUILLE DE STYLE COMPLETE
+   Nini Bubulles - Nini Jump - Nini Tetris
+===================================================== */
+
+
+/* =====================================================
+   1. VARIABLES
+===================================================== */
+
+:root {
+    --fond: #100d20;
+    --fond-secondaire: #19132d;
+    --carte: #211a38;
+    --carte-hover: #30214f;
+
+    --violet: #963fff;
+    --violet-clair: #b46aff;
+    --violet-fonce: #5125a8;
+
+    --texte: #ffffff;
+    --texte-secondaire: #bdb4d1;
+
+    --rose: #ff477e;
+    --or: #ffd75e;
+    --vert: #35e879;
+    --rouge: #ff4545;
+
+    --bordure: #49346c;
+
+    --ombre-violette:
+        0 0 25px rgba(150, 63, 255, 0.2);
+
+    --rayon: 18px;
+}
+
+
+/* =====================================================
+   2. RESET GENERAL
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+
+    background:
+        radial-gradient(
+            ellipse at top,
+            #21143b 0%,
+            transparent 55%
+        ),
+        var(--fond);
+
+    color: var(--texte);
+
+    min-height: 100vh;
+
+    overflow-x: hidden;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+canvas {
+    display: block;
+    max-width: 100%;
+}
+
+button {
+    font-family: inherit;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--violet),
+            #7929dc
+        );
+
+    color: white;
+
+    border: 1px solid rgba(255,255,255,0.12);
+
+    padding: 13px 22px;
+
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    margin: 10px;
+
+    box-shadow:
+        0 5px 15px rgba(150, 63, 255, 0.2);
+
+    transition:
+        background 0.2s,
+        transform 0.2s,
+        box-shadow 0.2s;
+
+    touch-action: manipulation;
+}
+
+button:hover:not(:disabled) {
+    background:
+        linear-gradient(
+            135deg,
+            #b46aff,
+            #963fff
+        );
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 22px rgba(150, 63, 255, 0.35);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+
+/* =====================================================
+   3. EN-TETE
+===================================================== */
+
+header {
+    position: relative;
+
+    text-align: center;
+
+    padding: 45px 20px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #5125a8,
+            #852fe0,
+            #a044ff
+        );
+
+    box-shadow:
+        0 5px 30px rgba(160, 68, 255, 0.25);
+
+    overflow: hidden;
+}
+
+header::before,
+header::after {
+    content: "";
+
+    position: absolute;
+
+    width: 180px;
+    height: 180px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.07);
+
+    pointer-events: none;
+}
+
+header::before {
+    top: -100px;
+    left: 8%;
+}
+
+header::after {
+    bottom: -120px;
+    right: 8%;
+}
+
+header h1 {
+    position: relative;
+    z-index: 1;
+
+    font-size: clamp(30px, 5vw, 46px);
+
+    margin-bottom: 12px;
+
+    text-shadow:
+        0 4px 15px rgba(0,0,0,0.2);
+}
+
+header p {
+    position: relative;
+    z-index: 1;
+
+    font-size: 18px;
+
+    color: #eee0ff;
+
+    letter-spacing: 1px;
+}
+
+
+/* =====================================================
+   4. CONTENU PRINCIPAL
+===================================================== */
+
+main {
+    width: 100%;
+    max-width: 1150px;
+
+    margin: 45px auto;
+
+    padding: 20px;
+
+    text-align: center;
+}
+
+main h2 {
+    font-size: clamp(25px, 4vw, 34px);
+
+    margin-bottom: 15px;
+}
+
+main > p {
+    color: var(--texte-secondaire);
+
+    margin-bottom: 35px;
+}
+
+.description-jeu {
+    color: var(--texte-secondaire);
+
+    margin-bottom: 25px;
+}
+
+
+/* =====================================================
+   5. CARTES DES JEUX
+===================================================== */
+
+.games {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(220px, 1fr)
+        );
+
+    gap: 25px;
+
+    margin-top: 30px;
+}
+
+.games article {
+    position: relative;
+
+    background:
+        linear-gradient(
+            145deg,
+            #292044,
+            #1c1730
+        );
+
+    border: 1px solid var(--bordure);
+
+    border-radius: 20px;
+
+    padding: 35px 20px;
+
+    transition: 0.3s;
+
+    overflow: hidden;
+}
+
+.games article::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 4px;
+
+    background:
+        linear-gradient(
+            90deg,
+            var(--violet),
+            var(--violet-clair)
+        );
+}
+
+.games article:hover {
+    transform: translateY(-7px);
+
+    border-color: var(--violet-clair);
+
+    background:
+        linear-gradient(
+            145deg,
+            #382454,
+            #241a3e
+        );
+
+    box-shadow: var(--ombre-violette);
+}
+
+.games article h3 {
+    font-size: 23px;
+}
+
+.games article p {
+    margin-top: 12px;
+
+    font-size: 15px;
+    font-weight: normal;
+
+    line-height: 1.6;
+
+    color: var(--texte-secondaire);
+}
+
+.games article button {
+    margin-top: 22px;
+}
+
+
+/* =====================================================
+   6. BOUTON RETOUR
+===================================================== */
+
+.bouton-retour {
+    display: block;
+
+    margin: 0 auto 25px;
+
+    background: #30214f;
+
+    border: 1px solid #7043a8;
+
+    box-shadow: none;
+}
+
+.bouton-retour:hover:not(:disabled) {
+    background: #49346c;
+}
+
+
+/* =====================================================
+   7. SELECTION DES NIVEAUX
+===================================================== */
+
+#selection-niveaux {
+    animation: apparition 0.35s ease;
+}
+
+.section-grille-niveaux {
+    margin-top: 35px;
+}
+
+.section-grille-niveaux h3 {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.section-grille-niveaux > p {
+    color: var(--texte-secondaire);
+    margin-bottom: 22px;
+}
+
+
+/* =====================================================
+   8. PROGRESSION GENERALE
+===================================================== */
+
+.progression-niveaux {
+    max-width: 650px;
+
+    margin: 30px auto;
+
+    padding: 25px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #292044,
+            #1c1730
+        );
+
+    border: 1px solid var(--bordure);
+
+    border-radius: 18px;
+
+    box-shadow: var(--ombre-violette);
+}
+
+.progression-niveaux h3 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.progression-niveaux p {
+    color: var(--texte-secondaire);
+    margin: 12px 0;
+}
+
+.progression-niveaux strong {
+    color: white;
+}
+
+.barre-progression {
+    width: 100%;
+    height: 13px;
+
+    margin: 15px 0;
+
+    background: #100d20;
+
+    border: 1px solid #49346c;
+
+    border-radius: 30px;
+
+    overflow: hidden;
+}
+
+#progression-globale {
+    width: 0%;
+    height: 100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            #963fff,
+            #e18aff
+        );
+
+    border-radius: 30px;
+
+    box-shadow:
+        0 0 15px rgba(180, 106, 255, 0.6);
+
+    transition: width 0.5s ease;
+}
+
+
+/* =====================================================
+   9. GRILLE DES 100 NIVEAUX
+===================================================== */
+
+.grille-niveaux {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fill,
+            minmax(95px, 1fr)
+        );
+
+    gap: 12px;
+
+    margin: 25px auto;
+
+    width: 100%;
+}
+
+.carte-niveau {
+    position: relative;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 105px;
+
+    padding: 10px 5px;
+
+    margin: 0;
+
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #292044,
+            #1c1730
+        );
+
+    border: 1px solid #49346c;
+
+    box-shadow: none;
+
+    transition:
+        transform 0.2s,
+        background 0.2s,
+        border-color 0.2s;
+}
+
+.carte-niveau:hover:not(:disabled) {
+    background: #382454;
+
+    border-color: var(--violet-clair);
+
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 5px 20px rgba(150, 63, 255, 0.2);
+}
+
+.numero-niveau {
+    font-size: 25px;
+    font-weight: 900;
+    line-height: 1.3;
+}
+
+.etoiles-niveau {
+    color: var(--or);
+
+    font-size: 15px;
+
+    letter-spacing: 1px;
+
+    margin-top: 5px;
+
+    white-space: nowrap;
+}
+
+.statut-niveau {
+    color: var(--texte-secondaire);
+
+    font-size: 10px;
+
+    margin-top: 5px;
+}
+
+.carte-niveau.niveau-debloque {
+    border-color: #7043a8;
+}
+
+.carte-niveau.niveau-debloque .numero-niveau {
+    color: white;
+}
+
+.carte-niveau.niveau-verrouille {
+    background: #171326;
+
+    border-color: #302744;
+
+    opacity: 0.65;
+}
+
+.carte-niveau.niveau-verrouille .numero-niveau {
+    color: #81788f;
+}
+
+.carte-niveau.niveau-verrouille .statut-niveau {
+    color: #77718b;
+}
+
+
+/* =====================================================
+   10. MODE INFINI
+===================================================== */
+
+.bloc-mode-infini {
+    max-width: 650px;
+
+    margin: 40px auto 20px;
+
+    padding: 30px 20px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #3b245e,
+            #211a38
+        );
+
+    border: 2px solid #b46aff;
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 0 20px rgba(180, 106, 255, 0.2),
+        inset 0 0 20px rgba(180, 106, 255, 0.05);
+}
+
+.bloc-mode-infini h3 {
+    color: #e2b9ff;
+
+    font-size: 25px;
+
+    margin-bottom: 15px;
+}
+
+.bloc-mode-infini p {
+    color: var(--texte-secondaire);
+
+    line-height: 1.6;
+
+    margin: 10px 0;
+}
+
+.bloc-mode-infini button {
+    margin-top: 18px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #a044ff,
+            #6f20d5
+        );
+}
+
+
+/* =====================================================
+   11. NINI BUBULLES - STRUCTURE
+===================================================== */
+
+#jeu {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 700px)
+        minmax(0, 1fr);
+
+    grid-template-rows:
+        auto auto auto auto auto auto auto auto auto;
+
+    row-gap: 0;
+
+    margin-top: 20px;
+
+    animation: apparition 0.35s ease;
+}
+
+#jeu > .bouton-retour {
+    grid-column: 1 / -1;
+    grid-row: 1;
+}
+
+#jeu > h2 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+
+    margin: 15px 0 8px;
+}
+
+#jeu > .description-jeu {
+    grid-column: 1 / -1;
+    grid-row: 3;
+
+    margin-bottom: 20px;
+}
+
+#jeu .game-info {
+    display: contents;
+}
+
+
+/* =====================================================
+   12. INFORMATIONS DE LA PARTIE BUBULLES
+===================================================== */
+
+.informations-niveau {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+
+    grid-column: 1 / -1;
+    grid-row: 4;
+
+    margin: 0 auto 15px;
+
+    padding: 15px 25px;
+
+    text-align: left;
+
+    background: rgba(48, 33, 79, 0.65);
+
+    border: 1px solid #7043a8;
+
+    border-radius: 15px;
+}
+
+.informations-niveau h3 {
+    color: #e0b5ff;
+
+    font-size: 23px;
+
+    margin-bottom: 7px;
+}
+
+.informations-niveau p {
+    color: var(--texte-secondaire);
+}
+
+.informations-niveau strong {
+    color: white;
+}
+
+.informations-niveau h3,
+.informations-niveau p {
+    margin-top: 0;
+}
+
+
+/* =====================================================
+   13. SCORE ET TEMPS BUBULLES
+===================================================== */
+
+#jeu .info-haut {
+    grid-column: 2;
+    grid-row: 5;
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr 1fr;
+
+    align-items: center;
+
+    width: 100%;
+
+    min-height: 65px;
+
+    margin-bottom: 5px;
+}
+
+#jeu .info-score {
+    grid-column: 2;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 5px;
+
+    font-size: 28px;
+
+    text-align: center;
+}
+
+#jeu .info-temps {
+    grid-column: 3;
+
+    justify-self: end;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    font-size: 23px;
+
+    text-align: right;
+}
+
+
+/* =====================================================
+   14. BOUTON DEMARRER BUBULLES
+===================================================== */
+
+#demarrer {
+    grid-column: 2;
+    grid-row: 6;
+
+    justify-self: center;
+
+    min-height: 48px;
+}
+
+
+/* =====================================================
+   15. ZONE DE JEU BUBULLES
+===================================================== */
+
+#zone-jeu {
+    grid-column: 2;
+    grid-row: 7;
+
+    position: relative;
+
+    isolation: isolate;
+
+    width: 100%;
+
+    max-width: 700px;
+
+    height: 430px;
+
+    margin: 15px auto;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #382653 0%,
+            #211a38 75%
+        );
+
+    border: 2px solid #7043a8;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow:
+        inset 0 0 30px rgba(0, 0, 0, 0.25),
+        0 0 20px rgba(112, 67, 168, 0.15);
+}
+
+
+/* =====================================================
+   16. INFORMATIONS BASSES BUBULLES
+===================================================== */
+
+#jeu .info-bas {
+    grid-column: 2;
+    grid-row: 8;
+
+    display: grid;
+
+    grid-template-columns: 1fr auto 1fr;
+
+    align-items: center;
+
+    width: 100%;
+
+    min-height: 70px;
+
+    gap: 10px;
+
+    margin-top: 5px;
+}
+
+#jeu .info-bas > div {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+#jeu .info-serie {
+    justify-self: start;
+
+    text-align: left;
+
+    font-size: 19px;
+}
+
+#jeu .info-coeurs {
+    justify-self: center;
+
+    text-align: center;
+
+    font-size: 19px;
+}
+
+#jeu .info-multiplicateur {
+    justify-self: end;
+
+    text-align: right;
+
+    font-size: 22px;
+}
+
+.info-label {
+    color: #b9a7d8;
+
+    font-size: 11px;
+
+    letter-spacing: 1.5px;
+
+    font-weight: bold;
+}
+
+
+/* =====================================================
+   17. COEURS
+===================================================== */
+
+.coeurs-vies {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 5px;
+}
+
+.coeur {
+    display: inline-block;
+
+    font-size: 25px;
+
+    line-height: 1;
+
+    transform-origin: center;
+
+    transition:
+        color 0.2s,
+        text-shadow 0.2s;
+}
+
+.coeur-plein {
+    color: #ff477e;
+
+    text-shadow:
+        0 0 10px #ff477e;
+}
+
+.coeur-vide {
+    color: #77718b;
+}
+
+.coeur-extra.coeur-plein:not(.coeur-gagne) {
+    animation:
+        battementCoeurExtra 1.2s ease-in-out infinite;
+}
+
+@keyframes battementCoeurExtra {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.18);
+    }
+}
+
+.coeur-perdu {
+    color: #ff174f;
+
+    animation:
+        perdreCoeur 0.55s ease forwards;
+}
+
+.coeur-gagne {
+    color: #ff477e;
+
+    animation:
+        gagnerCoeur 0.65s ease;
+}
+
+@keyframes perdreCoeur {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    30% {
+        transform: scale(1.5) rotate(-15deg);
+    }
+
+    65% {
+        transform: scale(0.7) rotate(15deg);
+        opacity: 0.5;
+    }
+
+    100% {
+        transform: scale(0.5);
+        opacity: 0.3;
+    }
+}
+
+@keyframes gagnerCoeur {
+    0% {
+        transform: scale(0.3);
+        opacity: 0.3;
+    }
+
+    45% {
+        transform: scale(1.7);
+
+        color: white;
+
+        text-shadow:
+            0 0 25px #ff477e;
+    }
+
+    70% {
+        transform: scale(0.85);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+
+/* =====================================================
+   18. MULTIPLICATEUR
+===================================================== */
+
+#multiplicateur {
+    display: inline-block;
+
+    font-weight: 900;
+
+    transform-origin: center;
+}
+
+.multiplicateur-x1 {
+    color: white;
+}
+
+.multiplicateur-x2 {
+    color: #35e879;
+
+    animation:
+        battementMultiplicateur 0.8s infinite;
+
+    text-shadow:
+        0 0 10px rgba(53, 232, 121, 0.5);
+}
+
+.multiplicateur-x3 {
+    color: #ffff35;
+
+    animation:
+        battementMultiplicateur 0.75s infinite;
+
+    text-shadow:
+        0 0 10px rgba(255, 255, 53, 0.5);
+}
+
+.multiplicateur-x4 {
+    color: #ffb52e;
+
+    animation:
+        battementMultiplicateur 0.7s infinite;
+
+    text-shadow:
+        0 0 10px rgba(255, 181, 46, 0.5);
+}
+
+.multiplicateur-x5 {
+    color: #ff9999;
+
+    animation:
+        battementMultiplicateur 0.65s infinite;
+
+    text-shadow:
+        0 0 12px rgba(255, 104, 104, 0.7);
+}
+
+.multiplicateur-x6 {
+    color: #ff3333;
+
+    animation:
+        battementMultiplicateur 0.55s infinite;
+
+    text-shadow:
+        0 0 15px #ff3333;
+}
+
+@keyframes battementMultiplicateur {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    15% {
+        transform: scale(1.3);
+    }
+
+    30% {
+        transform: scale(1);
+    }
+
+    45% {
+        transform: scale(1.2);
+    }
+
+    65% {
+        transform: scale(1);
+    }
+}
+
+
+/* =====================================================
+   19. BULLES
+===================================================== */
+
+#bulle,
+#bulle.bulle-temps,
+#bulle.bulle-vie {
+    position: absolute;
+
+    z-index: 5;
+
+    width: 60px;
+    height: 60px;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 0;
+    margin: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    border: 2px solid rgba(255, 255, 255, 0.85);
+
+    box-sizing: border-box;
+
+    cursor: pointer;
+
+    user-select: none;
+
+    touch-action: manipulation;
+
+    transform-origin: center;
+
+    transition:
+        width 0.2s,
+        height 0.2s;
+}
+
+#bulle.bulle-temps,
+#bulle.bulle-vie {
+    color: #000;
+
+    font-weight: bold;
+
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   20. ECLATEMENT
+===================================================== */
+
+#bulle.bulle-eclate {
+    pointer-events: none;
+
+    animation:
+        eclatementBallon 0.18s ease-out forwards !important;
+}
+
+@keyframes eclatementBallon {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    35% {
+        transform: scale(1.15);
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+
+/* =====================================================
+   21. CONFETTIS
+===================================================== */
+
+.particule-eclatement {
+    position: absolute;
+
+    z-index: 15;
+
+    width: 7px;
+    height: 11px;
+
+    border-radius: 2px;
+
+    pointer-events: none;
+
+    animation:
+        confettisQuiTombent
+        0.5s cubic-bezier(0.2, 0.7, 0.3, 1)
+        forwards;
+}
+
+@keyframes confettisQuiTombent {
+    0% {
+        transform:
+            translate(0, 0)
+            rotate(0deg)
+            scale(1);
+
+        opacity: 1;
+    }
+
+    100% {
+        transform:
+            translate(
+                var(--dx),
+                calc(var(--dy) + 85px)
+            )
+            rotate(720deg)
+            scale(0.5);
+
+        opacity: 0;
+    }
+}
+
+
+/* =====================================================
+   22. BOMBES
+===================================================== */
+
+.bombe-jeu {
+    position: absolute;
+
+    z-index: 20;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    line-height: 1;
+
+    cursor: crosshair;
+
+    user-select: none;
+
+    touch-action: manipulation;
+
+    filter:
+        drop-shadow(0 0 5px rgba(255, 80, 40, 0.8))
+        drop-shadow(0 0 12px rgba(255, 30, 0, 0.4));
+
+    will-change: left, top;
+}
+
+
+/* =====================================================
+   23. DECOMPTE
+===================================================== */
+
+#decompte {
+    position: absolute;
+
+    z-index: 30;
+
+    inset: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(16, 13, 32, 0.55);
+
+    font-size: clamp(70px, 20vw, 120px);
+
+    font-weight: 900;
+
+    color: white;
+
+    text-shadow:
+        0 0 25px #b46aff,
+        0 0 50px #963fff;
+
+    pointer-events: none;
+}
+
+
+/* =====================================================
+   24. FIN DE PARTIE BUBULLES
+===================================================== */
+
+#fin-jeu {
+    grid-column: 1 / -1;
+
+    grid-row: 9;
+
+    margin: 25px auto;
+
+    padding: 30px 20px;
+
+    width: 100%;
+
+    max-width: 450px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #30214f,
+            #211a38
+        );
+
+    border: 1px solid #7043a8;
+
+    border-radius: 20px;
+
+    box-shadow: var(--ombre-violette);
+
+    animation: apparition 0.35s ease;
+}
+
+#fin-jeu h3 {
+    font-size: 25px;
+
+    margin-bottom: 15px;
+}
+
+#fin-jeu p {
+    color: var(--texte-secondaire);
+
+    line-height: 1.6;
+
+    margin: 10px 0;
+}
+
+#fin-jeu strong {
+    color: white;
+}
+
+#resultat-etoiles {
+    color: var(--or);
+
+    font-size: clamp(35px, 8vw, 48px);
+
+    letter-spacing: 8px;
+
+    margin: 20px 0;
+
+    text-shadow:
+        0 0 15px rgba(255, 215, 94, 0.35);
+
+    animation:
+        apparitionEtoiles 0.6s ease;
+}
+
+#message-etoiles {
+    color: #e2b9ff !important;
+
+    font-weight: bold;
+}
+
+.actions-fin-jeu {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    margin-top: 20px;
+}
+
+.actions-fin-jeu button {
+    margin: 5px;
+}
+
+
+/* =====================================================
+   25. STRUCTURE NINI JUMP ET NINI TETRIS
+===================================================== */
+
+#jeu-jump,
+#jeu-tetris {
+    width: min(94%, 700px);
+
+    margin: 30px auto;
+
+    padding: 25px;
+
+    text-align: center;
+
+    background:
+        linear-gradient(
+            145deg,
+            #211a38,
+            #19132d
+        );
+
+    border: 1px solid rgba(190, 145, 255, 0.35);
+
+    border-radius: 22px;
+
+    box-shadow:
+        0 15px 45px rgba(0, 0, 0, 0.3);
+
+    animation: apparition 0.35s ease;
+}
+
+#jeu-jump h2,
+#jeu-tetris h2 {
+    color: #e5c7ff;
+
+    margin: 15px 0;
+}
+
+#jeu-jump p,
+#jeu-tetris p {
+    color: var(--texte-secondaire);
+
+    margin: 10px 0;
+
+    line-height: 1.5;
+}
+
+
+/* =====================================================
+   26. NINI JUMP - INFORMATIONS
+===================================================== */
+
+#jeu-jump .game-info,
+#jeu-tetris .game-info {
+    display: block;
+
+    width: 100%;
+
+    margin: 15px auto;
+}
+
+#jeu-jump .info-haut,
+#jeu-tetris .info-haut {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 25px;
+
+    width: 100%;
+
+    min-height: 65px;
+
+    margin: 15px auto;
+}
+
+#jeu-jump .info-score,
+#jeu-jump .info-temps,
+#jeu-tetris .info-score,
+#jeu-tetris .info-temps {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 5px;
+
+    font-size: 23px;
+
+    text-align: center;
+}
+
+#jeu-jump .info-label,
+#jeu-tetris .info-label {
+    color: #b9a7d8;
+
+    font-size: 11px;
+
+    letter-spacing: 1.5px;
+}
+
+
+/* =====================================================
+   27. NINI JUMP - CANVAS
+===================================================== */
+
+#zone-jump {
+    position: relative;
+
+    width: 100%;
+
+    margin: 20px auto;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+}
+
+#canvas-jump {
+    display: block;
+
+    width: 400px;
+
+    max-width: 100%;
+
+    height: auto;
+
+    margin: 0 auto;
+
+    background: #100d29;
+
+    border: 3px solid #a76bff;
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 0 20px rgba(150, 63, 255, 0.2);
+
+    touch-action: none;
+}
+
+
+/* =====================================================
+   28. NINI JUMP - ECRAN DE DEPART
+===================================================== */
+
+#jump-message {
+    position: absolute;
+
+    z-index: 5;
+
+    inset: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    text-align: center;
+
+    background: rgba(16, 13, 32, 0.85);
+
+    border-radius: 14px;
+}
+
+#jump-message h3 {
+    font-size: 25px;
+
+    color: #e5c7ff;
+
+    margin-bottom: 10px;
+}
+
+#jump-message p {
+    margin: 10px 0;
+}
+
+#jump-message button {
+    margin-top: 15px;
+}
+
+
+/* =====================================================
+   30. NINI JUMP - FIN DE PARTIE
+===================================================== */
+
+#jump-fin {
+    margin: 20px auto;
+
+    padding: 25px 15px;
+
+    background: rgba(48, 33, 79, 0.75);
+
+    border: 1px solid #7043a8;
+
+    border-radius: 15px;
+
+    animation: apparition 0.35s ease;
+}
+
+#jump-fin h3 {
+    font-size: 24px;
+
+    color: #e5c7ff;
+
+    margin-bottom: 15px;
+}
+
+
+/* =====================================================
+   31. NINI TETRIS - ZONE DE JEU
+===================================================== */
+
+#zone-tetris {
+    display: flex;
+
+    justify-content: center;
+    align-items: flex-start;
+
+    flex-wrap: wrap;
+
+    gap: 25px;
+
+    width: 100%;
+
+    margin: 20px auto;
+}
+
+.tetris-plateau {
+    display: flex;
+
+    justify-content: center;
+
+    min-width: 0;
+}
+
+#canvas-tetris {
+    display: block;
+
+    width: 300px;
+
+    max-width: 100%;
+
+    height: auto;
+
+    margin: 0 auto;
+
+    background: #100d29;
+
+    border: 3px solid #a76bff;
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 0 20px rgba(150, 63, 255, 0.2);
+
+    touch-action: none;
+}
+
+
+/* =====================================================
+   32. NINI TETRIS - PROCHAINE PIECE
+===================================================== */
+
+.tetris-prochaine-piece {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 10px;
+
+    padding: 15px;
+
+    background: rgba(16, 13, 32, 0.65);
+
+    border: 1px solid #49346c;
+
+    border-radius: 15px;
+
+    min-width: 150px;
+}
+
+.tetris-prochaine-piece h3 {
+    font-size: 16px;
+
+    color: #e5c7ff;
+}
+
+#canvas-tetris-suivant {
+    display: block;
+
+    width: 120px;
+
+    max-width: 100%;
+
+    height: auto;
+
+    margin: 5px auto;
+
+    background: #100d29;
+
+    border: 2px solid #a76bff;
+
+    border-radius: 10px;
+}
+
+
+/* =====================================================
+   33. NINI TETRIS - COMMANDES
+===================================================== */
+
+.commandes-tetris {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    margin: 18px auto;
+}
+
+#tetris-gauche,
+#tetris-droite,
+#tetris-rotation,
+#tetris-descendre,
+#tetris-chute {
+    min-width: 55px;
+
+    min-height: 48px;
+
+    margin: 5px;
+
+    font-size: 1.2rem;
+
+    touch-action: manipulation;
+}
+
+#tetris-chute {
+    min-width: 90px;
+
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   34. NINI TETRIS - DEMARRAGE
+===================================================== */
+
+#tetris-demarrer {
+    min-width: 220px;
+
+    min-height: 48px;
+
+    margin: 15px auto;
+}
+
+
+/* =====================================================
+   35. NINI TETRIS - FIN DE PARTIE
+===================================================== */
+
+#tetris-fin {
+    margin: 20px auto;
+
+    padding: 25px 15px;
+
+    background: rgba(48, 33, 79, 0.75);
+
+    border: 1px solid #7043a8;
+
+    border-radius: 15px;
+
+    animation: apparition 0.35s ease;
+}
+
+#tetris-fin h3 {
+    color: #e5c7ff;
+
+    font-size: 24px;
+
+    margin-bottom: 15px;
+}
+
+
+/* =====================================================
+   36. PIED DE PAGE
+===================================================== */
+
+footer {
+    margin-top: 70px;
+
+    padding: 25px 15px;
+
+    text-align: center;
+
+    background: #19132d;
+
+    border-top: 1px solid #49346c;
+}
+
+footer p {
+    color: var(--texte-secondaire);
+
+    font-size: 13px;
+
+    margin: 5px;
+}
+
+footer p:last-child {
+    color: #d7b0ff;
+}
+
+
+/* =====================================================
+   37. ANIMATIONS GENERALES
+===================================================== */
+
+@keyframes apparition {
+    from {
+        opacity: 0;
+
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+
+        transform: translateY(0);
+    }
+}
+
+@keyframes apparitionEtoiles {
+    from {
+        opacity: 0;
+
+        transform: scale(0.5);
+    }
+
+    to {
+        opacity: 1;
+
+        transform: scale(1);
+    }
+}
+
+
+/* =====================================================
+   38. TABLETTES
+===================================================== */
+
+@media (max-width: 850px) {
+
+    main {
+        padding: 15px;
+    }
+
+    .grille-niveaux {
+        grid-template-columns:
+            repeat(
+                auto-fill,
+                minmax(85px, 1fr)
+            );
+
+        gap: 10px;
+    }
+
+    #jeu {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #jeu .info-haut,
+    #jeu #demarrer,
+    #jeu #zone-jeu,
+    #jeu .info-bas {
+        grid-column: 1;
+    }
+
+    #jeu .informations-niveau {
+        grid-row: 4;
+    }
+
+    #jeu #fin-jeu {
+        grid-row: 9;
+    }
+}
+
+
+/* =====================================================
+   39. TELEPHONES
+===================================================== */
+
+@media (min-width: 601px) and (max-height: 850px) {
+    .nini-header {
+        padding: 14px 20px;
+    }
+
+    .nini-header h1,
+    header h1 {
+        margin-bottom: 4px;
+    }
+
+    main {
+        margin: 8px auto;
+        padding: 8px 20px;
+    }
+
+    #jeu-rush {
+        margin: 8px auto;
+        padding: 10px 14px;
+    }
+
+    #jeu-rush .rush-entete p,
+    #jeu-rush > .rush-conseil {
+        display: none;
+    }
+
+    #jeu-rush .rush-entete h2 {
+        margin: 2px 0 4px;
+    }
+
+    #jeu-rush .rush-hud {
+        margin: 4px 0;
+    }
+
+    #jeu-rush .rush-stat {
+        padding: 6px 8px;
+    }
+
+    #jeu-rush .rush-zone {
+        height: clamp(300px, 38vh, 360px);
+        min-height: 300px;
+        max-height: 360px;
+        margin: 6px auto;
+    }
+
+    #jeu-rush .rush-commandes-mobiles {
+        margin: 4px 0 0;
+    }
+
+    #jeu-rush .rush-commandes-mobiles button {
+        min-height: 38px;
+        margin: 0 3px;
+        padding: 5px 10px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 27px 12px;
+    }
+
+    header h1 {
+        font-size: 30px;
+    }
+
+    header p {
+        font-size: 14px;
+    }
+
+    main {
+        margin: 20px auto;
+
+        padding: 10px;
+    }
+
+    main h2 {
+        font-size: 24px;
+    }
+
+    main > p {
+        font-size: 14px;
+
+        margin-bottom: 25px;
+    }
+
+    .games {
+        grid-template-columns: 1fr;
+
+        gap: 15px;
+    }
+
+    .games article {
+        padding: 25px 15px;
+    }
+
+    .games article h3 {
+        font-size: 21px;
+    }
+
+
+    /* NIVEAUX */
+
+    .progression-niveaux {
+        padding: 20px 15px;
+    }
+
+    .grille-niveaux {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+
+        gap: 8px;
+    }
+
+    .carte-niveau {
+        min-height: 90px;
+
+        padding: 7px 3px;
+
+        border-radius: 12px;
+    }
+
+    .numero-niveau {
+        font-size: 22px;
+    }
+
+    .etoiles-niveau {
+        font-size: 12px;
+
+        letter-spacing: 0;
+    }
+
+    .statut-niveau {
+        font-size: 9px;
+    }
+
+
+    /* BUBULLES */
+
+    #jeu {
+        grid-template-columns: minmax(0, 1fr);
+
+        margin-top: 10px;
+    }
+
+    #jeu > h2 {
+        font-size: 24px;
+    }
+
+    .description-jeu {
+        font-size: 13px;
+    }
+
+    .informations-niveau {
+        padding: 12px;
+
+        gap: 10px;
+    }
+
+    .informations-niveau h3 {
+        font-size: 18px;
+    }
+
+    #jeu .info-haut {
+        min-height: 58px;
+
+        margin-bottom: 5px;
+    }
+
+    #jeu .info-score {
+        font-size: 25px;
+    }
+
+    #jeu .info-temps {
+        font-size: 21px;
+    }
+
+    #jeu .info-bas {
+        min-height: 58px;
+
+        gap: 5px;
+
+        margin-top: 5px;
+    }
+
+    #jeu .info-serie,
+    #jeu .info-coeurs,
+    #jeu .info-multiplicateur {
+        font-size: 16px;
+    }
+
+    .info-label {
+        font-size: 9px;
+
+        letter-spacing: 1px;
+    }
+
+    .coeurs-vies {
+        max-width: 125px;
+
+        gap: 3px;
+    }
+
+    .coeur {
+        font-size: 21px;
+    }
+
+    #zone-jeu {
+        width: 100%;
+
+        height: min(58vh, 500px);
+
+        min-height: 300px;
+
+        margin: 12px auto;
+
+        border-radius: 15px;
+    }
+
+    #demarrer {
+        width: calc(100% - 20px);
+
+        max-width: 350px;
+
+        min-height: 48px;
+
+        font-size: 16px;
+    }
+
+    .bouton-retour {
+        min-height: 42px;
+    }
+
+    #fin-jeu {
+        padding: 25px 12px;
+    }
+
+    .actions-fin-jeu {
+        flex-direction: column;
+    }
+
+    .actions-fin-jeu button {
+        width: 100%;
+
+        max-width: 300px;
+    }
+
+
+    /* JUMP ET TETRIS */
+
+    #jeu-jump,
+    #jeu-tetris {
+        width: 96%;
+
+        padding: 14px 8px;
+
+        margin: 15px auto;
+    }
+
+    #jeu-jump .info-haut,
+    #jeu-tetris .info-haut {
+        gap: 15px;
+    }
+
+    #canvas-jump {
+        width: min(100%, 400px);
+    }
+
+    #canvas-tetris {
+        width: min(100%, 300px);
+    }
+
+    #canvas-tetris-suivant {
+        width: 120px;
+    }
+
+    .tetris-prochaine-piece {
+        min-width: 140px;
+    }
+
+    #tetris-gauche,
+    #tetris-droite,
+    #tetris-rotation,
+    #tetris-descendre,
+    #tetris-chute {
+        min-width: 50px;
+
+        min-height: 48px;
+
+        margin: 5px;
+
+        padding: 10px;
+    }
+}
+
+/* =====================================================
+   40. PETITS TELEPHONES
+===================================================== */
+
+@media (max-width: 380px) {
+
+    .grille-niveaux {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    #jeu .info-bas {
+        gap: 2px;
+    }
+
+    #jeu .info-serie,
+    #jeu .info-coeurs,
+    #jeu .info-multiplicateur {
+        font-size: 14px;
+    }
+
+    .coeur {
+        font-size: 18px;
+    }
+
+    .coeurs-vies {
+        max-width: 105px;
+    }
+
+    #zone-jeu {
+        height: 55vh;
+
+        min-height: 280px;
+    }
+
+    #jeu-jump,
+    #jeu-tetris {
+        padding: 12px 5px;
+    }
+
+    #zone-tetris {
+        gap: 12px;
+    }
+}
+
+
+/* =====================================================
+   41. ACCESSIBILITE
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+
+        animation-duration: 0.01ms !important;
+
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* =====================================================
+   42. NINI RUSH - INTERFACE COMMUNE
+===================================================== */
+
+#jeu-rush {
+    position: relative;
+
+    width: min(94%, 700px);
+
+    margin: 30px auto;
+
+    padding: 25px;
+
+    text-align: center;
+
+    background:
+        linear-gradient(
+            145deg,
+            #211a38,
+            #19132d
+        );
+
+    border: 1px solid rgba(190, 145, 255, 0.35);
+
+    border-radius: 22px;
+
+    box-shadow:
+        0 15px 45px rgba(0, 0, 0, 0.3);
+
+    animation: apparition 0.35s ease;
+}
+
+#jeu-rush h2 {
+    color: #e5c7ff;
+    margin: 15px 0;
+}
+
+#jeu-rush p {
+    color: var(--texte-secondaire);
+    margin: 10px 0;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   43. NINI ADVENTURES - IDENTITÉ GRAPHIQUE COMMUNE
+   Harmonisation de tous les mini-jeux
+========================================================= */
+
+:root {
+    --nini-lumiere: rgba(180, 106, 255, 0.35);
+    --nini-lavande: #d9b8ff;
+    --nini-rose: #ff83d2;
+    --nini-bleu: #75caff;
+    --nini-or: #ffd75e;
+}
+
+/* Cadres principaux */
+
+#jeu,
+#jeu-jump,
+#jeu-tetris,
+#jeu-rush {
+    position: relative;
+    isolation: isolate;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 0%,
+            rgba(150, 63, 255, 0.16),
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 100% 100%,
+            rgba(255, 131, 210, 0.08),
+            transparent 40%
+        ),
+        linear-gradient(
+            145deg,
+            #211a38,
+            #19132d 65%,
+            #171126
+        );
+
+    border: 1px solid rgba(190, 145, 255, 0.42);
+
+    box-shadow:
+        0 15px 45px rgba(0, 0, 0, 0.32),
+        0 0 25px rgba(150, 63, 255, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Titres des mini-jeux */
+
+#jeu > h2,
+#jeu-jump > h2,
+#jeu-tetris > h2,
+#jeu-rush > h2 {
+    color: #ffffff;
+
+    font-weight: 900;
+
+    text-shadow:
+        0 0 12px rgba(197, 138, 255, 0.65),
+        0 0 28px rgba(150, 63, 255, 0.35);
+}
+
+/* Informations et statistiques */
+
+#jeu .info-haut,
+#jeu-jump .info-haut,
+#jeu-tetris .info-haut,
+#jeu-rush .info-haut {
+    gap: 12px;
+}
+
+#jeu .info-score,
+#jeu .info-temps,
+#jeu-jump .info-score,
+#jeu-jump .info-temps,
+#jeu-tetris .info-score,
+#jeu-tetris .info-temps,
+#jeu-rush .info-score,
+#jeu-rush .info-temps {
+    min-width: 90px;
+
+    padding: 12px 17px;
+
+    border: 1px solid rgba(190, 145, 255, 0.22);
+
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(75, 48, 112, 0.55),
+            rgba(30, 23, 52, 0.85)
+        );
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Libellés */
+
+#jeu .info-label,
+#jeu-jump .info-label,
+#jeu-tetris .info-label,
+#jeu-rush .info-label {
+    color: #c9a8f3;
+
+    font-weight: 900;
+
+    text-transform: uppercase;
+}
+
+/* Zones de jeu */
+
+#zone-jump,
+#zone-rush,
+#zone-tetris {
+    position: relative;
+
+    isolation: isolate;
+
+    border-radius: 18px;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 20%,
+            rgba(117, 202, 255, 0.16),
+            transparent 55%
+        ),
+        linear-gradient(
+            160deg,
+            #211a3d,
+            #100d29 75%
+        );
+
+    border: 2px solid rgba(180, 106, 255, 0.75);
+
+    box-shadow:
+        0 0 12px rgba(150, 63, 255, 0.3),
+        0 0 30px rgba(150, 63, 255, 0.15),
+        inset 0 0 25px rgba(150, 63, 255, 0.12);
+}
+
+/* Reflet lumineux autour des zones */
+
+#zone-jump::before,
+#zone-rush::before,
+#zone-tetris::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 5px;
+
+    z-index: 2;
+
+    border: 1px solid rgba(220, 190, 255, 0.12);
+
+    border-radius: 12px;
+
+    pointer-events: none;
+}
+
+/* Canvas */
+
+#canvas-jump,
+#canvas-tetris,
+#canvas-tetris-suivant,
+#rush-canvas {
+    border-color: rgba(197, 138, 255, 0.85);
+
+    box-shadow:
+        0 0 12px rgba(150, 63, 255, 0.25),
+        inset 0 0 15px rgba(150, 63, 255, 0.1);
+}
+
+/* Écrans de départ et de fin */
+
+#jump-message,
+#jump-fin,
+#tetris-fin,
+.rush-message,
+#fin-jeu {
+    background:
+        radial-gradient(
+            ellipse at 50% 20%,
+            rgba(150, 63, 255, 0.2),
+            transparent 65%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(38, 27, 65, 0.97),
+            rgba(19, 14, 36, 0.98)
+        );
+
+    border: 1px solid rgba(197, 138, 255, 0.55);
+
+    box-shadow:
+        0 0 30px rgba(150, 63, 255, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+    backdrop-filter: blur(8px);
+}
+
+/* Titres des écrans */
+
+#jump-message h3,
+#jump-fin h3,
+#tetris-fin h3,
+.rush-message h3,
+#fin-jeu h3 {
+    color: #e8caff;
+
+    font-weight: 900;
+
+    text-shadow:
+        0 0 12px rgba(180, 106, 255, 0.45);
+}
+
+/* Boutons communs aux mini-jeux */
+
+#jeu button,
+#jeu-jump button,
+#jeu-tetris button,
+#jeu-rush button {
+    border: 1px solid rgba(220, 190, 255, 0.3);
+
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #963fff,
+            #7133c5 55%,
+            #5726a5
+        );
+
+    color: #ffffff;
+
+    font-weight: 800;
+
+    box-shadow:
+        0 5px 14px rgba(92, 38, 165, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+    transition:
+        transform 0.2s ease,
+        filter 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#jeu button:hover:not(:disabled),
+#jeu-jump button:hover:not(:disabled),
+#jeu-tetris button:hover:not(:disabled),
+#jeu-rush button:hover:not(:disabled) {
+    filter: brightness(1.2);
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 7px 20px rgba(150, 63, 255, 0.4),
+        0 0 15px rgba(180, 106, 255, 0.2);
+}
+
+#jeu button:active:not(:disabled),
+#jeu-jump button:active:not(:disabled),
+#jeu-tetris button:active:not(:disabled),
+#jeu-rush button:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+/* Commandes tactiles */
+
+.commandes-tetris button,
+.rush-commandes button {
+    min-width: 55px;
+
+    min-height: 50px;
+
+    border: 1px solid rgba(210, 180, 255, 0.4);
+
+    background:
+        linear-gradient(
+            145deg,
+            #503078,
+            #2b2049
+        );
+
+    box-shadow:
+        0 5px 15px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Panneau prochaine pièce Tetris */
+
+.tetris-prochaine-piece {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(70, 43, 105, 0.75),
+            rgba(27, 20, 49, 0.95)
+        );
+
+    border: 1px solid rgba(197, 138, 255, 0.35);
+
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.tetris-prochaine-piece h3 {
+    color: #e5c7ff;
+
+    font-weight: 900;
+}
+
+/* Couleurs distinctives des mini-jeux */
+
+#jeu-jump {
+    --couleur-jeu: #75caff;
+}
+
+#jeu-tetris {
+    --couleur-jeu: #e58aff;
+}
+
+#jeu-rush {
+    --couleur-jeu: #ffb36b;
+}
+
+/* Petite touche de couleur sur les cadres */
+
+#jeu-jump #canvas-jump {
+    border-color: rgba(117, 202, 255, 0.85);
+}
+
+#jeu-tetris #canvas-tetris {
+    border-color: rgba(229, 138, 255, 0.85);
+}
+
+#jeu-rush #zone-rush {
+    border-color: rgba(255, 179, 107, 0.85);
+
+    box-shadow:
+        0 0 15px rgba(255, 179, 107, 0.2),
+        0 0 30px rgba(150, 63, 255, 0.12);
+}
+
+/* Animation d'apparition des écrans */
+
+#jump-message,
+#jump-fin,
+#tetris-fin,
+.rush-message,
+#fin-jeu {
+    animation: niniEcranApparition 0.4s ease both;
+}
+
+@keyframes niniEcranApparition {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Accessibilité */
+
+@media (prefers-reduced-motion: reduce) {
+    #jeu,
+    #jeu-jump,
+    #jeu-tetris,
+    #jeu-rush,
+    #jeu button,
+    #jeu-jump button,
+    #jeu-tetris button,
+    #jeu-rush button,
+    #jump-message,
+    #jump-fin,
+    #tetris-fin,
+    .rush-message,
+    #fin-jeu {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* =====================================================
+   NINI RUSH - STATISTIQUES
+===================================================== */
+
+#jeu-rush .game-info {
+    display: block;
+    width: 100%;
+    margin: 15px auto;
+}
+
+#jeu-rush .info-haut {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 20px;
+
+    width: 100%;
+
+    min-height: 65px;
+
+    margin: 15px auto;
+}
+
+#jeu-rush .info-score,
+#jeu-rush .info-temps {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 5px;
+
+    font-size: 23px;
+
+    text-align: center;
+}
+
+
+/* =====================================================
+   NINI RUSH - ZONE DE JEU
+===================================================== */
+
+#jeu-rush .rush-zone {
+    position: relative;
+    width: 100%;
+    height: clamp(360px, 56vh, 520px);
+    min-height: 360px;
+    max-height: calc(100svh - 260px);
+    margin: 12px auto;
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+#jeu-rush .rush-overlay {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+#jeu-rush .rush-overlay[hidden] {
+    display: none !important;
+}
+
+#jeu-rush .rush-overlay-contenu {
+    width: min(88%, 420px);
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+}
+
+#zone-rush {
+    position: relative;
+
+    isolation: isolate;
+
+    width: 100%;
+
+    height: 480px;
+
+    margin: 20px auto;
+
+    overflow: hidden;
+
+    background: #100d29;
+
+    border: 3px solid #a76bff;
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 0 20px rgba(150, 63, 255, 0.2);
+}
+
+#rush-canvas {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    max-width: none;
+
+    background: transparent;
+
+    touch-action: none;
+}
+
+
+/* =====================================================
+   NINI RUSH - ECRANS DE DEPART ET DE FIN
+===================================================== */
+
+.rush-message {
+    position: absolute;
+
+    z-index: 5;
+
+    inset: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    text-align: center;
+
+    background: rgba(16, 13, 32, 0.88);
+
+    backdrop-filter: blur(5px);
+}
+
+.rush-message[hidden] {
+    display: none !important;
+}
+
+.rush-message h3 {
+    color: #e5c7ff;
+
+    font-size: 25px;
+
+    margin-bottom: 12px;
+}
+
+.rush-message p {
+    margin: 8px 0;
+}
+
+.rush-avatar-apercu {
+    font-size: 65px;
+
+    margin: 15px auto;
+
+    filter:
+        drop-shadow(0 0 15px #963fff);
+}
+
+.rush-commandes-texte {
+    font-size: 14px;
+
+    line-height: 1.9 !important;
+}
+
+.rush-message button {
+    margin-top: 15px;
+}
+
+
+/* =====================================================
+   NINI RUSH - COMMANDES
+===================================================== */
+
+.rush-commandes {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin: 18px auto;
+}
+
+.rush-commandes button {
+    min-width: 58px;
+
+    min-height: 50px;
+
+    margin: 5px;
+
+    font-size: 22px;
+
+    touch-action: manipulation;
+}
+
+
+/* =====================================================
+   NINI RUSH - MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    #jeu-rush {
+        width: 96%;
+
+        padding: 14px 8px;
+
+        margin: 15px auto;
+    }
+
+    #jeu-rush .info-haut {
+        gap: 12px;
+    }
+
+    #jeu-rush .info-score,
+    #jeu-rush .info-temps {
+        font-size: 18px;
+    }
+
+    #zone-rush {
+        height: 440px;
+
+        margin: 15px auto;
+
+        border-radius: 12px;
+    }
+
+    .rush-commandes {
+        gap: 5px;
+    }
+
+    .rush-commandes button {
+        min-width: 52px;
+
+        min-height: 48px;
+
+        padding: 8px;
+
+        margin: 3px;
+    }
+
+}
+
+
+/* =====================================================
+   NINI RUSH - PETITS TELEPHONES
+===================================================== */
+
+@media (max-width: 380px) {
+
+    #jeu-rush {
+        padding: 12px 5px;
+    }
+
+    #zone-rush {
+        height: 400px;
+    }
+
+    #jeu-rush .info-haut {
+        gap: 8px;
+    }
+
+}
+/* =====================================================
+   BOUTON SUPPRIMER LA SAUVEGARDE
+===================================================== */
+
+.nini-supprimer-progression {
+    display: block;
+
+    width: calc(100% - 20px);
+    margin: 15px auto 0;
+
+    padding: 11px 15px;
+
+    background: linear-gradient(
+        135deg,
+        #70243f,
+        #a52c50
+    );
+
+    color: white;
+
+    border: 1px solid rgba(255, 120, 150, 0.4);
+
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: bold;
+
+    box-shadow: 0 4px 12px rgba(255, 50, 100, 0.15);
+
+    transition:
+        background 0.2s,
+        transform 0.2s,
+        box-shadow 0.2s;
+}
+
+.nini-supprimer-progression:hover:not(:disabled) {
+    background: linear-gradient(
+        135deg,
+        #a52c50,
+        #d93665
+    );
+
+    box-shadow: 0 6px 18px rgba(255, 50, 100, 0.3);
+
+    transform: translateY(-2px);
+}
+
+.nini-supprimer-progression:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* =====================================================
+   CORRECTION SUPERPOSITION - NINI BUBULLES
+===================================================== */
+
+/* Zone de jeu */
+#zone-jeu {
+    position: relative;
+    isolation: isolate;
+}
+
+/* HUD toujours au-dessus des éléments du jeu */
+#zone-jeu > #hud-bubulles {
+    position: absolute !important;
+    z-index: 1000 !important;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    pointer-events: none;
+}
+
+/* Bulle derrière le HUD */
+#zone-jeu > #bulle {
+    position: absolute;
+    z-index: 10 !important;
+}
+
+/* Bombes derrière le HUD */
+#zone-jeu > .bombe-jeu {
+    z-index: 15 !important;
+}
+
+/* Confettis */
+#zone-jeu > .particule-eclatement {
+    z-index: 20 !important;
+}
+
+/* Décompte au-dessus des bulles, mais sous le HUD */
+#zone-jeu > #decompte {
+    z-index: 30 !important;
+}
+/* ============================================================
+   NINI ADVENTURES - NOUVEL ACCUEIL ANIMÉ
+   Cartes illustrées, effets lumineux et animations
+============================================================ */
+
+#accueil.nini-accueil {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    padding: 55px 20px 45px;
+    border-radius: 26px;
+    background:
+        radial-gradient(ellipse at 15% 15%, rgba(150, 63, 255, 0.17), transparent 38%),
+        radial-gradient(ellipse at 85% 70%, rgba(255, 91, 190, 0.12), transparent 40%),
+        linear-gradient(145deg, #171329, #211936 55%, #171329);
+}
+
+/* Arrière-plan décoratif */
+
+.nini-accueil-fond {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.nini-etoile {
+    position: absolute;
+    color: rgba(224, 190, 255, 0.65);
+    animation: niniEtoileFlotte 5s ease-in-out infinite;
+}
+
+.etoile-1 { top: 12%; left: 8%; font-size: 22px; }
+.etoile-2 { top: 28%; right: 9%; font-size: 30px; animation-delay: -2s; }
+.etoile-3 { bottom: 17%; left: 15%; font-size: 17px; animation-delay: -3s; }
+.etoile-4 { bottom: 30%; right: 17%; font-size: 25px; animation-delay: -1s; }
+.etoile-5 { top: 58%; left: 48%; font-size: 13px; animation-delay: -4s; }
+
+.nini-orbe {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    animation: niniOrbeFlotte 12s ease-in-out infinite alternate;
+}
+
+.orbe-1 {
+    top: -120px;
+    left: 20%;
+    background: #963fff;
+}
+
+.orbe-2 {
+    right: -100px;
+    bottom: -130px;
+    background: #ec58b9;
+    animation-delay: -5s;
+}
+
+@keyframes niniEtoileFlotte {
+    0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.35; }
+    50% { transform: translateY(-17px) rotate(25deg); opacity: 1; }
+}
+
+@keyframes niniOrbeFlotte {
+    from { transform: translate(0, 0) scale(0.9); }
+    to { transform: translate(45px, 30px) scale(1.2); }
+}
+
+
+/* En-tête */
+
+.nini-accueil-entete {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    margin: 0 auto 42px;
+}
+
+.nini-surtitre {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #d3a9ff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 4px;
+}
+
+.nini-accueil-entete h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(32px, 5vw, 58px);
+    font-weight: 1000;
+    letter-spacing: 2px;
+    text-shadow: 0 0 25px rgba(173, 100, 255, 0.35);
+}
+
+.nini-accueil-entete h2 span {
+    color: #c58aff;
+    text-shadow:
+        0 0 12px rgba(197, 138, 255, 0.7),
+        0 0 35px rgba(150, 63, 255, 0.4);
+}
+
+.nini-accueil-entete > p {
+    margin: 12px 0 0;
+    color: #d4c8e8;
+    font-size: 16px;
+}
+
+.nini-separateur-anime {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 22px auto 0;
+    color: #d9a8ff;
+}
+
+.nini-separateur-anime span {
+    width: 65px;
+    height: 2px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, transparent, #b46aff);
+}
+
+.nini-separateur-anime span:last-child {
+    transform: rotate(180deg);
+}
+
+
+/* Grille des jeux */
+
+.nini-grille-jeux {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+
+/* Cartes */
+
+#accueil .nini-carte {
+    --couleur-carte: #a76bff;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    background: linear-gradient(155deg, #302746, #211c35);
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    text-align: left;
+    transition:
+        transform 0.35s cubic-bezier(.2, .8, .2, 1),
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    animation: niniCarteEntree 0.7s both;
+    animation-delay: var(--delai-carte, 0s);
+}
+
+#accueil .nini-carte:nth-child(1) { --delai-carte: 0.05s; }
+#accueil .nini-carte:nth-child(2) { --delai-carte: 0.12s; }
+#accueil .nini-carte:nth-child(3) { --delai-carte: 0.19s; }
+#accueil .nini-carte:nth-child(4) { --delai-carte: 0.26s; }
+#accueil .nini-carte:nth-child(5) { --delai-carte: 0.33s; }
+
+@keyframes niniCarteEntree {
+    from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+#accueil .nini-carte:not(.nini-carte-bientot) {
+    cursor: pointer;
+}
+
+#accueil .nini-carte:not(.nini-carte-bientot):hover,
+#accueil .nini-carte:not(.nini-carte-bientot):focus-visible {
+    transform: translateY(-9px) scale(1.025);
+    border-color: var(--couleur-carte);
+    box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.35),
+        0 0 25px color-mix(in srgb, var(--couleur-carte), transparent 65%);
+    outline: none;
+}
+
+#accueil .nini-carte:not(.nini-carte-bientot):active {
+    transform: translateY(-2px) scale(0.99);
+}
+
+
+/* Couleur propre à chaque jeu */
+
+.nini-carte-bubulles { --couleur-carte: #65d9ff !important; }
+.nini-carte-jump { --couleur-carte: #75b9ff !important; }
+.nini-carte-tetris { --couleur-carte: #e58aff !important; }
+.nini-carte-rush { --couleur-carte: #ffb36b !important; }
+.nini-carte-rythm { --couleur-carte: #ff83d2 !important; }
+
+
+/* Zone illustrée */
+
+.nini-carte-visuel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 185px;
+    min-height: 185px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.nini-carte-visuel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.9;
+    transition: transform 0.6s ease;
+}
+
+.nini-carte:hover .nini-carte-visuel::before {
+    transform: scale(1.12);
+}
+
+.visuel-bubulles::before {
+    background:
+        radial-gradient(circle at 25% 25%, rgba(111, 226, 255, 0.65), transparent 25%),
+        radial-gradient(circle at 75% 80%, rgba(190, 115, 255, 0.65), transparent 35%),
+        linear-gradient(135deg, #174b72, #39245f);
+}
+
+.visuel-jump::before {
+    background:
+        radial-gradient(circle at 50% 20%, rgba(255,255,255,0.3), transparent 30%),
+        linear-gradient(145deg, #286a9b, #55418e);
+}
+
+.visuel-tetris::before {
+    background:
+        radial-gradient(circle at 50% 50%, rgba(255, 135, 220, 0.3), transparent 45%),
+        linear-gradient(145deg, #542d78, #30265f);
+}
+
+.visuel-rush::before {
+    background:
+        radial-gradient(circle at 70% 40%, rgba(255, 190, 90, 0.4), transparent 35%),
+        linear-gradient(145deg, #a54b47, #422b68);
+}
+
+.visuel-rythm::before {
+    background:
+        radial-gradient(circle at 50% 50%, rgba(255, 125, 218, 0.45), transparent 40%),
+        linear-gradient(145deg, #672d79, #282d68);
+}
+
+
+/* Grand élément illustratif */
+
+.nini-visuel-emoji {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 78px;
+    filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.25));
+    animation: niniIllustrationFlotte 3.5s ease-in-out infinite;
+    transition: transform 0.4s ease;
+}
+
+.nini-carte:hover .nini-visuel-emoji {
+    transform: scale(1.18) rotate(-8deg);
+}
+
+@keyframes niniIllustrationFlotte {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-12px) rotate(3deg); }
+}
+
+.nini-visuel-petit {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    color: white;
+    font-size: 27px;
+    animation: niniEtoileFlotte 3s ease-in-out infinite;
+}
+
+
+/* Illustration Bubulles */
+
+.bulle-deco {
+    position: absolute;
+    display: block;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.65), rgba(125,220,255,0.08) 65%);
+    box-shadow: inset 0 0 15px rgba(255,255,255,0.2), 0 0 15px rgba(110,220,255,0.25);
+    animation: niniBulleMonte 5s ease-in-out infinite;
+}
+
+.bulle-1 { width: 48px; height: 48px; left: 13%; bottom: -5px; }
+.bulle-2 { width: 25px; height: 25px; left: 28%; top: 25px; animation-delay: -2s; }
+.bulle-3 { width: 65px; height: 65px; right: 12%; bottom: 12px; animation-delay: -3s; }
+.bulle-4 { width: 18px; height: 18px; right: 28%; top: 18px; animation-delay: -1s; }
+.bulle-5 { width: 34px; height: 34px; left: 48%; bottom: -12px; animation-delay: -4s; }
+
+@keyframes niniBulleMonte {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-35px); }
+}
+
+
+/* Illustration Jump */
+
+.nuage-deco {
+    position: absolute;
+    width: 85px;
+    height: 27px;
+    border-radius: 50px;
+    background: rgba(255,255,255,0.7);
+    filter: blur(1px);
+    animation: niniNuage 8s linear infinite;
+}
+
+.nuage-deco::before,
+.nuage-deco::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    border-radius: 50%;
+    background: inherit;
+}
+
+.nuage-deco::before { width: 38px; height: 38px; left: 13px; }
+.nuage-deco::after { width: 30px; height: 30px; right: 13px; }
+
+.nuage-1 { top: 32px; left: -20px; }
+.nuage-2 { bottom: 35px; right: -25px; transform: scale(0.7); animation-delay: -4s; }
+
+@keyframes niniNuage {
+    from { translate: -15px 0; }
+    to { translate: 35px 0; }
+}
+
+.plateforme-deco {
+    position: absolute;
+    width: 75px;
+    height: 12px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #a7e8ff, #ffffff);
+    box-shadow: 0 5px 15px rgba(100, 210, 255, 0.4);
+    animation: niniPlateforme 3s ease-in-out infinite;
+}
+
+.plateforme-1 { bottom: 30px; left: 12%; }
+.plateforme-2 { bottom: 70px; right: 13%; animation-delay: -1s; }
+.plateforme-3 { bottom: 112px; left: 35%; transform: scale(0.65); animation-delay: -2s; }
+
+@keyframes niniPlateforme {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -7px; }
+}
+
+
+/* Illustration Tetris */
+
+.bloc-deco {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 6px;
+    box-shadow: inset 0 0 12px rgba(255,255,255,0.3), 0 5px 15px rgba(0,0,0,0.2);
+    animation: niniBlocFlotte 3s ease-in-out infinite;
+}
+
+.bloc-1 { background: #65e9ff; left: 17%; top: 38px; }
+.bloc-2 { background: #b47aff; left: calc(17% + 34px); top: 38px; animation-delay: -1s; }
+.bloc-3 { background: #ff78c9; left: calc(17% + 34px); top: 72px; animation-delay: -2s; }
+.bloc-4 { background: #ffe16c; right: 20%; top: 38px; animation-delay: -0.5s; }
+.bloc-5 { background: #65e9ff; right: calc(20% + 34px); top: 72px; animation-delay: -1.5s; }
+.bloc-6 { background: #8dffb5; right: 20%; top: 72px; animation-delay: -2.5s; }
+
+@keyframes niniBlocFlotte {
+    0%, 100% { translate: 0 0; rotate: 0deg; }
+    50% { translate: 0 -10px; rotate: 5deg; }
+}
+
+
+/* Illustration Rush */
+
+.rush-trace {
+    position: absolute;
+    left: -20%;
+    width: 140%;
+    height: 3px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, transparent, #ffe2a3, transparent);
+    animation: niniVitesse 1.4s linear infinite;
+}
+
+.trace-1 { top: 35%; }
+.trace-2 { top: 53%; animation-delay: -0.45s; }
+.trace-3 { top: 72%; animation-delay: -0.9s; }
+
+@keyframes niniVitesse {
+    from { transform: translateX(-25%); opacity: 0; }
+    40% { opacity: 1; }
+    to { transform: translateX(25%); opacity: 0; }
+}
+
+.rush-piece {
+    position: absolute;
+    color: #ffe28c;
+    font-size: 26px;
+    text-shadow: 0 0 15px #ffbd52;
+    animation: niniPiece 2s ease-in-out infinite;
+}
+
+.piece-1 { top: 25px; left: 25%; }
+.piece-2 { bottom: 25px; right: 23%; animation-delay: -1s; }
+
+@keyframes niniPiece {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-13px) rotate(90deg); }
+}
+
+
+/* Illustration Rythm */
+
+.rythm-onde {
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    border: 2px solid rgba(255, 190, 240, 0.65);
+    border-radius: 50%;
+    animation: niniOnde 3s ease-out infinite;
+}
+
+.onde-1 { animation-delay: 0s; }
+.onde-2 { animation-delay: 1s; }
+.onde-3 { animation-delay: 2s; }
+
+@keyframes niniOnde {
+    0% { transform: scale(0.45); opacity: 0.9; }
+    100% { transform: scale(2.2); opacity: 0; }
+}
+
+.rythm-note {
+    position: absolute;
+    color: #ffd2f2;
+    font-size: 30px;
+    text-shadow: 0 0 15px #ff8cda;
+    animation: niniNote 3s ease-in-out infinite;
+}
+
+.note-1 { top: 25px; left: 20%; }
+.note-2 { bottom: 22px; right: 20%; animation-delay: -1.5s; }
+
+@keyframes niniNote {
+    0%, 100% { transform: translateY(0) rotate(-10deg); }
+    50% { transform: translateY(-15px) rotate(10deg); }
+}
+
+
+/* Contenu des cartes */
+
+.nini-carte-contenu {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.nini-carte-categorie {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--couleur-carte);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+#accueil .nini-carte-contenu h3 {
+    margin: 0 0 9px;
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+#accueil .nini-carte-contenu p {
+    flex: 1;
+    margin: 0 0 20px;
+    color: #d0c7df;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.nini-carte-bas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.nini-carte-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 9px 17px;
+    border: 1px solid color-mix(in srgb, var(--couleur-carte), transparent 45%);
+    border-radius: 10px;
+    color: white;
+    background: color-mix(in srgb, var(--couleur-carte), transparent 82%);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.nini-carte:not(.nini-carte-bientot):hover .nini-carte-action {
+    background: color-mix(in srgb, var(--couleur-carte), transparent 60%);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--couleur-carte), transparent 60%);
+}
+
+.nini-fleche {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: white;
+    background: rgba(255,255,255,0.1);
+    transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.nini-carte:not(.nini-carte-bientot):hover .nini-fleche {
+    transform: translateX(5px);
+    background: color-mix(in srgb, var(--couleur-carte), transparent 55%);
+}
+
+
+/* Carte bientôt disponible */
+
+#accueil .nini-carte-bientot {
+    opacity: 0.78;
+    cursor: default;
+    border-style: dashed;
+}
+
+.nini-carte-bientot .nini-carte-visuel {
+    filter: saturate(0.8);
+}
+
+.nini-carte-bientot .nini-carte-action {
+    color: #f5c8ec;
+    background: rgba(255, 131, 210, 0.13);
+    border-color: rgba(255, 131, 210, 0.3);
+    font-size: 10px;
+}
+
+.nini-badge-bientot {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    z-index: 3;
+    padding: 7px 11px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    color: white;
+    background: rgba(30, 20, 45, 0.75);
+    backdrop-filter: blur(8px);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+
+/* Texte de bas de page */
+
+.nini-accueil-bas {
+    position: relative;
+    z-index: 1;
+    margin: 35px 0 0;
+    color: #b9a6d4;
+    text-align: center;
+    font-size: 13px;
+}
+
+.nini-accueil-bas span {
+    color: #d9a8ff;
+    padding: 0 7px;
+}
+
+
+/* Bouton de suppression injecté par la navigation */
+
+#accueil .nini-supprimer-progression {
+    position: relative;
+    z-index: 4;
+    flex-shrink: 0;
+}
+
+
+/* Responsive tablette */
+
+@media (max-width: 900px) {
+
+    .nini-grille-jeux {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .nini-carte-visuel {
+        height: 165px;
+        min-height: 165px;
+    }
+
+}
+
+
+/* Responsive téléphone */
+
+@media (max-width: 560px) {
+
+    #accueil.nini-accueil {
+        padding: 38px 13px 30px;
+        border-radius: 18px;
+    }
+
+    .nini-accueil-entete {
+        margin-bottom: 28px;
+    }
+
+    .nini-surtitre {
+        font-size: 9px;
+        letter-spacing: 2.5px;
+    }
+
+    .nini-accueil-entete > p {
+        font-size: 14px;
+    }
+
+    .nini-grille-jeux {
+        grid-template-columns: 1fr;
+        gap: 17px;
+        max-width: 390px;
+    }
+
+    .nini-carte-visuel {
+        height: 170px;
+        min-height: 170px;
+    }
+
+    .nini-carte-contenu {
+        padding: 18px;
+    }
+
+    #accueil .nini-carte-contenu h3 {
+        font-size: 21px;
+    }
+
+    #accueil .nini-carte-contenu p {
+        font-size: 13px;
+    }
+
+    .nini-accueil-bas {
+        font-size: 11px;
+        line-height: 1.7;
+    }
+
+}
+
+
+/* Respect des préférences de réduction des animations */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #accueil .nini-carte,
+    #accueil .nini-carte *,
+    .nini-accueil-fond *,
+    .nini-orbe {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
+/* ============================================================
+   44. NINI JUMP - REFONTE VISUELLE NINI ADVENTURES
+   Identité violette, lavande, rose et lumineuse
+============================================================ */
+
+#jeu-jump {
+    --couleur-jeu: #b46aff;
+    --couleur-lumiere: rgba(180, 106, 255, 0.35);
+
+    position: relative;
+    isolation: isolate;
+
+    background:
+        radial-gradient(
+            ellipse at 15% 0%,
+            rgba(150, 63, 255, 0.20),
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 100% 100%,
+            rgba(255, 131, 210, 0.10),
+            transparent 40%
+        ),
+        linear-gradient(
+            145deg,
+            #211a38,
+            #19132d 65%,
+            #171126
+        );
+
+    border: 1px solid rgba(197, 138, 255, 0.55);
+
+    border-radius: 24px;
+
+    box-shadow:
+        0 15px 45px rgba(0, 0, 0, 0.32),
+        0 0 30px rgba(150, 63, 255, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Titre */
+
+#jeu-jump > h2 {
+    color: #ffffff;
+
+    font-weight: 900;
+
+    text-shadow:
+        0 0 12px rgba(197, 138, 255, 0.65),
+        0 0 28px rgba(150, 63, 255, 0.35);
+}
+
+/* Description */
+
+#jeu-jump > p {
+    color: #d4c8e8;
+}
+
+/* Statistiques */
+
+#jeu-jump .info-haut {
+    gap: 14px;
+    margin: 20px auto;
+}
+
+#jeu-jump .info-score,
+#jeu-jump .info-temps {
+    min-width: 115px;
+
+    padding: 14px 20px;
+
+    border: 1px solid rgba(197, 138, 255, 0.35);
+
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(75, 48, 112, 0.65),
+            rgba(30, 23, 52, 0.9)
+        );
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 5px 18px rgba(0, 0, 0, 0.2),
+        0 0 15px rgba(150, 63, 255, 0.08);
+}
+
+#jeu-jump .info-label {
+    color: #d9b8ff;
+    font-weight: 900;
+}
+
+/* Zone du Canvas */
+
+#zone-jump {
+    position: relative;
+    isolation: isolate;
+    flex-direction: column;
+
+    padding: 8px;
+
+    border: 2px solid rgba(180, 106, 255, 0.75);
+
+    border-radius: 22px;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(180, 106, 255, 0.18),
+            transparent 60%
+        ),
+        linear-gradient(
+            145deg,
+            #211a38,
+            #100d29
+        );
+
+    box-shadow:
+        0 0 15px rgba(150, 63, 255, 0.25),
+        0 0 35px rgba(150, 63, 255, 0.12),
+        inset 0 0 25px rgba(150, 63, 255, 0.12);
+}
+
+#zone-jump::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 5px;
+
+    z-index: 2;
+
+    border: 1px solid rgba(220, 190, 255, 0.14);
+
+    border-radius: 15px;
+
+    pointer-events: none;
+}
+
+/* Canvas */
+
+#canvas-jump {
+    position: relative;
+    z-index: 1;
+
+    border: 2px solid rgba(197, 138, 255, 0.85);
+
+    border-radius: 15px;
+
+    box-shadow:
+        0 0 15px rgba(150, 63, 255, 0.25),
+        inset 0 0 15px rgba(150, 63, 255, 0.10);
+}
+
+#jump-boss-help {
+    display: grid;
+    gap: 4px;
+    width: min(400px, 100%);
+    margin: 8px auto 0;
+    padding: 10px 14px;
+    border: 1px solid rgba(220, 196, 255, 0.35);
+    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(38, 27, 65, 0.96), rgba(19, 14, 36, 0.96));
+    box-shadow: 0 0 18px rgba(150, 103, 255, 0.16);
+    color: #eee5ff;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#jump-boss-help strong {
+    color: #ffe3a9;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+}
+
+#jump-boss-help[hidden] {
+    display: none;
+}
+
+/* Écran de départ */
+
+#jump-message {
+    z-index: 5;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 20%,
+            rgba(150, 63, 255, 0.25),
+            transparent 65%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(38, 27, 65, 0.97),
+            rgba(19, 14, 36, 0.98)
+        );
+
+    border: 1px solid rgba(197, 138, 255, 0.55);
+
+    box-shadow:
+        0 0 30px rgba(150, 63, 255, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+    backdrop-filter: blur(10px);
+}
+
+#jump-message h3,
+#jump-fin h3 {
+    color: #f0dcff;
+
+    font-weight: 900;
+
+    text-shadow:
+        0 0 12px rgba(180, 106, 255, 0.55),
+        0 0 25px rgba(150, 63, 255, 0.25);
+}
+
+#jump-message p {
+    color: #e0d4ef;
+    line-height: 1.7;
+}
+
+/* Boutons */
+
+#jeu-jump button {
+    border: 1px solid rgba(220, 190, 255, 0.35);
+
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #963fff,
+            #7133c5 55%,
+            #5726a5
+        );
+
+    color: #ffffff;
+
+    font-weight: 900;
+
+    box-shadow:
+        0 5px 15px rgba(92, 38, 165, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+    transition:
+        transform 0.2s ease,
+        filter 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#jeu-jump button:hover:not(:disabled) {
+    filter: brightness(1.2);
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 22px rgba(150, 63, 255, 0.4),
+        0 0 15px rgba(180, 106, 255, 0.2);
+}
+
+#jeu-jump button:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+/* Écran de fin */
+
+#jump-fin {
+    padding: 28px 20px;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 20%,
+            rgba(150, 63, 255, 0.2),
+            transparent 65%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(38, 27, 65, 0.97),
+            rgba(19, 14, 36, 0.98)
+        );
+
+    border: 1px solid rgba(197, 138, 255, 0.55);
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 0 30px rgba(150, 63, 255, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Animations */
+
+#jump-message,
+#jump-fin {
+    animation: niniJumpEcran 0.4s ease both;
+}
+
+@keyframes niniJumpEcran {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Téléphones */
+
+@media (max-width: 600px) {
+    #jeu-jump {
+        border-radius: 18px;
+    }
+
+    #zone-jump {
+        padding: 5px;
+        border-radius: 17px;
+    }
+
+    #canvas-jump {
+        border-radius: 12px;
+    }
+
+    #jeu-jump .info-score,
+    #jeu-jump .info-temps {
+        min-width: 95px;
+        padding: 11px 13px;
+        font-size: 19px;
+    }
+
+}
+
+/* Réduction des animations */
+
+@media (prefers-reduced-motion: reduce) {
+    #jump-message,
+    #jump-fin,
+    #jeu-jump button {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ============================================================
+   NINI ADVENTURES - REFONTE COMPLETE DE NINI BUBULLES
+   Identité violette, lavande, rose et dorée
+============================================================ */
+
+/* ------------------------------------------------------------
+   1. VARIABLES ET CONTENEUR PRINCIPAL
+------------------------------------------------------------ */
+
+#selection-niveaux,
+#jeu {
+    --bub-violet: #963fff;
+    --bub-lavande: #c58aff;
+    --bub-rose: #ff83d2;
+    --bub-or: #ffd875;
+    --bub-texte: #fff;
+    --bub-secondaire: #d4c8e8;
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    width: min(1180px, 96%);
+    margin: 25px auto;
+    padding: 32px 25px;
+
+    color: var(--bub-texte);
+
+    background:
+        radial-gradient(ellipse at 12% 0%, rgba(150,63,255,.22), transparent 42%),
+        radial-gradient(ellipse at 95% 100%, rgba(255,131,210,.13), transparent 40%),
+        linear-gradient(145deg, #211a38, #19132d 65%, #171126);
+
+    border: 1px solid rgba(197,138,255,.45);
+    border-radius: 25px;
+
+    box-shadow:
+        0 18px 45px rgba(0,0,0,.3),
+        0 0 30px rgba(150,63,255,.12),
+        inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+#selection-niveaux[hidden],
+#jeu[hidden] {
+    display: none !important;
+}
+
+/* ------------------------------------------------------------
+   2. TITRES ET TEXTES
+------------------------------------------------------------ */
+
+#selection-niveaux > h2,
+#jeu > h2 {
+    margin: 12px 0;
+    color: #fff;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 1000;
+    text-align: center;
+    letter-spacing: 1px;
+
+    text-shadow:
+        0 0 12px rgba(197,138,255,.7),
+        0 0 30px rgba(150,63,255,.4);
+}
+
+#selection-niveaux > h2::after,
+#jeu > h2::after {
+    content: "✦";
+    display: block;
+    margin-top: 8px;
+    color: var(--bub-or);
+    font-size: 17px;
+    text-shadow: 0 0 12px rgba(255,216,117,.7);
+}
+
+#selection-niveaux .description-jeu,
+#jeu .description-jeu {
+    color: var(--bub-secondaire);
+    text-align: center;
+    line-height: 1.7;
+}
+
+/* ------------------------------------------------------------
+   3. BOUTON RETOUR
+------------------------------------------------------------ */
+
+#selection-niveaux .bouton-retour,
+#jeu .bouton-retour {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 10px 17px;
+
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+
+    background: linear-gradient(135deg, #503078, #302044);
+    border: 1px solid rgba(197,138,255,.45);
+    border-radius: 12px;
+
+    box-shadow:
+        0 5px 15px rgba(0,0,0,.2),
+        inset 0 1px 0 rgba(255,255,255,.1);
+
+    transition: .25s ease;
+}
+
+#selection-niveaux .bouton-retour:hover,
+#jeu .bouton-retour:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #7445a8, #493064);
+    box-shadow: 0 0 18px rgba(180,106,255,.3);
+}
+
+/* ------------------------------------------------------------
+   4. PANNEAU DE PROGRESSION
+------------------------------------------------------------ */
+
+#selection-niveaux .progression-niveaux {
+    position: relative;
+    max-width: 760px;
+    margin: 30px auto;
+    padding: 23px;
+
+    text-align: center;
+
+    background:
+        linear-gradient(145deg, rgba(75,48,112,.7), rgba(30,23,52,.92));
+
+    border: 1px solid rgba(197,138,255,.4);
+    border-radius: 19px;
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,.2),
+        inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+#selection-niveaux .progression-niveaux h3,
+#selection-niveaux .section-grille-niveaux h3,
+#selection-niveaux .bloc-mode-infini h3 {
+    margin: 0 0 14px;
+    color: #f0dcff;
+    font-size: 21px;
+    font-weight: 900;
+    text-shadow: 0 0 12px rgba(180,106,255,.3);
+}
+
+#selection-niveaux .progression-niveaux p {
+    color: #d9cce9;
+    margin: 10px 0;
+}
+
+#selection-niveaux .progression-niveaux strong {
+    color: var(--bub-or);
+    text-shadow: 0 0 10px rgba(255,216,117,.25);
+}
+
+/* Barre de progression */
+
+#selection-niveaux .barre-progression {
+    width: 100%;
+    height: 15px;
+    margin: 16px 0;
+
+    overflow: hidden;
+
+    background: rgba(10,7,23,.75);
+    border: 1px solid rgba(197,138,255,.3);
+    border-radius: 30px;
+
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.4);
+}
+
+#selection-niveaux #progression-globale {
+    height: 100%;
+    min-width: 0;
+
+    background: linear-gradient(
+        90deg,
+        #963fff,
+        #c58aff,
+        #ff83d2,
+        #ffd875
+    );
+
+    border-radius: inherit;
+
+    box-shadow:
+        0 0 12px rgba(197,138,255,.65),
+        0 0 22px rgba(255,131,210,.3);
+
+    transition: width .6s cubic-bezier(.2,.8,.2,1);
+}
+
+/* ------------------------------------------------------------
+   5. SÉLECTION DES 100 NIVEAUX
+------------------------------------------------------------ */
+
+#selection-niveaux .section-grille-niveaux {
+    margin: 35px auto 20px;
+    text-align: center;
+}
+
+#selection-niveaux .section-grille-niveaux > p {
+    color: #cfc1e2;
+    margin-bottom: 20px;
+}
+
+#selection-niveaux #grille-niveaux {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
+    gap: 12px;
+
+    width: 100%;
+    margin: 22px auto;
+}
+
+/* Style commun des cartes générées par JavaScript */
+
+#selection-niveaux #grille-niveaux > * {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 78px;
+    padding: 9px 5px;
+
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+
+    background:
+        linear-gradient(145deg, #45305f, #29203f);
+
+    border: 1px solid rgba(197,138,255,.35);
+    border-radius: 14px;
+
+    box-shadow:
+        0 5px 12px rgba(0,0,0,.2),
+        inset 0 1px 0 rgba(255,255,255,.08);
+
+    transition:
+        transform .22s ease,
+        border-color .22s ease,
+        box-shadow .22s ease,
+        filter .22s ease;
+}
+
+#selection-niveaux #grille-niveaux > button,
+#selection-niveaux #grille-niveaux > [role="button"] {
+    cursor: pointer;
+}
+
+#selection-niveaux #grille-niveaux > button:hover,
+#selection-niveaux #grille-niveaux > [role="button"]:hover {
+    transform: translateY(-4px) scale(1.04);
+    border-color: var(--bub-lavande);
+    box-shadow:
+        0 8px 18px rgba(0,0,0,.25),
+        0 0 18px rgba(180,106,255,.3);
+}
+
+/* Classes courantes de niveaux : états débloqué, terminé et verrouillé */
+
+#selection-niveaux #grille-niveaux .niveau-debloque,
+#selection-niveaux #grille-niveaux .niveau-actif,
+#selection-niveaux #grille-niveaux .niveau-accessible {
+    background: linear-gradient(145deg, #6337a0, #39245f);
+    border-color: rgba(197,138,255,.7);
+}
+
+#selection-niveaux #grille-niveaux .niveau-termine,
+#selection-niveaux #grille-niveaux .niveau-complete {
+    color: #fff6d8;
+    background: linear-gradient(145deg, #75512a, #49305f);
+    border-color: rgba(255,216,117,.75);
+    box-shadow:
+        0 0 14px rgba(255,216,117,.15),
+        inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+#selection-niveaux #grille-niveaux .niveau-verrouille,
+#selection-niveaux #grille-niveaux .niveau-bloque {
+    color: #887b9d;
+    background: linear-gradient(145deg, #292236, #1d192b);
+    border-color: rgba(150,130,175,.18);
+    box-shadow: inset 0 1px 5px rgba(0,0,0,.25);
+    cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------
+   6. MODE INFINI
+------------------------------------------------------------ */
+
+#selection-niveaux .bloc-mode-infini {
+    max-width: 760px;
+    margin: 30px auto 5px;
+    padding: 25px;
+
+    text-align: center;
+
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(255,216,117,.17), transparent 70%),
+        linear-gradient(145deg, #49305f, #251c3c);
+
+    border: 1px solid rgba(255,216,117,.55);
+    border-radius: 20px;
+
+    box-shadow:
+        0 0 25px rgba(255,216,117,.12),
+        inset 0 1px 0 rgba(255,255,255,.1);
+}
+
+#selection-niveaux .bloc-mode-infini[hidden] {
+    display: none !important;
+}
+
+#selection-niveaux .bloc-mode-infini p {
+    color: #e0d4ef;
+    line-height: 1.7;
+}
+
+#selection-niveaux #bouton-infini {
+    margin-top: 12px;
+    background: linear-gradient(135deg, #bd8437, #80512a);
+    border-color: rgba(255,226,151,.65);
+}
+
+/* ------------------------------------------------------------
+   7. INFORMATIONS DU NIVEAU EN COURS
+------------------------------------------------------------ */
+
+#jeu .informations-niveau {
+    max-width: 550px;
+    margin: 22px auto;
+    padding: 17px 20px;
+
+    text-align: center;
+
+    background: linear-gradient(145deg, rgba(75,48,112,.7), rgba(30,23,52,.9));
+    border: 1px solid rgba(197,138,255,.4);
+    border-radius: 17px;
+
+    box-shadow: 0 8px 22px rgba(0,0,0,.2);
+}
+
+#jeu #niveau-actuel {
+    margin: 0 0 8px;
+    color: #f0dcff;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+#jeu .informations-niveau p {
+    margin: 0;
+    color: #d8cce8;
+}
+
+#jeu .informations-niveau strong {
+    color: var(--bub-or);
+}
+
+/* ------------------------------------------------------------
+   8. BOUTONS PRINCIPAUX
+------------------------------------------------------------ */
+
+#jeu #demarrer,
+#jeu .actions-fin-jeu button,
+#selection-niveaux button,
+#jeu button:not(#bulle):not(.bouton-retour) {
+    color: #fff;
+    font-weight: 900;
+
+    background: linear-gradient(135deg, #963fff, #7133c5 55%, #5726a5);
+    border: 1px solid rgba(220,190,255,.4);
+    border-radius: 13px;
+
+    box-shadow:
+        0 6px 16px rgba(92,38,165,.28),
+        inset 0 1px 0 rgba(255,255,255,.17);
+
+    transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+}
+
+#jeu #demarrer {
+    display: block;
+    min-height: 49px;
+    margin: 18px auto;
+    padding: 12px 28px;
+    font-size: 15px;
+}
+
+#jeu #demarrer:hover,
+#jeu .actions-fin-jeu button:hover,
+#selection-niveaux button:hover {
+    filter: brightness(1.17);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(150,63,255,.35);
+}
+
+#jeu button:active,
+#selection-niveaux button:active {
+    transform: scale(.97);
+}
+
+/* ------------------------------------------------------------
+   9. ZONE DE JEU
+------------------------------------------------------------ */
+
+#jeu #zone-jeu {
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    min-height: 390px;
+    margin: 25px auto;
+    overflow: hidden;
+
+    background:
+        radial-gradient(ellipse at 50% 28%, rgba(101,217,255,.25), transparent 42%),
+        radial-gradient(circle at 16% 76%, rgba(255,131,210,.16), transparent 34%),
+        radial-gradient(circle at 84% 78%, rgba(143,123,255,.2), transparent 36%),
+        linear-gradient(160deg, #183b5a, #171a3b 54%, #100d29);
+
+    border: 2px solid rgba(180,106,255,.75);
+    border-radius: 22px;
+
+    box-shadow:
+        0 0 18px rgba(150,63,255,.22),
+        0 0 38px rgba(150,63,255,.1),
+        inset 0 0 35px rgba(150,63,255,.1);
+}
+
+#jeu #zone-jeu::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    z-index: 0;
+    border: 1px solid rgba(220,190,255,.12);
+    border-radius: 15px;
+    pointer-events: none;
+}
+
+#jeu #zone-jeu::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: .8;
+    background:
+        radial-gradient(circle at 14% 24%, rgba(229,250,255,.55) 0 1px, transparent 2px),
+        radial-gradient(circle at 80% 18%, rgba(229,250,255,.48) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 72% 67%, rgba(255,255,255,.4) 0 1px, transparent 2px),
+        radial-gradient(circle at 25% 82%, rgba(255,255,255,.38) 0 1px, transparent 2px),
+        radial-gradient(circle at 88% 42%, transparent 0 7px, rgba(151,230,255,.2) 8px, transparent 10px),
+        radial-gradient(circle at 12% 57%, transparent 0 10px, rgba(226,177,255,.16) 11px, transparent 13px),
+        radial-gradient(circle at 61% 89%, transparent 0 6px, rgba(151,230,255,.16) 7px, transparent 9px);
+}
+
+/* ------------------------------------------------------------
+   10. BULLE DE NINI
+------------------------------------------------------------ */
+
+#jeu #bulle {
+    position: absolute;
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    overflow: visible;
+
+    color: white;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+
+    cursor: pointer;
+    touch-action: manipulation;
+
+    filter:
+        drop-shadow(0 0 10px rgba(180,106,255,.55))
+        drop-shadow(0 0 22px rgba(255,131,210,.2));
+
+    transition: filter .2s ease, transform .15s ease;
+}
+
+#jeu #bulle:hover {
+    filter:
+        drop-shadow(0 0 15px rgba(197,138,255,.85))
+        drop-shadow(0 0 30px rgba(255,131,210,.4));
+}
+
+#jeu #bulle:active {
+    transform: scale(.94);
+}
+
+#jeu #bulle[hidden] {
+    display: none !important;
+}
+
+/* Canvas dessiné à l'intérieur de la bulle */
+
+#jeu #bulle canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 50%;
+}
+
+/* Éclatement */
+
+#jeu #bulle.bulle-eclate {
+    animation: niniBubullesEclatement .18s ease-out forwards;
+}
+
+@keyframes niniBubullesEclatement {
+    0% { transform: scale(1); opacity: 1; }
+    45% { transform: scale(1.2); opacity: .8; }
+    100% { transform: scale(.3); opacity: 0; }
+}
+
+/* ------------------------------------------------------------
+   11. HUD ET STATISTIQUES
+------------------------------------------------------------ */
+
+#jeu #hud-bubulles {
+    position: absolute !important;
+    z-index: 1000 !important;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+
+    pointer-events: none;
+}
+
+#jeu #hud-bubulles > * {
+    min-width: 75px;
+    padding: 8px 12px;
+
+    color: #fff;
+    text-align: center;
+
+    background: linear-gradient(145deg, rgba(65,43,96,.94), rgba(30,23,52,.94));
+    border: 1px solid rgba(197,138,255,.4);
+    border-radius: 12px;
+
+    box-shadow:
+        0 5px 12px rgba(0,0,0,.2),
+        inset 0 1px 0 rgba(255,255,255,.08);
+
+    backdrop-filter: blur(8px);
+}
+
+#jeu #hud-bubulles strong,
+#jeu #hud-bubulles b {
+    color: var(--bub-or);
+}
+
+/* ------------------------------------------------------------
+   12. BOMBES ET PARTICULES
+------------------------------------------------------------ */
+
+#jeu .bombe-jeu {
+    position: absolute;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    cursor: pointer;
+    user-select: none;
+
+    filter: drop-shadow(0 0 9px rgba(255,80,100,.65));
+    animation: niniBombePulse .65s ease-in-out infinite alternate;
+}
+
+@keyframes niniBombePulse {
+    from { filter: drop-shadow(0 0 5px rgba(255,80,100,.4)); }
+    to { filter: drop-shadow(0 0 15px rgba(255,80,100,.9)); }
+}
+
+#jeu .particule-eclatement {
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+    border-radius: 3px;
+
+    box-shadow: 0 0 8px currentColor;
+
+    animation: niniParticuleEclate .55s ease-out forwards;
+}
+
+@keyframes niniParticuleEclate {
+    to {
+        transform: translate(var(--dx), var(--dy)) scale(.15) rotate(180deg);
+        opacity: 0;
+    }
+}
+
+/* ------------------------------------------------------------
+   13. COMPTE À REBOURS
+------------------------------------------------------------ */
+
+#jeu #decompte {
+    position: absolute;
+    z-index: 30;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #fff;
+    font-size: clamp(65px, 12vw, 110px);
+    font-weight: 1000;
+
+    text-shadow:
+        0 0 15px rgba(197,138,255,.9),
+        0 0 35px rgba(150,63,255,.75);
+
+    background: rgba(16,10,35,.18);
+    pointer-events: none;
+}
+
+#jeu #decompte[hidden] {
+    display: none !important;
+}
+
+#jeu #decompte.go {
+    color: var(--bub-or);
+    text-shadow:
+        0 0 15px rgba(255,216,117,.9),
+        0 0 40px rgba(255,160,60,.6);
+}
+
+/* ------------------------------------------------------------
+   14. ÉCRAN DE VICTOIRE ET DE DÉFAITE
+------------------------------------------------------------ */
+
+#jeu #fin-jeu {
+    position: relative;
+    max-width: 700px;
+    margin: 25px auto;
+    padding: 30px 22px;
+
+    text-align: center;
+
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(180,106,255,.22), transparent 65%),
+        linear-gradient(145deg, #30234b, #1b1530);
+
+    border: 1px solid rgba(197,138,255,.6);
+    border-radius: 22px;
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,.3),
+        0 0 25px rgba(150,63,255,.16),
+        inset 0 1px 0 rgba(255,255,255,.1);
+
+    animation: niniFinEntree .4s ease both;
+}
+
+#jeu #fin-jeu[hidden] {
+    display: none !important;
+}
+
+@keyframes niniFinEntree {
+    from { opacity: 0; transform: translateY(15px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#jeu #titre-fin-jeu {
+    margin: 0 0 14px;
+    color: #f0dcff;
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 1000;
+    text-shadow: 0 0 15px rgba(180,106,255,.5);
+}
+
+#jeu #message-fin-jeu,
+#jeu #message-etoiles {
+    color: #d9cce9;
+    line-height: 1.7;
+}
+
+#jeu #score-final {
+    color: var(--bub-or);
+    font-size: 22px;
+}
+
+#jeu #resultat-etoiles {
+    margin: 18px auto;
+    color: var(--bub-or);
+    font-size: clamp(35px, 7vw, 52px);
+    letter-spacing: 7px;
+
+    text-shadow:
+        0 0 12px rgba(255,216,117,.65),
+        0 0 25px rgba(255,180,80,.25);
+
+    animation: niniEtoiles 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes niniEtoiles {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+
+#jeu .actions-fin-jeu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+#jeu .actions-fin-jeu button {
+    min-height: 45px;
+    padding: 11px 18px;
+}
+
+#jeu .actions-fin-jeu #bouton-niveau-suivant {
+    background: linear-gradient(135deg, #bd8437, #80512a);
+    border-color: rgba(255,226,151,.6);
+}
+
+#jeu .actions-fin-jeu button[hidden] {
+    display: none !important;
+}
+
+/* ------------------------------------------------------------
+   15. ACCESSIBILITÉ ET PETITS ÉCRANS
+------------------------------------------------------------ */
+
+#jeu button:focus-visible,
+#selection-niveaux button:focus-visible {
+    outline: 3px solid #ffd875;
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    #selection-niveaux,
+    #jeu {
+        width: 97%;
+        margin: 14px auto;
+        padding: 20px 13px;
+        border-radius: 19px;
+    }
+
+    #selection-niveaux #grille-niveaux {
+        grid-template-columns: repeat(auto-fit, minmax(57px, 1fr));
+        gap: 8px;
+    }
+
+    #selection-niveaux #grille-niveaux > * {
+        min-height: 65px;
+        padding: 7px 3px;
+        font-size: 14px;
+        border-radius: 11px;
+    }
+
+    #jeu #zone-jeu {
+        min-height: 350px;
+        border-radius: 17px;
+    }
+
+    #jeu #hud-bubulles {
+        top: 7px;
+        left: 7px;
+        right: 7px;
+        gap: 5px;
+    }
+
+    #jeu #hud-bubulles > * {
+        min-width: 62px;
+        padding: 6px 7px;
+        font-size: 12px;
+    }
+
+    #jeu .actions-fin-jeu {
+        flex-direction: column;
+    }
+
+    #jeu .actions-fin-jeu button {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 380px) {
+    #jeu #zone-jeu {
+        min-height: 320px;
+    }
+
+    #jeu #hud-bubulles > * {
+        min-width: 55px;
+        padding: 5px;
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #selection-niveaux *,
+    #jeu *,
+    #jeu::before,
+    #selection-niveaux::before {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* Accueil mobile */
+
+.nini-carrousel-indication {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding-bottom: env(safe-area-inset-bottom);
+        background:
+            radial-gradient(ellipse at 50% -10%, #3b2463 0%, transparent 42%),
+            linear-gradient(180deg, #130e25, #0d0a19 72%);
+    }
+
+    .nini-header {
+        padding: 14px 18px 16px;
+        padding-top: max(14px, env(safe-area-inset-top));
+        background:
+            radial-gradient(ellipse at 50% 0%, rgba(201, 145, 255, 0.22), transparent 70%),
+            linear-gradient(145deg, #201638, #38204f 58%, #492552);
+        border-bottom: 1px solid rgba(226, 190, 255, 0.2);
+        box-shadow: 0 10px 30px rgba(7, 4, 18, 0.3);
+    }
+
+    .nini-header::before,
+    .nini-header::after {
+        width: 110px;
+        height: 110px;
+        opacity: 0.45;
+    }
+
+    .nini-header .header-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+    }
+
+    .nini-header .header-logo h1 {
+        margin: 0;
+        font-size: clamp(22px, 6.5vw, 27px);
+        letter-spacing: -0.6px;
+    }
+
+    .nini-header .header-logo-icone {
+        color: #ffe0a6;
+        font-size: 13px;
+    }
+
+    .nini-header > p {
+        margin: 6px 0 0;
+        font-size: 12px;
+        letter-spacing: 0.6px;
+    }
+
+    .nini-header .header-decoration {
+        display: none;
+    }
+
+    main {
+        margin: 12px auto;
+        padding: 0 12px;
+    }
+
+    #accueil.nini-accueil {
+        padding: 25px 14px 22px;
+        border: 1px solid rgba(205, 166, 255, 0.2);
+        border-radius: 24px;
+        background:
+            radial-gradient(ellipse at 8% 0%, rgba(162, 103, 255, 0.18), transparent 46%),
+            radial-gradient(ellipse at 100% 48%, rgba(255, 133, 204, 0.08), transparent 48%),
+            linear-gradient(160deg, rgba(31, 23, 50, 0.98), rgba(17, 13, 30, 0.98));
+        box-shadow:
+            0 16px 38px rgba(5, 3, 15, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .nini-accueil-entete {
+        margin: 0 2px 20px;
+        text-align: left;
+    }
+
+    .nini-surtitre {
+        margin-bottom: 13px;
+        padding: 7px 10px;
+        border: 1px solid rgba(210, 178, 255, 0.18);
+        border-radius: 999px;
+        background: rgba(179, 126, 255, 0.1);
+        font-size: 9px;
+        letter-spacing: 1.5px;
+    }
+
+    .nini-accueil-entete h2 {
+        max-width: none;
+        font-size: clamp(29px, 8.5vw, 36px);
+        line-height: 1.08;
+        letter-spacing: -1.2px;
+    }
+
+    .nini-accueil-entete h2 span {
+        display: block;
+        margin-top: 3px;
+    }
+
+    .nini-accueil-entete > p {
+        max-width: 34ch;
+        margin-top: 11px;
+        font-size: 14px;
+        line-height: 1.55;
+    }
+
+    .nini-separateur-anime {
+        display: none;
+    }
+
+    .nini-grille-jeux {
+        grid-auto-columns: 84%;
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        gap: 13px;
+        max-width: none;
+        margin: 0 -2px;
+        padding: 2px 2px 12px;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scroll-padding-inline: 2px;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .nini-grille-jeux::-webkit-scrollbar {
+        display: none;
+    }
+
+    #accueil .nini-carte {
+        min-height: 0;
+        border-color: color-mix(in srgb, var(--couleur-carte), transparent 75%);
+        border-radius: 20px;
+        background:
+            linear-gradient(155deg, rgba(44, 34, 64, 0.98), rgba(24, 19, 39, 0.99));
+        box-shadow:
+            0 12px 26px rgba(5, 3, 15, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        scroll-snap-align: start;
+    }
+
+    .nini-carte-visuel {
+        height: 138px;
+        min-height: 138px;
+    }
+
+    .nini-visuel-emoji {
+        font-size: 64px;
+    }
+
+    .nini-carte-contenu {
+        padding: 15px 15px 16px;
+    }
+
+    #accueil .nini-carte-contenu h3 {
+        margin-bottom: 6px;
+        font-size: 20px;
+    }
+
+    #accueil .nini-carte-contenu p {
+        display: -webkit-box;
+        margin-bottom: 12px;
+        overflow: hidden;
+        font-size: 13px;
+        line-height: 1.5;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .nini-carte-action {
+        min-height: 42px;
+        padding: 9px 13px;
+        font-size: 10px;
+        letter-spacing: 0.7px;
+    }
+
+    .nini-fleche {
+        width: 34px;
+        height: 34px;
+    }
+
+    #accueil .nini-supprimer-progression {
+        width: auto;
+        min-height: 34px;
+        margin: 0 12px 12px auto;
+        padding: 7px 11px;
+        border: 1px solid rgba(255, 151, 185, 0.2);
+        border-radius: 999px;
+        background: rgba(255, 106, 151, 0.08);
+        box-shadow: none;
+        color: #e7bfd0;
+        font-size: 10px;
+    }
+
+    .nini-carrousel-indication {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin: 4px 2px 0;
+        color: #cbb8e2;
+        font-size: 11px;
+        letter-spacing: 0.3px;
+    }
+
+    .nini-carrousel-indication span {
+        color: #f0c4ff;
+        font-size: 16px;
+    }
+
+    .nini-accueil-bas {
+        margin-top: 22px;
+        font-size: 10px;
+    }
+}
+
+@media (hover: none) and (max-width: 600px) {
+    #accueil .nini-carte:not(.nini-carte-bientot):hover,
+    #accueil .nini-carte:not(.nini-carte-bientot):focus-visible {
+        transform: none;
+    }
+
+    .nini-carte:hover .nini-carte-visuel::before {
+        transform: none;
+    }
+
+    .nini-carte:hover .nini-visuel-emoji,
+    .nini-carte:not(.nini-carte-bientot):hover .nini-fleche {
+        transform: none;
+    }
+}
+
+/* Menu d’accueil Nini Jump */
+
+#jump-message {
+    padding: 14px;
+    background:
+        linear-gradient(180deg, rgba(10, 7, 25, 0.12), rgba(10, 7, 25, 0.36));
+    border: 0;
+    border-radius: 20px;
+    box-shadow: none;
+    backdrop-filter: blur(2px);
+}
+
+.jump-menu-carte {
+    position: relative;
+    width: min(100%, 324px);
+    padding: 25px 20px 19px;
+    overflow: hidden;
+    border: 1px solid rgba(220, 196, 255, 0.3);
+    border-radius: 26px;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(196, 153, 255, 0.22), transparent 58%),
+        linear-gradient(155deg, rgba(43, 32, 68, 0.9), rgba(18, 14, 35, 0.92));
+    box-shadow:
+        0 18px 40px rgba(7, 4, 20, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 0 30px rgba(169, 122, 255, 0.14);
+    text-align: center;
+    backdrop-filter: blur(18px);
+}
+
+.jump-menu-embleme {
+    position: relative;
+    display: grid;
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 13px;
+    place-items: center;
+    border: 1px solid rgba(236, 218, 255, 0.55);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.38), transparent 42%),
+        linear-gradient(145deg, #8365c6, #3f326e 70%, #29224f);
+    box-shadow:
+        0 0 24px rgba(183, 145, 255, 0.38),
+        inset 0 1px 12px rgba(255, 255, 255, 0.18);
+}
+
+.jump-menu-embleme-animal {
+    font-size: 43px;
+    filter: drop-shadow(0 5px 8px rgba(10, 6, 27, 0.5));
+}
+
+.jump-menu-embleme-etoile {
+    position: absolute;
+    top: 5px;
+    right: 4px;
+    color: #ffe4a8;
+    font-size: 17px;
+    text-shadow: 0 0 12px rgba(255, 226, 168, 0.9);
+}
+
+.jump-menu-surtitre {
+    display: block;
+    color: #d7c2ff;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2.2px;
+}
+
+#jump-message h3 {
+    margin: 7px 0 8px;
+    color: #fff8ff;
+    font-size: clamp(24px, 7vw, 29px);
+    line-height: 1.12;
+    text-shadow:
+        0 0 14px rgba(207, 176, 255, 0.48),
+        0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+#jump-message p {
+    max-width: 31ch;
+    margin: 0 auto 14px;
+    color: #e4d9f4;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.jump-menu-atouts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+}
+
+.jump-menu-atouts span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 5px 9px;
+    border: 1px solid rgba(220, 196, 255, 0.18);
+    border-radius: 999px;
+    background: rgba(209, 181, 255, 0.08);
+    color: #ffe3a9;
+    font-size: 12px;
+}
+
+.jump-menu-atouts small {
+    color: #e9e0f6;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+#jump-message #jump-demarrer {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 11px 16px;
+    border: 1px solid rgba(238, 216, 255, 0.4);
+    border-radius: 16px;
+    background:
+        linear-gradient(115deg, #a56af0, #7548c8 58%, #514099);
+    box-shadow:
+        0 8px 20px rgba(91, 52, 153, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    font-size: 13px;
+    letter-spacing: 0.3px;
+}
+
+#jump-message #jump-demarrer span:last-child {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 16px;
+}
+
+#jump-message #jump-tutoriel {
+    width: 100%;
+    min-height: 42px;
+    margin: 8px 0 0;
+    border: 1px solid rgba(220, 196, 255, 0.3);
+    border-radius: 14px;
+    background: rgba(232, 216, 255, 0.07);
+    box-shadow: none;
+    color: #e6d9f7;
+    font-size: 12px;
+}
+
+.jump-menu-carte #jump-tutoriel:hover:not(:disabled) {
+    background: rgba(232, 216, 255, 0.14);
+    box-shadow: none;
+}
+
+.jump-menu-aide {
+    display: block;
+    margin-top: 12px;
+    color: #cbbddd;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+    #jeu-jump {
+        width: calc(100% - 14px);
+        margin: 10px auto 18px;
+        padding: 14px 10px 16px;
+        border-radius: 22px;
+    }
+
+    #jeu-jump > .bouton-retour {
+        display: flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: flex-start;
+        margin: 0 0 12px;
+        padding: 9px 13px;
+        border: 1px solid rgba(214, 188, 255, 0.2);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.055);
+        box-shadow: none;
+        color: #e8dbf5;
+        font-size: 12px;
+    }
+
+    #jeu-jump > h2 {
+        margin: 2px 0 4px;
+        font-size: clamp(24px, 7vw, 31px);
+    }
+
+    #jeu-jump > .description-jeu {
+        max-width: 34ch;
+        margin: 0 auto 13px;
+        font-size: 12px;
+        line-height: 1.45;
+    }
+
+    #zone-jump {
+        margin: 0 auto;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid rgba(211, 183, 255, 0.4);
+        border-radius: 20px;
+        background: #100d29;
+        box-shadow:
+            0 12px 30px rgba(5, 3, 15, 0.35),
+            0 0 22px rgba(150, 103, 255, 0.18);
+    }
+
+    #zone-jump::before {
+        inset: 5px;
+        border-radius: 15px;
+    }
+
+    #canvas-jump {
+        width: min(100%, 370px);
+        max-height: calc(100vh - 190px);
+        max-height: calc(100svh - 190px);
+        border: 0;
+        border-radius: 19px;
+        box-shadow: none;
+    }
+
+    #jump-message {
+        padding: 12px;
+        border-radius: 19px;
+    }
+
+    .jump-menu-carte {
+        padding: 20px 16px 16px;
+        border-radius: 23px;
+    }
+
+    .jump-menu-embleme {
+        width: 68px;
+        height: 68px;
+        margin-bottom: 10px;
+    }
+
+    .jump-menu-embleme-animal {
+        font-size: 38px;
+    }
+
+    #jump-message h3 {
+        margin: 6px 0;
+    }
+
+    #jump-message p {
+        margin-bottom: 11px;
+        font-size: 12px;
+    }
+
+    #jump-message #jump-demarrer {
+        min-height: 48px;
+        margin-top: 13px;
+        font-size: 12px;
+    }
+
+    #jump-message #jump-tutoriel {
+        min-height: 40px;
+        margin-top: 7px;
+        font-size: 11px;
+    }
+
+    .jump-menu-aide {
+        margin-top: 10px;
+        font-size: 9px;
+    }
+}
+
+@media (max-width: 600px) {
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+
+    body {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100svh;
+        min-height: 0;
+        padding-bottom: env(safe-area-inset-bottom);
+        box-sizing: border-box;
+    }
+
+    .nini-header {
+        flex: 0 0 auto;
+        padding: 8px 12px 9px;
+        padding-top: max(8px, env(safe-area-inset-top));
+    }
+
+    .nini-header .header-logo h1 {
+        font-size: clamp(20px, 5.8vw, 25px);
+    }
+
+    .nini-header > p {
+        margin-top: 3px;
+        font-size: 10px;
+    }
+
+    main {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        width: 100%;
+        max-width: none;
+        min-height: 0;
+        margin: 0;
+        padding: 6px;
+        overflow: hidden;
+    }
+
+    main > section:not([hidden]) {
+        flex: 1 1 0;
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+        margin: 0;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    main > section[hidden] {
+        display: none !important;
+    }
+
+    .nini-footer {
+        display: none;
+    }
+
+    #accueil.nini-accueil {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 0;
+        padding: clamp(8px, 1.8vh, 16px) 12px;
+    }
+
+    .nini-accueil-entete {
+        flex: 0 0 auto;
+        margin: 0 2px 6px;
+        text-align: center;
+    }
+
+    .nini-surtitre {
+        margin-bottom: 6px;
+        padding: 5px 8px;
+        font-size: 8px;
+    }
+
+    .nini-accueil-entete h2 {
+        font-size: clamp(24px, 7vw, 32px);
+        line-height: 1.04;
+    }
+
+    .nini-accueil-entete > p {
+        margin-top: 6px;
+        font-size: 11px;
+        line-height: 1.35;
+    }
+
+    .nini-grille-jeux {
+        flex: 0 1 auto;
+        align-items: stretch;
+        height: min(440px, 58vh);
+        max-height: 60vh;
+        min-height: 0;
+        margin: 2px 0;
+        padding: 2px;
+    }
+
+    #accueil .nini-carte {
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+    }
+
+    .nini-carte-visuel {
+        flex: 0 0 auto;
+        height: clamp(72px, 14vh, 108px);
+        min-height: 0;
+    }
+
+    .nini-visuel-emoji {
+        font-size: clamp(42px, 12vw, 58px);
+    }
+
+    .nini-carte-contenu {
+        padding: 9px 11px 10px;
+    }
+
+    #accueil .nini-carte-contenu h3 {
+        font-size: 17px;
+    }
+
+    #accueil .nini-carte-contenu p {
+        margin-bottom: 7px;
+        font-size: 11px;
+        line-height: 1.35;
+    }
+
+    .nini-carte-action {
+        min-height: 34px;
+        padding: 6px 10px;
+        font-size: 9px;
+    }
+
+    .nini-fleche {
+        width: 30px;
+        height: 30px;
+    }
+
+    .nini-carrousel-indication {
+        flex: 0 0 auto;
+        margin: 2px;
+        font-size: 9px;
+    }
+
+    .nini-accueil-bas {
+        flex: 0 0 auto;
+        margin-top: 4px;
+        font-size: 8px;
+    }
+
+    #selection-niveaux {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 8px;
+    }
+
+    #selection-niveaux > .bouton-retour {
+        flex: 0 0 auto;
+        min-height: 34px;
+        margin: 0;
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+
+    #selection-niveaux > h2 {
+        flex: 0 0 auto;
+        margin: 2px 0;
+        font-size: 22px;
+    }
+
+    #selection-niveaux > h2::after {
+        display: none;
+    }
+
+    #selection-niveaux > .description-jeu {
+        display: none;
+    }
+
+    #selection-niveaux .progression-niveaux {
+        flex: 0 0 auto;
+        margin: 3px 0;
+        padding: 7px 9px;
+        border-radius: 12px;
+    }
+
+    #selection-niveaux .progression-niveaux h3 {
+        margin-bottom: 3px;
+        font-size: 13px;
+    }
+
+    #selection-niveaux .progression-niveaux p {
+        margin: 3px 0;
+        font-size: 10px;
+    }
+
+    #selection-niveaux .barre-progression {
+        height: 7px;
+        margin: 5px 0;
+    }
+
+    #selection-niveaux .section-grille-niveaux {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        min-height: 0;
+        margin: 3px 0 0;
+        overflow: hidden;
+    }
+
+    #selection-niveaux .section-grille-niveaux h3 {
+        flex: 0 0 auto;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    #selection-niveaux .section-grille-niveaux > p {
+        flex: 0 0 auto;
+        margin: 2px 0 4px;
+        font-size: 9px;
+    }
+
+    #selection-niveaux #grille-niveaux {
+        flex: 1 1 0;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        grid-auto-rows: minmax(0, 1fr);
+        gap: 3px;
+        min-height: 0;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    #selection-niveaux #grille-niveaux > * {
+        min-height: 0;
+        padding: 1px;
+        border-radius: 6px;
+        font-size: 11px;
+    }
+
+    #selection-niveaux #grille-niveaux .numero-niveau {
+        font-size: 11px;
+    }
+
+    #selection-niveaux #grille-niveaux .etoiles-niveau,
+    #selection-niveaux #grille-niveaux .objectif-niveau {
+        display: none;
+    }
+
+    #selection-niveaux .bloc-mode-infini {
+        flex: 0 0 auto;
+        margin: 4px 0 0;
+        padding: 8px;
+    }
+
+    #selection-niveaux .bloc-mode-infini p {
+        margin: 3px 0;
+        font-size: 10px;
+        line-height: 1.3;
+    }
+
+    #jeu,
+    #jeu-jump,
+    #jeu-tetris,
+    #jeu-rush {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        gap: 3px;
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+        margin: 0;
+        padding: 8px;
+        overflow: hidden;
+    }
+
+    #jeu > .bouton-retour,
+    #jeu-jump > .bouton-retour,
+    #jeu-tetris > .bouton-retour,
+    #jeu-rush > .bouton-retour {
+        flex: 0 0 auto;
+        min-height: 34px;
+        margin: 0;
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+
+    #jeu > h2,
+    #jeu-jump > h2,
+    #jeu-tetris > h2,
+    #jeu-rush h2 {
+        flex: 0 0 auto;
+        margin: 2px 0;
+        font-size: 22px;
+    }
+
+    #jeu > h2::after {
+        display: none;
+    }
+
+    #jeu > .description-jeu,
+    #jeu-jump > .description-jeu,
+    #jeu-tetris > .description-jeu,
+    #jeu-rush .rush-entete > p,
+    #jeu-rush > .rush-conseil {
+        display: none;
+    }
+
+    #jeu .informations-niveau {
+        flex: 0 0 auto;
+        margin: 2px auto;
+        padding: 6px 9px;
+    }
+
+    #jeu .informations-niveau h3 {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    #jeu .informations-niveau p {
+        margin: 0;
+        font-size: 10px;
+    }
+
+    #jeu #demarrer,
+    #jeu-tetris #tetris-demarrer {
+        flex: 0 0 auto;
+        min-height: 38px;
+        margin: 3px auto;
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+
+    #jeu #zone-jeu {
+        flex: 1 1 0;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        max-width: none;
+        margin: 3px auto;
+        border-radius: 15px;
+    }
+
+    #jeu #fin-jeu:not([hidden]) {
+        position: absolute;
+        z-index: 1100;
+        inset: 78px 8px 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow-y: auto;
+        margin: 0;
+        padding: 14px 10px;
+    }
+
+    #jeu #fin-jeu h3 {
+        margin-bottom: 6px;
+        font-size: 20px;
+    }
+
+    #jeu #fin-jeu p {
+        margin: 5px 0;
+        font-size: 12px;
+    }
+
+    #jeu .actions-fin-jeu {
+        flex: 0 0 auto;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    #jeu .actions-fin-jeu button {
+        min-height: 38px;
+        margin: 0;
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+
+    #jeu-jump > .description-jeu,
+    #jeu-tetris > .description-jeu {
+        display: none;
+    }
+
+    #zone-jump {
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 0;
+        margin: 2px auto;
+    }
+
+    #canvas-jump {
+        flex: 1 1 0;
+        width: min(100%, 370px);
+        height: auto;
+        min-height: 0;
+        max-height: calc(100svh - 220px);
+    }
+
+    #jump-boss-help {
+        flex: 0 0 auto;
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    #jeu-jump #jump-fin:not([hidden]) {
+        position: absolute;
+        z-index: 20;
+        inset: auto 8px 8px;
+        margin: 0;
+        padding: 12px 10px;
+    }
+
+    #jeu-tetris .game-info {
+        flex: 0 0 auto;
+        margin: 2px auto;
+    }
+
+    #jeu-tetris .info-haut {
+        min-height: 0;
+        margin: 0;
+        gap: 12px;
+    }
+
+    #zone-tetris {
+        flex: 1 1 0;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 6px;
+        min-height: 0;
+        margin: 3px auto;
+        overflow: hidden;
+    }
+
+    .tetris-plateau {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: 100%;
+    }
+
+    #canvas-tetris {
+        width: auto;
+        height: min(45svh, 460px);
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: 1 / 2;
+    }
+
+    .tetris-prochaine-piece {
+        flex: 0 0 78px;
+        min-width: 0;
+        gap: 4px;
+        padding: 6px;
+    }
+
+    .tetris-prochaine-piece h3 {
+        margin: 0;
+        font-size: 10px;
+    }
+
+    #canvas-tetris-suivant {
+        width: 60px;
+        margin: 0 auto;
+    }
+
+    .commandes-tetris {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        gap: 4px;
+        margin: 2px 0;
+    }
+
+    .commandes-tetris button {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 40px;
+        margin: 0;
+        padding: 4px;
+        font-size: 15px;
+    }
+
+    .commandes-tetris #tetris-chute {
+        font-size: 10px;
+    }
+
+    #jeu-tetris #tetris-fin:not([hidden]) {
+        position: absolute;
+        z-index: 20;
+        inset: 50px 8px 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        margin: 0;
+        padding: 14px;
+    }
+
+    #jeu-rush .rush-entete {
+        flex: 0 0 auto;
+        margin: 0;
+    }
+
+    #jeu-rush .rush-entete h2 {
+        margin: 2px 0;
+    }
+
+    #jeu-rush .rush-hud {
+        display: grid;
+        flex: 0 0 auto;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        margin: 3px 0;
+    }
+
+    #jeu-rush .rush-stat {
+        min-width: 0;
+        padding: 5px 3px;
+        font-size: 9px;
+    }
+
+    #jeu-rush .rush-zone {
+        position: relative;
+        flex: 1 1 0;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        margin: 3px auto;
+        overflow: hidden;
+        border: 1px solid rgba(255, 179, 107, 0.7);
+        border-radius: 14px;
+        background: #100d29;
+    }
+
+    #jeu-rush #rush-canvas {
+        width: 100%;
+        height: 100%;
+    }
+
+    #jeu-rush .rush-commandes-mobiles {
+        display: flex;
+        flex: 0 0 auto;
+        justify-content: center;
+        gap: 7px;
+        margin: 3px 0;
+    }
+
+    #jeu-rush .rush-commandes-mobiles button {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 42px;
+        margin: 0;
+        padding: 5px;
+        font-size: 15px;
+    }
+
+    #jeu-rush .rush-overlay-contenu {
+        max-height: 100%;
+        overflow-y: auto;
+        padding: 14px;
+    }
+
+    #jeu-rythm.nini-rythm {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+        margin: 0;
+        padding: 8px;
+        overflow: hidden;
+    }
+
+    #jeu-rythm .rythm-header {
+        flex: 0 0 auto;
+        flex-direction: row;
+        justify-content: center;
+        min-height: 32px;
+        margin: 0;
+        padding: 0;
+    }
+
+    #jeu-rythm .rythm-header .bouton-retour {
+        top: 0;
+        left: 0;
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    #jeu-rythm .rythm-titre h1 {
+        font-size: clamp(18px, 5vw, 24px);
+    }
+
+    #jeu-rythm .rythm-titre p,
+    #jeu-rythm .rythm-surtitre {
+        display: none;
+    }
+
+    #jeu-rythm .rythm-navigation {
+        flex: 0 0 auto;
+        width: 100%;
+        gap: 2px;
+        margin: 0;
+        padding: 3px;
+    }
+
+    #jeu-rythm .rythm-onglet {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 7px 3px;
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    #jeu-rythm .rythm-contenu {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    #jeu-rythm .rythm-vue:not([hidden]) {
+        min-height: 100%;
+    }
+
+    #jeu-rythm .rythm-panneau {
+        padding: 10px;
+        margin-bottom: 6px;
+        border-radius: 14px;
+    }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+    .nini-header > p,
+    .nini-accueil-entete > p {
+        display: none;
+    }
+
+    .nini-header {
+        padding-bottom: 6px;
+    }
+
+    #accueil.nini-accueil {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .nini-carte-visuel {
+        height: clamp(60px, 12vh, 82px);
+    }
+
+    #selection-niveaux #grille-niveaux > * {
+        font-size: 9px;
+    }
+
+    #selection-niveaux #grille-niveaux {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-rows: none;
+        grid-auto-rows: 36px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    #selection-niveaux #grille-niveaux > * {
+        min-height: 36px;
+    }
+
+    #jeu-tetris #canvas-tetris {
+        height: 100%;
+        max-height: 100%;
+        width: auto;
+        aspect-ratio: 1 / 2;
+    }
+
+    #jeu-tetris .game-info {
+        width: 100%;
+        margin: 0;
+    }
+
+    #jeu-tetris .info-haut {
+        flex-wrap: nowrap;
+        gap: 4px;
+    }
+
+    #jeu-tetris .info-score,
+    #jeu-tetris .info-temps {
+        flex: 1 1 0;
+        min-width: 0;
+        gap: 2px;
+        padding: 5px 2px;
+    }
+
+    #jeu-tetris .info-label {
+        font-size: clamp(7px, 2.2vw, 9px);
+        letter-spacing: 0.4px;
+    }
+
+    #zone-tetris {
+        align-items: stretch;
+    }
+
+    #jeu-tetris .tetris-plateau {
+        height: 100%;
+    }
+
+    #jeu-tetris #canvas-tetris {
+        flex: 0 1 auto;
+    }
+
+    #jeu-tetris .info-score > span:last-child,
+    #jeu-tetris .info-temps > span:last-child {
+        font-size: 16px;
+    }
+}
+
+#jeu-tetris {
+    background:
+        radial-gradient(
+            ellipse at 50% 20%,
+            rgba(69, 202, 255, 0.13),
+            transparent 48%
+        ),
+        radial-gradient(
+            ellipse at 100% 100%,
+            rgba(255, 131, 210, 0.1),
+            transparent 42%
+        ),
+        linear-gradient(145deg, #18213f, #19132d 68%, #171126);
+}
+
+#jeu-tetris > h2 {
+    color: #d7f6ff;
+    text-shadow:
+        0 0 12px rgba(117, 202, 255, 0.65),
+        0 0 24px rgba(117, 202, 255, 0.3);
+}
+
+#jeu-tetris .info-score,
+#jeu-tetris .info-temps {
+    border-color: rgba(117, 202, 255, 0.28);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(39, 76, 112, 0.58),
+            rgba(30, 23, 52, 0.88)
+        );
+}
+
+#jeu-tetris .info-label {
+    color: #9de7ff;
+}
+
+#zone-tetris {
+    background:
+        radial-gradient(
+            ellipse at 50% 10%,
+            rgba(69, 202, 255, 0.13),
+            transparent 60%
+        ),
+        linear-gradient(160deg, #17203e, #100d29 76%);
+    border-color: rgba(117, 202, 255, 0.72);
+    box-shadow:
+        0 0 14px rgba(69, 202, 255, 0.2),
+        0 0 30px rgba(150, 63, 255, 0.14),
+        inset 0 0 24px rgba(69, 202, 255, 0.08);
+}
+
+#zone-tetris::before {
+    border-color: rgba(157, 231, 255, 0.2);
+}
+
+#jeu-tetris #canvas-tetris {
+    border-color: rgba(117, 202, 255, 0.92);
+    box-shadow:
+        0 0 14px rgba(69, 202, 255, 0.22),
+        0 0 28px rgba(150, 63, 255, 0.12);
+}
+
+#jeu-tetris .tetris-prochaine-piece {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(39, 76, 112, 0.72),
+            rgba(27, 20, 49, 0.96)
+        );
+    border-color: rgba(117, 202, 255, 0.4);
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+#jeu-tetris .tetris-prochaine-piece h3 {
+    color: #b6edff;
+}
+
+#jeu-tetris #canvas-tetris-suivant {
+    border-color: rgba(255, 131, 210, 0.82);
+    box-shadow:
+        0 0 12px rgba(255, 131, 210, 0.18),
+        inset 0 0 12px rgba(117, 202, 255, 0.08);
+}
+
+#jeu-tetris .commandes-tetris button {
+    border-color: rgba(157, 231, 255, 0.42);
+    background:
+        linear-gradient(145deg, #3974a0, #52377f 58%, #7133a2);
+    box-shadow:
+        0 5px 15px rgba(16, 13, 41, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+#jeu-tetris #zone-tetris {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px;
+}
+
+#jeu-tetris .tetris-plateau {
+    flex: 0 1 300px;
+}
+
+#jeu-tetris .tetris-panneau {
+    flex: 0 0 180px;
+    min-width: 0;
+}
+
+#jeu-tetris .tetris-prochaine-piece {
+    min-width: 0;
+}
+
+#jeu-tetris .game-info,
+#jeu-tetris .info-haut {
+    width: 100%;
+    min-height: 0;
+    margin: 8px 0;
+}
+
+#jeu-tetris .info-haut {
+    flex-direction: column;
+    gap: 4px;
+}
+
+#jeu-tetris .info-score,
+#jeu-tetris .info-temps {
+    flex: none;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    padding: 5px 8px;
+    font-size: 16px;
+}
+
+#jeu-tetris .info-score > span:last-child,
+#jeu-tetris .info-temps > span:last-child {
+    overflow-wrap: anywhere;
+}
+
+#jeu-tetris .commandes-tetris {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+}
+
+#jeu-tetris .commandes-tetris button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 4px;
+}
+
+#tetris-rotation {
+    grid-column: 2;
+}
+
+#tetris-gauche {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#tetris-descendre {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+#tetris-droite {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+#jeu-tetris .commandes-tetris #tetris-chute {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+    #jeu-tetris #zone-tetris {
+        align-items: center;
+        gap: 6px;
+        padding: 6px;
+    }
+
+    #jeu-tetris .tetris-plateau {
+        flex: 1 1 0;
+    }
+
+    #jeu-tetris .tetris-panneau {
+        flex: 0 0 clamp(140px, 46%, 180px);
+        max-height: 100%;
+        overflow-y: auto;
+    }
+
+    #jeu-tetris #canvas-tetris {
+        align-self: center;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    #jeu-tetris .tetris-prochaine-piece {
+        padding: 6px;
+    }
+
+    #jeu-tetris .info-label {
+        font-size: 9px;
+        letter-spacing: 0.4px;
+    }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+    #jeu-tetris .tetris-prochaine-piece {
+        padding: 5px;
+    }
+
+    #jeu-tetris #canvas-tetris-suivant {
+        width: 40px;
+    }
+
+    #jeu-tetris .game-info,
+    #jeu-tetris .info-haut {
+        margin: 4px 0;
+    }
+
+    #jeu-tetris .info-score,
+    #jeu-tetris .info-temps {
+        padding: 2px 6px;
+        font-size: 14px;
+    }
+
+    #jeu-tetris .info-score > span:last-child,
+    #jeu-tetris .info-temps > span:last-child {
+        font-size: 14px;
+    }
+}
+
+#jeu-rush {
+    background:
+        radial-gradient(
+            ellipse at 12% 0%,
+            rgba(255, 179, 107, 0.12),
+            transparent 44%
+        ),
+        radial-gradient(
+            ellipse at 100% 100%,
+            rgba(103, 232, 210, 0.1),
+            transparent 42%
+        ),
+        linear-gradient(145deg, #1d273b, #19172e 68%, #171126);
+}
+
+#jeu-rush .rush-entete h2 {
+    color: #fff0d6;
+    text-shadow:
+        0 0 12px rgba(255, 179, 107, 0.52),
+        0 0 24px rgba(103, 232, 210, 0.22);
+}
+
+#jeu-rush .rush-stat {
+    border: 1px solid rgba(255, 179, 107, 0.26);
+    border-radius: 10px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(64, 74, 91, 0.72),
+            rgba(26, 28, 48, 0.9)
+        );
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+#jeu-rush .rush-stat span {
+    color: #b6e9e2;
+}
+
+#jeu-rush .rush-stat strong {
+    color: #ffe0a2;
+}
+
+#jeu-rush .rush-zone {
+    border-color: rgba(255, 179, 107, 0.82);
+    box-shadow:
+        0 0 15px rgba(255, 179, 107, 0.2),
+        0 0 30px rgba(103, 232, 210, 0.12),
+        inset 0 0 20px rgba(103, 232, 210, 0.08);
+}
+
+@media (min-width: 601px) and (max-height: 850px) {
+    #jeu-rush .rush-zone {
+        height: min(50vh, 430px);
+        min-height: 350px;
+        max-height: 430px;
+    }
+
+    .nini-header,
+    header.nini-header {
+        padding: 8px 20px;
+    }
+
+    main {
+        margin: 4px auto;
+        padding: 4px 20px;
+    }
+
+    #jeu-rush {
+        margin: 4px auto;
+        padding: 6px 14px;
+    }
+
+    #jeu-rush .rush-hud {
+        margin: 2px 0;
+    }
+
+    #jeu-rush .rush-entete h2 {
+        margin: 1px 0 2px;
+    }
+}
+
+#jeu-rush .rush-overlay {
+    background: rgba(15, 20, 38, 0.18);
+    backdrop-filter: blur(1px);
+}
+
+#jeu-rush .rush-overlay-contenu {
+    padding: clamp(14px, 2.5vw, 22px);
+    border: 1px solid rgba(255, 220, 150, 0.35);
+    border-radius: 20px;
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(103, 232, 210, 0.16),
+            transparent 72%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(31, 39, 57, 0.90),
+            rgba(18, 19, 38, 0.93)
+        );
+    box-shadow:
+        0 12px 34px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+#jeu-rush .rush-overlay-contenu h2 {
+    color: #ffe0a2;
+    text-shadow: 0 0 14px rgba(255, 179, 107, 0.42);
+}
+
+#jeu-rush .rush-commandes-mobiles button {
+    border-color: rgba(174, 245, 231, 0.38);
+    background:
+        linear-gradient(145deg, #397d7e, #315c75 52%, #714d74);
+    box-shadow:
+        0 5px 15px rgba(11, 25, 38, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+#jeu-jump #zone-jump #jump-pause {
+    position: absolute;
+    inset: 12px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: clamp(14px, 4vw, 24px);
+    overflow-y: auto;
+    border: 1px solid rgba(157, 231, 255, 0.38);
+    border-radius: 18px;
+    color: #ffffff;
+    text-align: center;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(87, 205, 255, 0.18), transparent 58%),
+        linear-gradient(145deg, rgba(28, 43, 69, 0.97), rgba(22, 18, 46, 0.98));
+    box-shadow: 0 12px 34px rgba(5, 10, 28, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+}
+
+#jeu-jump #zone-jump #jump-pause[hidden] {
+    display: none !important;
+}
+
+#jeu-jump #jump-message #jump-reprendre-sauvegarde[hidden] {
+    display: none !important;
+}
+
+#jeu-jump #jump-pause h3 {
+    margin: 0;
+    color: #c9f1ff;
+    font-size: clamp(20px, 5vw, 27px);
+}
+
+#jeu-jump #jump-pause p {
+    margin: 0 0 5px;
+    color: #e0e8f4;
+    line-height: 1.45;
+}
+
+#jeu-jump #jump-pause button {
+    width: min(100%, 280px);
+    min-height: 42px;
+}
+
+#jump-message button,
+#jump-pause button,
+#jump-fin button,
+#tetris-fin button,
+#jeu #fin-jeu button,
+#jeu-rush .rush-overlay button {
+    min-height: 40px;
+}
+
+#accueil .nini-carte:focus-visible,
+#selection-niveaux #grille-niveaux > *:focus-visible,
+#jeu button:focus-visible,
+#jeu-jump button:focus-visible,
+#jeu-tetris button:focus-visible,
+#jeu-rush button:focus-visible {
+    outline: 3px solid #c9f1ff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    #selection-niveaux > .bouton-retour,
+    #jeu > .bouton-retour,
+    #jeu-jump > .bouton-retour,
+    #jeu-tetris > .bouton-retour,
+    #jeu-rush > .bouton-retour {
+        min-height: 38px;
+        font-size: 12px;
+    }
+
+    #jeu #demarrer,
+    #jeu-tetris #tetris-demarrer {
+        min-height: 40px;
+    }
+
+    #jeu-tetris #tetris-fin:not([hidden]) {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    #jeu-jump #zone-jump #jump-pause {
+        inset: 8px;
+        gap: 7px;
+        padding: 14px 12px;
+    }
+}
+
+@media (min-width: 601px) {
+    .nini-header {
+        padding: 26px 20px;
+    }
+
+    .nini-header .header-logo h1 {
+        margin-bottom: 6px;
+        font-size: clamp(30px, 3.8vw, 40px);
+    }
+
+    .nini-header > p {
+        font-size: 15px;
+    }
+
+    .nini-header + main {
+        margin: 20px auto;
+        padding: 16px;
+    }
+
+    #accueil.nini-accueil {
+        padding: 28px 24px 22px;
+    }
+
+    .nini-accueil-entete {
+        margin-bottom: 16px;
+    }
+
+    .nini-accueil-entete h2 {
+        font-size: clamp(30px, 3.6vw, 42px);
+        line-height: 1.08;
+    }
+
+    .nini-accueil-entete > p {
+        margin-top: 8px;
+        font-size: 14px;
+    }
+
+    .nini-separateur-anime {
+        margin-top: 12px;
+    }
+
+    .nini-carrousel-jeux {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: min(100%, 1260px);
+        margin: 0 auto;
+    }
+
+    .nini-carrousel-bouton {
+        display: grid;
+        flex: 0 0 42px;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        margin: 0;
+        padding: 0;
+        border: 1px solid rgba(203, 174, 255, 0.32);
+        border-radius: 14px;
+        background: linear-gradient(145deg, #39295b, #251d40);
+        color: #f0ddff;
+        font-size: 30px;
+        box-shadow: 0 7px 18px rgba(6, 4, 18, 0.3);
+    }
+
+    .nini-carrousel-bouton:hover:not(:disabled) {
+        border-color: #d3a9ff;
+        background: linear-gradient(145deg, #634394, #3f2a68);
+    }
+
+    .nini-carrousel-bouton:disabled {
+        opacity: 0.35;
+        cursor: default;
+        box-shadow: none;
+    }
+
+    .nini-grille-jeux {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        grid-auto-columns: calc((100% - 48px) / 3);
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scroll-padding-inline: 2px;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: thin;
+        scrollbar-color: #9c79d0 rgba(16, 13, 32, 0.65);
+    }
+
+    .nini-grille-jeux:focus-visible {
+        outline: 2px solid rgba(201, 241, 255, 0.85);
+        outline-offset: 4px;
+        border-radius: 14px;
+    }
+
+    .nini-grille-jeux .nini-carte {
+        scroll-snap-align: start;
+    }
+
+    .nini-carte-visuel {
+        height: 125px;
+        min-height: 125px;
+    }
+
+    .nini-carte-contenu {
+        padding: 12px;
+    }
+
+    .nini-carte-categorie {
+        margin-bottom: 5px;
+        font-size: 9px;
+    }
+
+    #accueil .nini-carte-contenu h3 {
+        margin-bottom: 5px;
+        font-size: 20px;
+    }
+
+    #accueil .nini-carte-contenu p {
+        display: -webkit-box;
+        margin-bottom: 8px;
+        overflow: hidden;
+        font-size: 12px;
+        line-height: 1.4;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .nini-carte-action {
+        min-height: 36px;
+        padding: 7px 10px;
+        font-size: 10px;
+    }
+
+    #accueil .nini-supprimer-progression {
+        min-height: 32px;
+        margin: 5px auto 7px;
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    .nini-grille-jeux::-webkit-scrollbar {
+        height: 7px;
+    }
+
+    .nini-grille-jeux::-webkit-scrollbar-track {
+        border-radius: 8px;
+        background: rgba(16, 13, 32, 0.65);
+    }
+
+    .nini-grille-jeux::-webkit-scrollbar-thumb {
+        border-radius: 8px;
+        background: linear-gradient(90deg, #956ed2, #d090df);
+    }
+
+    .nini-carrousel-indication {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 9px auto 0;
+        color: #cbb8e2;
+        font-size: 12px;
+    }
+
+    .nini-carrousel-indication-mobile {
+        display: none;
+    }
+
+    .nini-carrousel-indication-fleche {
+        color: #f0c4ff;
+        font-size: 16px;
+    }
+
+    .nini-accueil-bas {
+        margin-top: 12px;
+        font-size: 11px;
+    }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+    .nini-carrousel-jeux {
+        gap: 8px;
+    }
+
+    .nini-carrousel-bouton {
+        flex-basis: 38px;
+        width: 38px;
+        height: 38px;
+    }
+
+    .nini-grille-jeux {
+        gap: 18px;
+        grid-auto-columns: calc((100% - 18px) / 2);
+    }
+
+    .nini-carte-visuel {
+        height: 165px;
+        min-height: 165px;
+    }
+}
+
+@media (max-width: 600px) {
+    .nini-carrousel-jeux {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .nini-carrousel-bouton {
+        display: grid;
+        flex: 0 0 40px;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+        border: 1px solid rgba(203, 174, 255, 0.32);
+        border-radius: 14px;
+        background: linear-gradient(145deg, #39295b, #251d40);
+        box-shadow: 0 7px 18px rgba(6, 4, 18, 0.3);
+        color: #f0ddff;
+        font-size: 30px;
+        line-height: 1;
+    }
+
+    .nini-carrousel-bouton:disabled {
+        opacity: 0.35;
+        cursor: default;
+        box-shadow: none;
+    }
+
+    .nini-carrousel-bouton:focus-visible {
+        outline: 2px solid rgba(201, 241, 255, 0.85);
+        outline-offset: 3px;
+    }
+
+    .nini-carrousel-bouton,
+    .nini-carrousel-indication-desktop {
+        display: none;
+    }
+
+    .nini-grille-jeux {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        height: min(390px, calc(100vw - 20px));
+        max-height: 60vh;
+        margin: 0;
+        grid-auto-columns: 100%;
+    }
+
+    .nini-grille-jeux .nini-carte {
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
+
+    .nini-carrousel-indication-fleche {
+        display: none;
+    }
+
+    .nini-carrousel-indication-mobile {
+        display: inline;
+        color: inherit;
+        font-size: inherit;
+    }
+
+    .nini-carrousel-indication-fleche {
+        color: #f0c4ff;
+        font-size: 16px;
+    }
+}
+
+@media (min-width: 601px) and (max-height: 700px) {
+    .nini-header {
+        padding: 18px 20px;
+    }
+
+    .nini-header > p {
+        display: none;
+    }
+
+    .nini-header + main {
+        margin: 10px auto;
+        padding: 10px;
+    }
+
+    #accueil.nini-accueil {
+        padding: 18px 18px 14px;
+    }
+
+    .nini-accueil-entete {
+        margin-bottom: 10px;
+    }
+
+    .nini-accueil-entete h2 {
+        font-size: 30px;
+    }
+
+    .nini-accueil-entete > p,
+    .nini-separateur-anime {
+        display: none;
+    }
+
+    .nini-carte-visuel {
+        height: 100px;
+        min-height: 100px;
+    }
+
+    .nini-carte-contenu {
+        padding: 9px;
+    }
+
+    #accueil .nini-carte-contenu h3 {
+        font-size: 18px;
+    }
+
+    #accueil .nini-carte-contenu p {
+        margin-bottom: 5px;
+        font-size: 11px;
+    }
+
+    .nini-carte-action {
+        min-height: 32px;
+        padding: 6px 8px;
+        font-size: 9px;
+    }
+
+    #accueil .nini-supprimer-progression {
+        min-height: 28px;
+        margin: 3px auto 5px;
+        padding: 4px 7px;
+        font-size: 9px;
+    }
+}
+
+
+.visuel-beat { background: linear-gradient(135deg,#0f0a1e 0%,#2a1045 50%,#1a0a2e 100%); position:relative; overflow:hidden; }
+.visuel-beat::before, .visuel-beat::after { content:''; position:absolute; bottom:18%; width:6px; background:linear-gradient(to top,#ff6ec7,#784ba0); border-radius:3px; animation: bassBar 0.9s ease-in-out infinite; }
+.visuel-beat::before { left:16%; height:28%; animation-delay:0s; }
+.visuel-beat::after { right:16%; height:40%; animation-delay:0.3s; }
+.visuel-beat .nini-visuel-emoji { position:relative; z-index:2; font-size:4rem; }
+.visuel-beat .nini-visuel-emoji::after { content:''; position:absolute; left:-14px; bottom:-6px; width:6px; height:32%; background:linear-gradient(to top,#4facfe,#00f2fe); border-radius:3px; animation:bassBar 0.9s ease-in-out infinite; animation-delay:0.15s; }
+@keyframes bassBar { 0%,100%{transform:scaleY(0.6)} 50%{transform:scaleY(1.3)} }
+
+#accueil .nini-carte-contenu {
+    align-items: center;
+    text-align: center;
+}
+
+#accueil .nini-carte-categorie,
+#accueil .nini-carte-contenu h3,
+#accueil .nini-carte-contenu p {
+    text-align: center;
+}
+
+#accueil .nini-carte-bas {
+    justify-content: center;
+    gap: 8px;
+}
+
+#accueil .nini-supprimer-progression {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.nini-carrousel-indication {
+    flex-direction: column;
+    gap: 3px;
+    text-align: center;
+}
+
+.nini-accueil-bas {
+    margin-top: 10px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .nini-footer {
+        display: block;
+        flex: 0 0 auto;
+        margin: 0;
+        padding: 7px 12px 5px;
+        text-align: center;
+    }
+
+    .nini-footer p {
+        margin: 3px 0;
+        font-size: 10px;
+        line-height: 1.2;
+    }
+
+    #accueil.nini-accueil {
+        justify-content: flex-start;
+    }
+
+    .nini-accueil-entete {
+        width: 100%;
+        margin: 0 auto 18px;
+        text-align: center;
+    }
+
+    .nini-accueil-entete h2,
+    .nini-accueil-entete > p {
+        text-align: center;
+    }
+
+    .nini-carrousel-indication {
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        margin: 9px auto 0;
+    }
+
+    .nini-carrousel-indication-desktop,
+    .nini-carrousel-indication-fleche {
+        display: none;
+    }
+
+    .nini-carrousel-indication-mobile {
+        display: inline;
+    }
+
+    .nini-accueil-bas {
+        margin: 8px 0 0;
+    }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+    #accueil.nini-accueil {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .nini-accueil-entete {
+        margin-bottom: 10px;
+    }
+
+    .nini-grille-jeux {
+        height: min(310px, calc(100vw - 20px));
+        max-height: 50vh;
+    }
+
+    .nini-accueil-bas {
+        margin-top: 5px;
+    }
+
+    .nini-footer {
+        padding-top: 5px;
+        padding-bottom: 3px;
+    }
+}
+
+.nini-carte-beat { background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(120,75,160,0.35)); border: 1px solid rgba(255,255,255,0.18); }
+
+
+.visuel-beat .nini-visuel-emoji { filter: drop-shadow(0 0 6px rgba(200,160,255,0.6)); animation: noteShine 2.4s ease-in-out infinite; }
+@keyframes noteShine { 0%,100%{ filter: drop-shadow(0 0 4px rgba(255,255,255,0.4)); } 50%{ filter: drop-shadow(0 0 14px rgba(180,120,255,0.8)); } }
+
+.visuel-beat .nini-visuel-emoji { animation: noteFloat 3s ease-in-out infinite; }
+@keyframes noteFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+.beat-controles { display:flex; gap:10px; margin:10px; align-items:center; }
+.beat-controles button { padding:8px 14px; border:none; border-radius:8px; background:#784ba0; color:#fff; cursor:pointer; }
+.beat-controles select { padding:8px; border-radius:8px; }
+
+#nini-beat-canvas { width:100%; max-width:900px; height:500px; display:block; margin:10px auto; background:#0f0a1e; }
+
+
+
+
+
+
+
+
+
+.ecran-demarrage { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(135deg,#0f0a1e,#2a1045); z-index:9999; }
+.titre-demarrage { font-size:3rem; color:#fff; opacity:0; animation: titreApparition 1.2s ease forwards; }
+.boutons-demarrage { display:flex; flex-direction:column; gap:12px; margin-top:30px; }
+.boutons-demarrage button { opacity:0; animation: boutonApparition 0.6s ease forwards; padding:12px 24px; border:none; border-radius:10px; background:#784ba0; color:#fff; cursor:pointer; }
+.boutons-demarrage button:nth-child(1){animation-delay:1.2s} .boutons-demarrage button:nth-child(2){animation-delay:1.5s} .boutons-demarrage button:nth-child(3){animation-delay:1.8s} .boutons-demarrage button:nth-child(4){animation-delay:2.1s}
+@keyframes titreApparition { from{opacity:0;transform:scale(0.8)} to{opacity:1;transform:scale(1)} }
+@keyframes boutonApparition { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+.titre-demarrage { font-family: 'Segoe UI', 'Arial Black', sans-serif; font-weight:900; letter-spacing:4px; text-shadow: 0 0 20px rgba(120,75,160,0.8); }
+
+.ecran-demarrage { background: linear-gradient(135deg,#0f0a1e,#2a1045,#1a0a2e); background-size:400% 400%; animation: bgShift 8s ease infinite; }
+@keyframes bgShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+@media (max-width:600px){ .ecran-demarrage { text-align:center; } .titre-demarrage { font-size:2rem; } }
+
+@media (max-width:600px){ .ecran-demarrage { border:none; padding:0; margin:0; } .boutons-demarrage button { border:none; } }
+
+@media (max-width:768px){ body { margin:0; padding:0; } .ecran-demarrage { width:100vw; height:100vh; } }
+@media (max-width:480px){ .titre-demarrage { font-size:1.8rem; } .boutons-demarrage button { width:90%; } }
+
+.nini-retour-demarrage {
+    display: block;
+    position: relative;
+    z-index: 1;
+    margin: 10px auto 0;
+    padding: 9px 16px;
+    border: 1px solid rgba(211, 169, 255, 0.4);
+    border-radius: 999px;
+    background: rgba(120, 75, 160, 0.22);
+    color: #f0ddff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.nini-retour-demarrage:hover {
+    transform: translateY(-1px);
+    border-color: rgba(211, 169, 255, 0.8);
+    background: rgba(120, 75, 160, 0.42);
+}
+
+.nini-retour-demarrage:focus-visible {
+    outline: 2px solid #d3a9ff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .nini-retour-demarrage {
+        margin-top: 6px;
+        padding: 7px 13px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+    .nini-retour-demarrage {
+        margin-top: 3px;
+        padding: 5px 11px;
+        font-size: 10px;
+    }
+}
+
+
+

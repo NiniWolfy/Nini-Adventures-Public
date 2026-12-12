@@ -1,0 +1,996 @@
+﻿
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#171329">
+    <meta name="description" content="Nini Adventures : joue, explore et relève les défis dans nos mini-jeux !">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Nini Adventures">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <title>Nini Adventures</title>
+
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="ecran-demarrage" class="ecran-demarrage">
+        <h1 class="titre-demarrage">NINI ADVENTURES !</h1>
+        <div class="boutons-demarrage">
+            <button type="button" id="btn-commencer">Commencer</button>
+            <button type="button" id="btn-options">Options</button>
+            <button type="button" id="btn-projet">Projet</button>
+            <button type="button" id="btn-apropos">À propos</button>
+        </div>
+    </div>
+
+    <!-- ====================================== -->
+    <!-- FOND ANIMÉ -->
+    <!-- ====================================== -->
+
+    <div class="nini-background" aria-hidden="true">
+        <div class="fond-orbe fond-orbe-1"></div>
+        <div class="fond-orbe fond-orbe-2"></div>
+        <div class="fond-orbe fond-orbe-3"></div>
+        <div class="fond-grille"></div>
+    </div>
+
+    <!-- ====================================== -->
+    <!-- EN-TÊTE -->
+    <!-- ====================================== -->
+
+    <header class="nini-header">
+
+        <div class="header-logo">
+            <span class="header-logo-icone">✦</span>
+            <h1>Nini Adventures</h1>
+            <span class="header-logo-icone">✦</span>
+        </div>
+
+        <p>Joue. Explore. Relève les défis !</p>
+
+        <div class="header-decoration">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+    </header>
+
+    <main>
+
+        <!-- ====================================== -->
+        <!-- ACCUEIL -->
+        <!-- ====================================== -->
+
+        <section id="accueil" class="nini-accueil">
+
+            <div class="nini-accueil-fond" aria-hidden="true">
+                <span class="nini-etoile etoile-1">✦</span>
+                <span class="nini-etoile etoile-2">✧</span>
+                <span class="nini-etoile etoile-3">✦</span>
+                <span class="nini-etoile etoile-4">✧</span>
+                <span class="nini-etoile etoile-5">✦</span>
+
+                <div class="nini-orbe orbe-1"></div>
+                <div class="nini-orbe orbe-2"></div>
+            </div>
+
+            <div class="nini-accueil-entete">
+
+                <span class="nini-surtitre">✦ TON UNIVERS DE MINI-JEUX ✦</span>
+
+                <h2>
+                    Bienvenue dans
+                    <span>Nini Adventures</span>
+                </h2>
+
+                <p>
+                    Choisis ton aventure et entre dans le jeu !
+                    Chaque univers cache ses propres défis.
+                </p>
+
+                <div class="nini-separateur-anime">
+                    <span></span>
+                    ✦
+                    <span></span>
+                </div>
+
+            </div>
+
+            <div class="nini-carrousel-jeux">
+
+                <button
+                    type="button"
+                    id="nini-jeux-precedent"
+                    class="nini-carrousel-bouton nini-carrousel-precedent"
+                    aria-label="Afficher les jeux précédents"
+                    aria-controls="nini-grille-jeux"
+                    disabled>
+                    <span aria-hidden="true">‹</span>
+                </button>
+
+                <div
+                    id="nini-grille-jeux"
+                    class="nini-grille-jeux"
+                    role="region"
+                    aria-label="Jeux disponibles"
+                    tabindex="0">
+
+                    <!-- NINI JUMP -->
+
+                    <article
+                        class="carte-jeu nini-carte nini-carte-jump"
+                        onclick="if (!event.target.closest('button')) ouvrirJeu('nini-jump')"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ouvrirJeu('nini-jump')}"
+                        tabindex="0"
+                        role="button"
+                        aria-label="Jouer à Nini Jump">
+
+                        <div class="nini-carte-visuel visuel-jump">
+
+                            <div class="nuage-deco nuage-1"></div>
+                            <div class="nuage-deco nuage-2"></div>
+
+                            <div class="plateforme-deco plateforme-1"></div>
+                            <div class="plateforme-deco plateforme-2"></div>
+                            <div class="plateforme-deco plateforme-3"></div>
+
+                            <span class="nini-visuel-emoji">🐰</span>
+                            <span class="nini-visuel-petit">⭐</span>
+
+                        </div>
+
+                        <div class="nini-carte-contenu">
+
+                            <span class="nini-carte-categorie">PLATEFORME</span>
+
+                            <h3>Nini Jump</h3>
+
+                            <p>
+                                Saute de plateforme en plateforme,
+                                évite les monstres et grimpe toujours plus haut !
+                            </p>
+
+                            <div class="nini-carte-bas">
+                                <span class="nini-carte-action">JOUER MAINTENANT</span>
+                                <span class="nini-fleche">↗</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    <!-- NINI BUBULLES -->
+
+                    <article
+                        class="carte-jeu nini-carte nini-carte-bubulles"
+                        onclick="if (!event.target.closest('button')) ouvrirJeu('eclate-bulles')"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ouvrirJeu('eclate-bulles')}"
+                        tabindex="0"
+                        role="button"
+                        aria-label="Jouer à Nini Bubulles">
+
+                        <div class="nini-carte-visuel visuel-bubulles">
+
+                            <span class="bulle-deco bulle-1"></span>
+                            <span class="bulle-deco bulle-2"></span>
+                            <span class="bulle-deco bulle-3"></span>
+                            <span class="bulle-deco bulle-4"></span>
+                            <span class="bulle-deco bulle-5"></span>
+
+                            <span class="nini-visuel-emoji">🫧</span>
+                            <span class="nini-visuel-petit">✦</span>
+
+                        </div>
+
+                        <div class="nini-carte-contenu">
+
+                            <span class="nini-carte-categorie">ARCADE</span>
+
+                            <h3>Nini Bubulles</h3>
+
+                            <p>
+                                Éclate les bulles, termine les niveaux
+                                et collectionne les étoiles !
+                            </p>
+
+                            <div class="nini-carte-bas">
+                                <span class="nini-carte-action">JOUER MAINTENANT</span>
+                                <span class="nini-fleche">↗</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    <!-- NINI RUSH -->
+
+                    <article
+                        class="carte-jeu nini-carte nini-carte-rush"
+                        onclick="if (!event.target.closest('button')) ouvrirJeu('nini-rush')"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ouvrirJeu('nini-rush')}"
+                        tabindex="0"
+                        role="button"
+                        aria-label="Jouer à Nini Rush">
+
+                        <div class="nini-carte-visuel visuel-rush">
+
+                            <div class="rush-trace trace-1"></div>
+                            <div class="rush-trace trace-2"></div>
+                            <div class="rush-trace trace-3"></div>
+
+                            <span class="rush-piece piece-1">●</span>
+                            <span class="rush-piece piece-2">●</span>
+
+                            <span class="nini-visuel-emoji">🏃</span>
+                            <span class="nini-visuel-petit">⚡</span>
+
+                        </div>
+
+                        <div class="nini-carte-contenu">
+
+                            <span class="nini-carte-categorie">COURSE</span>
+
+                            <h3>Nini Rush</h3>
+
+                            <p>
+                                Lance-toi dans une course sans fin !
+                                Change de voie, saute, glisse et récupère des pièces.
+                            </p>
+
+                            <div class="nini-carte-bas">
+                                <span class="nini-carte-action">JOUER MAINTENANT</span>
+                                <span class="nini-fleche">↗</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    <!-- NINI TETRIS -->
+
+                    <article
+                        class="carte-jeu nini-carte nini-carte-tetris"
+                        onclick="if (!event.target.closest('button')) ouvrirJeu('nini-tetris')"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ouvrirJeu('nini-tetris')}"
+                        tabindex="0"
+                        role="button"
+                        aria-label="Jouer à Nini Tetris">
+
+                        <div class="nini-carte-visuel visuel-tetris">
+
+                            <span class="bloc-deco bloc-1"></span>
+                            <span class="bloc-deco bloc-2"></span>
+                            <span class="bloc-deco bloc-3"></span>
+                            <span class="bloc-deco bloc-4"></span>
+                            <span class="bloc-deco bloc-5"></span>
+                            <span class="bloc-deco bloc-6"></span>
+
+                            <span class="nini-visuel-emoji">🧩</span>
+                            <span class="nini-visuel-petit">✦</span>
+
+                        </div>
+
+                        <div class="nini-carte-contenu">
+
+                            <span class="nini-carte-categorie">PUZZLE</span>
+
+                            <h3>Nini Tetris</h3>
+
+                            <p>
+                                Assemble les blocs, complète les lignes
+                                et bats tes meilleurs records !
+                            </p>
+
+                            <div class="nini-carte-bas">
+                                <span class="nini-carte-action">JOUER MAINTENANT</span>
+                                <span class="nini-fleche">↗</span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    <!-- NINI BEAT -->
+                    <article
+                        class="carte-jeu nini-carte nini-carte-beat nini-carte-bientot"
+                        role="button"
+                        tabindex="0"
+                        aria-label="Jouer à Nini Beat"
+                        onclick="if (!event.target.closest('button')) ouvrirJeu('nini-beat')"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ouvrirJeu('nini-beat')}">
+
+                        <div class="nini-carte-visuel visuel-beat">
+                            <span class="nini-visuel-emoji">🎵</span>
+                            <span class="nini-badge-bientot">BIENTÔT...</span>
+                        </div>
+
+                        <div class="nini-carte-contenu">
+                            <span class="nini-carte-categorie">RYTHME</span>
+                            <h3>Nini Beat</h3>
+                            <p>
+                                Suis la musique et vise juste dans ton
+                                propre univers musical osu! style !
+                            </p>
+                            <div class="nini-carte-bas">
+                                <span class="nini-carte-action">JOUER</span>
+                                <span class="nini-fleche">♫</span>
+                            </div>
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="nini-jeux-suivant"
+                    class="nini-carrousel-bouton nini-carrousel-suivant"
+                    aria-label="Afficher les jeux suivants"
+                    aria-controls="nini-grille-jeux">
+                    <span aria-hidden="true">›</span>
+                </button>
+
+            </div>
+
+            <p class="nini-carrousel-indication">
+                <span class="nini-carrousel-indication-desktop">Clique sur les flèches, utilise ← → ou la molette.</span>
+                <span class="nini-carrousel-indication-mobile">Glisse pour découvrir les jeux.</span>
+                <span class="nini-carrousel-indication-fleche" aria-hidden="true">→</span>
+            </p>
+
+            <p class="nini-accueil-bas">
+                ✦ <span>De nouvelles aventures arriveront bientôt...</span> ✦
+            </p>
+
+            <button type="button" id="btn-retour-demarrage" class="nini-retour-demarrage">
+                Retour à l'écran initial
+            </button>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- SÉLECTION DES NIVEAUX : BUBULLES -->
+        <!-- ====================================== -->
+
+        <section id="selection-niveaux" hidden>
+
+            <button type="button" class="bouton-retour" onclick="retourAccueil()">
+                ← Retour à l'accueil
+            </button>
+
+            <h2>Nini Bubulles</h2>
+
+            <p class="description-jeu">
+                Choisis un niveau, puis clique ou touche les bulles !
+            </p>
+
+            <div class="progression-niveaux">
+
+                <h3>Ta progression</h3>
+
+                <p>
+                    Niveaux terminés :
+                    <strong><span id="niveaux-termines">0</span>/100</strong>
+                </p>
+
+                <div class="barre-progression">
+                    <div id="progression-globale"></div>
+                </div>
+
+                <p>
+                    Étoiles obtenues :
+                    <strong><span id="total-etoiles">0</span>/300</strong>
+                </p>
+
+            </div>
+
+            <div class="section-grille-niveaux">
+
+                <h3>Les 100 niveaux</h3>
+
+                <p>Termine un niveau pour débloquer le suivant.</p>
+
+                <div id="grille-niveaux" class="grille-niveaux"></div>
+
+            </div>
+
+            <div id="bloc-mode-infini" class="bloc-mode-infini" hidden>
+
+                <h3>Mode Infini</h3>
+
+                <p>
+                    Tu as terminé les 100 niveaux !
+                    Maintenant, vois jusqu'où tu peux aller.
+                </p>
+
+                <p>Les défis continuent d'augmenter sans limite.</p>
+
+                <button type="button" id="bouton-infini" onclick="demarrerInfini()">
+                    Jouer en mode Infini
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- JEU : NINI BUBULLES -->
+        <!-- ====================================== -->
+
+        <section id="jeu" hidden>
+
+            <button type="button" class="bouton-retour" onclick="retourSelectionNiveaux()">
+                ← Retour aux niveaux
+            </button>
+
+            <h2>Nini Bubulles</h2>
+
+            <p class="description-jeu">
+                Éclate le plus de bulles possible !
+            </p>
+
+            <div class="informations-niveau">
+
+                <h3 id="niveau-actuel">Niveau 1</h3>
+
+                <p>
+                    Objectif :
+                    <strong><span id="objectif-score">100</span> points</strong>
+                </p>
+
+            </div>
+
+            <button type="button" id="demarrer" onclick="demarrerJeu()">
+                Commencer le niveau
+            </button>
+
+            <div id="zone-jeu">
+
+                <div id="decompte" hidden>3</div>
+
+                <button
+                    type="button"
+                    id="bulle"
+                    aria-label="Éclater la bulle"
+                    hidden
+                    onclick="eclaterBulle(event)">
+                </button>
+
+            </div>
+
+            <div id="fin-jeu" hidden>
+
+                <h3 id="titre-fin-jeu">Partie terminée !</h3>
+
+                <p id="message-fin-jeu">Essaie encore !</p>
+
+                <p>
+                    Ton score :
+                    <strong><span id="score-final">0</span></strong>
+                </p>
+
+                <div id="resultat-etoiles" aria-label="Étoiles obtenues">
+                    ☆ ☆ ☆
+                </div>
+
+                <p id="message-etoiles"></p>
+
+                <div class="actions-fin-jeu">
+
+                    <button type="button" id="bouton-rejouer" onclick="demarrerJeu()">
+                        Recommencer
+                    </button>
+
+                    <button
+                        type="button"
+                        id="bouton-niveau-suivant"
+                        onclick="niveauSuivant()"
+                        hidden>
+                        Niveau suivant
+                    </button>
+
+                    <button type="button" id="bouton-retour-niveaux" onclick="retourSelectionNiveaux()">
+                        Voir les niveaux
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- JEU : NINI JUMP -->
+        <!-- ====================================== -->
+
+        <section id="jeu-jump" hidden>
+
+            <button type="button" class="bouton-retour" onclick="retourAccueil()">
+                ← Retour à l'accueil
+            </button>
+
+            <h2>Nini Jump</h2>
+
+            <p class="description-jeu">
+                Saute toujours plus haut, évite les monstres et bats les boss !
+            </p>
+
+            <div id="zone-jump">
+
+                <canvas
+                    id="canvas-jump"
+                    width="400"
+                    height="600"
+                    aria-label="Zone de jeu Nini Jump">
+                </canvas>
+
+                <div id="jump-boss-help" hidden aria-live="polite">
+                    <strong>COMBAT DU BOSS</strong>
+                    <span>Tape, clique ou appuie sur Espace pour lancer les flammes.</span>
+                    <span>Les flammes bleu-orange font baisser sa vie. Esquive ses tirs !</span>
+                </div>
+
+                <div id="jump-message">
+
+                    <div class="jump-menu-carte">
+
+                        <div class="jump-menu-embleme" aria-hidden="true">
+                            <span class="jump-menu-embleme-etoile">✦</span>
+                            <span class="jump-menu-embleme-animal">🐺</span>
+                        </div>
+
+                        <span class="jump-menu-surtitre">AVENTURE VERTICALE</span>
+                        <h3>Prête à sauter ?</h3>
+
+                        <p>
+                            Grimpe de plateforme en plateforme, esquive les monstres
+                            et découvre les royaumes de Nini.
+                        </p>
+
+                        <div class="jump-menu-atouts" aria-label="Caractéristiques du jeu">
+                            <span>∞ <small>Niveaux infinis</small></span>
+                            <span>✦ <small>Boss à battre</small></span>
+                        </div>
+
+                        <button type="button" id="jump-demarrer" onclick="demarrerJump()">
+                            <span id="jump-demarrer-libelle">Commencer l’ascension</span>
+                            <span aria-hidden="true">↗</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            id="jump-reprendre-sauvegarde"
+                            onclick="reprendreSauvegardeJump()"
+                            hidden>
+                            Reprendre la partie sauvegardée
+                        </button>
+
+                        <button type="button" id="jump-tutoriel" onclick="demarrerJumpTutoriel()">
+                            Voir le tutoriel
+                        </button>
+
+                        <small class="jump-menu-aide">
+                            Sur PC : flèches ←/→ (ou Q/D). Sur mobile : incline ou touche un côté.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div id="jump-pause" hidden>
+
+                    <h3>Pause</h3>
+
+                    <p>Reprends ton ascension quand tu es prête !</p>
+
+                    <button type="button" id="jump-reprendre">Reprendre</button>
+                    <button type="button" id="jump-recommencer">Recommencer</button>
+
+                </div>
+
+            </div>
+
+            <div id="jump-fin" hidden>
+
+                <h3>Fin de l'ascension !</h3>
+
+                <p>
+                    Ta hauteur :
+                    <strong><span id="jump-hauteur-finale">0</span> m</strong>
+                </p>
+
+                <p>
+                    Ton score :
+                    <strong><span id="jump-score-final">0</span></strong>
+                </p>
+
+                <button type="button" onclick="demarrerJump()">Recommencer</button>
+                <button type="button" onclick="retourAccueil()">Retour à l'accueil</button>
+
+            </div>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- JEU : NINI TETRIS -->
+        <!-- ====================================== -->
+
+        <section id="jeu-tetris" hidden>
+
+            <button type="button" class="bouton-retour" onclick="retourAccueil()">
+                ← Retour à l'accueil
+            </button>
+
+            <h2>Nini Tetris</h2>
+
+            <p class="description-jeu">
+                PC : ←/→ déplacer, ↑ tourner, ↓ accélérer, Espace chute rapide.
+                Mobile : utilise les boutons tactiles.
+            </p>
+
+            <div id="zone-tetris">
+
+                <div class="tetris-plateau">
+
+                    <canvas
+                        id="canvas-tetris"
+                        width="300"
+                        height="600"
+                        aria-label="Plateau de jeu Nini Tetris">
+                    </canvas>
+
+                </div>
+
+                <div class="tetris-panneau">
+
+                    <div class="tetris-prochaine-piece">
+
+                        <h3>Prochaine pièce</h3>
+
+                        <canvas
+                            id="canvas-tetris-suivant"
+                            width="120"
+                            height="120"
+                            aria-label="Aperçu de la prochaine pièce">
+                        </canvas>
+
+                    </div>
+
+                    <div class="game-info">
+                        <div class="info-haut">
+                            <div class="info-score">
+                                <span class="info-label">SCORE</span>
+                                <span id="tetris-score">0</span>
+                            </div>
+                            <div class="info-temps">
+                                <span class="info-label">LIGNES</span>
+                                <span id="tetris-lignes">0</span>
+                            </div>
+                            <div class="info-temps">
+                                <span class="info-label">NIVEAU</span>
+                                <span id="tetris-niveau">1</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="commandes-tetris">
+                        <button type="button" id="tetris-rotation" aria-label="Tourner la pièce">↻</button>
+                        <button type="button" id="tetris-gauche" aria-label="Déplacer à gauche">←</button>
+                        <button type="button" id="tetris-descendre" aria-label="Descendre la pièce">↓</button>
+                        <button type="button" id="tetris-droite" aria-label="Déplacer à droite">→</button>
+                        <button type="button" id="tetris-chute" aria-label="Faire tomber la pièce">Chute</button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <button type="button" id="tetris-demarrer" onclick="demarrerTetris()">
+                Commencer une partie
+            </button>
+
+            <div id="tetris-fin" hidden>
+
+                <h3>Partie terminée !</h3>
+
+                <p>
+                    Ton score :
+                    <strong><span id="tetris-score-final">0</span></strong>
+                </p>
+
+                <p>
+                    Lignes complétées :
+                    <strong><span id="tetris-lignes-finales">0</span></strong>
+                </p>
+
+                <button type="button" onclick="demarrerTetris()">Recommencer</button>
+                <button type="button" onclick="retourAccueil()">Retour à l'accueil</button>
+
+            </div>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- JEU : NINI RUSH -->
+        <!-- ====================================== -->
+
+        <section id="jeu-rush" hidden>
+
+            <button type="button" class="bouton-retour" onclick="retourAccueil()">
+                ← Retour à l'accueil
+            </button>
+
+            <div class="rush-entete">
+
+                <h2>Nini Rush</h2>
+
+                <p>
+                    Prête à courir ?
+                    Récupère les pièces et évite les obstacles !
+                </p>
+
+            </div>
+
+            <div class="rush-hud">
+
+                <div class="rush-stat">
+                    <span>PIÈCES</span>
+                    <strong id="rush-pieces">0</strong>
+                </div>
+
+                <div class="rush-stat">
+                    <span>SCORE</span>
+                    <strong id="rush-score">0</strong>
+                </div>
+
+                <div class="rush-stat">
+                    <span>DISTANCE</span>
+                    <strong id="rush-distance">0 m</strong>
+                </div>
+
+                <div class="rush-stat">
+                    <span>RECORD</span>
+                    <strong id="rush-record">0</strong>
+                </div>
+
+            </div>
+
+            <div class="rush-zone" id="rush-pause-zone">
+
+                <canvas id="rush-canvas" aria-label="Jeu Nini Rush">
+                    Ton navigateur ne prend pas en charge Canvas.
+                </canvas>
+
+                <div id="rush-demarrage" class="rush-overlay">
+
+                    <div class="rush-overlay-contenu">
+
+                        <h2>NINI RUSH</h2>
+
+                        <p>La course commence maintenant !</p>
+
+                        <p class="rush-aide">
+                            ← → Changer de voie<br>
+                            ↑ ou ESPACE : Sauter<br>
+                            ↓ : Glisser
+                        </p>
+
+                        <button type="button" id="rush-bouton-demarrer">
+                            Démarrer la course
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div id="rush-fin" class="rush-overlay" hidden>
+
+                    <div class="rush-overlay-contenu">
+
+                        <h2>Fin de la course !</h2>
+
+                        <p id="rush-message-fin">Bien joué !</p>
+
+                        <div class="rush-resultats">
+
+                            <p>
+                                Score :
+                                <strong id="rush-score-final">0</strong>
+                            </p>
+
+                            <p>
+                                Pièces :
+                                <strong id="rush-pieces-final">0</strong>
+                            </p>
+
+                            <p>
+                                Distance :
+                                <strong id="rush-distance-finale">0 m</strong>
+                            </p>
+
+                        </div>
+
+                        <button type="button" id="rush-bouton-rejouer">
+                            Recommencer
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="rush-commandes-mobiles">
+
+                <button type="button" id="rush-gauche" aria-label="Aller à gauche">◀</button>
+                <button type="button" id="rush-saut" aria-label="Sauter">⬆</button>
+                <button type="button" id="rush-glisse" aria-label="Glisser">⬇</button>
+                <button type="button" id="rush-droite" aria-label="Aller à droite">▶</button>
+
+            </div>
+
+            <p class="rush-conseil">
+                Astuce : change de voie pour éviter les obstacles,
+                saute par-dessus les barrières et glisse sous les poutres !
+            </p>
+
+        </section>
+    
+        <section id="jeu-beat" class="nini-beat" aria-label="Nini Beat" hidden>
+            <div class="beat-controles">
+                <button id="beat-retour">Retour</button>
+                <button id="beat-aide">Aide</button>
+                <select id="beat-musique"></select>
+                <button id="beat-jouer">Jouer</button>
+            </div>
+            <canvas id="nini-beat-canvas"></canvas>
+        </section>
+</main>
+
+    <!-- ====================================== -->
+    <!-- PIED DE PAGE -->
+    <!-- ====================================== -->
+
+    <footer class="nini-footer">
+
+        <p class="footer-nom">✦ Nini Adventures ✦</p>
+        <p># Vive les Nini !</p>
+        <p>Jeu créé par NiniWolfy</p>
+
+    </footer>
+
+    <!-- ====================================== -->
+    <!-- CHARGEMENT DES SCRIPTS -->
+    <!-- ====================================== -->
+
+    <script src="navigation-jeux.js"></script>
+    <script src="nini-bubulles.js"></script>
+    <script src="nini-jump.js"></script>
+    <script src="nini-tetris.js"></script>
+    <script src="nini-rush.js"></script>
+    <script src="nini-beat.js"></script>
+
+    <script>
+        const ecranDemarrage = document.getElementById('ecran-demarrage');
+
+        document.getElementById('btn-commencer')?.addEventListener('click', () => {
+            if (ecranDemarrage) ecranDemarrage.style.display = 'none';
+        });
+
+        document.getElementById('btn-retour-demarrage')?.addEventListener('click', () => {
+            if (ecranDemarrage) {
+                ecranDemarrage.style.display = 'flex';
+                document.getElementById('btn-commencer')?.focus();
+            }
+        });
+
+        (() => {
+            const capacitor = window.Capacitor;
+            let keepAwake;
+
+            if (capacitor?.isNativePlatform?.()) {
+                if (!capacitor.isPluginAvailable?.('KeepAwake')) {
+                    console.error('Nini Adventures : le plugin KeepAwake est indisponible.');
+                    return;
+                }
+
+                keepAwake = capacitor.registerPlugin('KeepAwake');
+            } else if ('wakeLock' in navigator) {
+                let wakeLock = null;
+                keepAwake = {
+                    async keepAwake() {
+                        if (!wakeLock || wakeLock.released) {
+                            wakeLock = await navigator.wakeLock.request('screen');
+                        }
+                    },
+                    async allowSleep() {
+                        if (wakeLock) {
+                            await wakeLock.release();
+                            wakeLock = null;
+                        }
+                    }
+                };
+            } else {
+                return;
+            }
+
+            let partieEnCours = false;
+            let ecranMaintenuAllume = false;
+            let miseAJourEnCours = Promise.resolve();
+
+            function synchroniserVeille() {
+                const doitResterAllume =
+                    partieEnCours && document.visibilityState === 'visible';
+
+                miseAJourEnCours = miseAJourEnCours
+                    .then(async () => {
+                        if (ecranMaintenuAllume === doitResterAllume) return;
+
+                        if (doitResterAllume) {
+                            await keepAwake.keepAwake();
+                        } else {
+                            await keepAwake.allowSleep();
+                        }
+
+                        ecranMaintenuAllume = doitResterAllume;
+                    })
+                    .catch((erreur) => {
+                        console.error('Nini Adventures : impossible de gérer la veille.', erreur);
+                    });
+            }
+
+            document.addEventListener('nini:jeu-ouvert', () => {
+                partieEnCours = true;
+                synchroniserVeille();
+            });
+
+            document.addEventListener('nini:retour-accueil', () => {
+                partieEnCours = false;
+                synchroniserVeille();
+            });
+
+            document.addEventListener('visibilitychange', synchroniserVeille);
+        })();
+
+        if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .catch((erreur) => {
+                        console.error('Nini Adventures : impossible d’activer le mode hors ligne.', erreur);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

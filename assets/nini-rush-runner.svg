@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240">
+  <defs>
+    <linearGradient id="hair" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#122d69"/>
+      <stop offset="0.48" stop-color="#426ac0"/>
+      <stop offset="0.78" stop-color="#9160bd"/>
+      <stop offset="1" stop-color="#ff9a45"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0" stop-color="#214785"/>
+      <stop offset="0.58" stop-color="#7359bb"/>
+      <stop offset="0.82" stop-color="#f0bd9b"/>
+      <stop offset="1" stop-color="#fff0d3"/>
+    </linearGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c86d0"/>
+      <stop offset="0.48" stop-color="#2854a2"/>
+      <stop offset="1" stop-color="#302a72"/>
+    </linearGradient>
+    <linearGradient id="shorts" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6452b5"/>
+      <stop offset="1" stop-color="#30295e"/>
+    </linearGradient>
+    <linearGradient id="shoe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8f1"/>
+      <stop offset="1" stop-color="#b8d9ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+
+    <g id="upper">
+      <path d="M116 139 C140 123 165 135 166 157 C168 175 151 190 130 184 C115 180 109 167 116 139Z" fill="url(#tail)" stroke="#d7c6ff" stroke-width="2"/>
+      <path d="M145 145 C159 144 166 155 160 166 C156 174 147 176 140 172 C150 169 154 161 145 145Z" fill="#fff2df" opacity=".92"/>
+      <path d="M122 146 C136 132 151 137 154 148" fill="none" stroke="#c8c0ff" stroke-width="3" stroke-linecap="round"/>
+
+      <path d="M64 70 C55 43 57 20 70 17 C82 19 84 39 83 63Z" fill="#274b94" stroke="#142d67" stroke-width="3"/>
+      <path d="M105 63 C103 39 105 19 117 17 C130 21 128 45 119 72Z" fill="#274b94" stroke="#142d67" stroke-width="3"/>
+      <path d="M67 52 C66 34 68 27 72 26 C78 31 77 43 76 54Z" fill="#efb6dc"/>
+      <path d="M109 53 C109 38 111 29 116 26 C121 33 119 44 117 56Z" fill="#efb6dc"/>
+
+      <path d="M64 108 C61 90 66 64 77 52 C89 39 111 42 122 58 C132 73 131 96 120 111 L119 157 C108 168 79 168 65 157Z" fill="url(#hair)" stroke="#263b83" stroke-width="3"/>
+      <path d="M68 100 C58 123 63 148 72 160 L83 145 L86 112Z" fill="url(#hair)"/>
+      <path d="M118 96 C130 120 126 148 116 161 L105 143 L103 111Z" fill="url(#hair)"/>
+      <path d="M73 67 C82 48 103 47 116 65 C105 59 96 63 89 74 C84 84 77 87 70 83Z" fill="#214889"/>
+      <path d="M76 61 C84 53 89 53 93 55" fill="none" stroke="#a9d8ff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      <path d="M74 113 C69 131 72 145 78 151" fill="none" stroke="#ffab61" stroke-width="6" stroke-linecap="round"/>
+      <path d="M115 112 C121 130 118 145 112 153" fill="none" stroke="#ffab61" stroke-width="6" stroke-linecap="round"/>
+
+      <path d="M76 101 C79 92 100 90 109 101 L121 111 C130 117 130 133 124 146 L116 161 L68 161 L60 145 C55 131 58 116 67 110Z" fill="url(#jacket)" stroke="#1b3577" stroke-width="3"/>
+      <path d="M70 111 L86 120 L101 120 L118 110" fill="none" stroke="#8fdcff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M67 137 C80 143 106 143 121 136" fill="none" stroke="#ffcf79" stroke-width="4"/>
+      <path d="M92 120 L92 148" stroke="#c4eaff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M84 128 L92 134 L100 128" fill="none" stroke="#ffd889" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M72 153 C80 158 104 159 115 153 L119 177 C105 185 80 185 66 176Z" fill="url(#shorts)" stroke="#27275e" stroke-width="3"/>
+      <path d="M69 159 C82 164 105 164 117 159" fill="none" stroke="#f8c770" stroke-width="4"/>
+      <path d="M92 163 L92 179" stroke="#9886df" stroke-width="2"/>
+
+      <g transform="translate(69 61)">
+        <ellipse cx="0" cy="-7" rx="4" ry="7" fill="#ffb5d5"/>
+        <ellipse cx="7" cy="-2" rx="4" ry="7" transform="rotate(72 7 -2)" fill="#ffb5d5"/>
+        <ellipse cx="4" cy="6" rx="4" ry="7" transform="rotate(144 4 6)" fill="#ffb5d5"/>
+        <ellipse cx="-4" cy="6" rx="4" ry="7" transform="rotate(216 -4 6)" fill="#ffb5d5"/>
+        <ellipse cx="-7" cy="-2" rx="4" ry="7" transform="rotate(288 -7 -2)" fill="#ffb5d5"/>
+        <circle r="3.2" fill="#ffd46f"/>
+      </g>
+    </g>
+
+    <g id="legs-a" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M78 174 C73 185 69 196 66 207" fill="none" stroke="#26345e" stroke-width="12"/>
+      <path d="M105 174 C111 182 114 193 116 203" fill="none" stroke="#26345e" stroke-width="12"/>
+      <path d="M66 207 C59 210 56 216 59 220 L80 220 C83 216 78 210 66 207Z" fill="url(#shoe)" stroke="#445a91" stroke-width="2"/>
+      <path d="M116 203 C109 207 108 214 112 218 L132 218 C135 213 129 207 116 203Z" fill="url(#shoe)" stroke="#445a91" stroke-width="2"/>
+      <path d="M61 217 L79 217 M114 215 L131 215" stroke="#ffac61" stroke-width="3"/>
+    </g>
+    <g id="legs-b" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M78 174 C73 184 75 195 82 204" fill="none" stroke="#26345e" stroke-width="12"/>
+      <path d="M105 174 C110 187 107 198 101 207" fill="none" stroke="#26345e" stroke-width="12"/>
+      <path d="M82 204 C74 207 72 214 77 219 L96 219 C99 214 93 208 82 204Z" fill="url(#shoe)" stroke="#445a91" stroke-width="2"/>
+      <path d="M101 207 C94 211 93 217 98 220 L118 220 C121 215 114 209 101 207Z" fill="url(#shoe)" stroke="#445a91" stroke-width="2"/>
+      <path d="M79 216 L96 216 M100 217 L117 217" stroke="#ffac61" stroke-width="3"/>
+    </g>
+    <g id="legs-jump" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M78 174 C66 184 64 192 76 197" fill="none" stroke="#26345e" stroke-width="12"/>
+      <path d="M105 174 C119 181 121 190 109 197" fill="none" stroke="#26345e" stroke-width="12"/>
+      <path d="M76 197 C70 199 68 205 72 209 L91 209 C95 204 87 199 76 197Z" fill="url(#shoe)" stroke="#445a91" stroke-width="2"/>
+      <path d="M109 197 C102 200 101 206 106 210 L124 210 C127 205 119 199 109 197Z" fill="url(#shoe)" stroke="#445a91" stroke-width="2"/>
+      <path d="M73 206 L91 206 M107 207 L123 207" stroke="#ffac61" stroke-width="3"/>
+    </g>
+    <g id="legs-slide" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M78 174 C67 180 61 188 63 196" fill="none" stroke="#26345e" stroke-width="12"/>
+      <path d="M105 174 C114 181 120 187 118 195" fill="none" stroke="#26345e" stroke-width="12"/>
+      <path d="M63 196 C56 198 54 204 58 208 L77 208 C81 203 74 198 63 196Z" fill="url(#shoe)" stroke="#445a91" stroke-width="2"/>
+      <path d="M118 195 C111 199 110 204 114 208 L133 208 C136 203 129 197 118 195Z" fill="url(#shoe)" stroke="#445a91" stroke-width="2"/>
+    </g>
+    <g id="arms-a" fill="none" stroke-linecap="round">
+      <path d="M66 115 C56 121 54 132 58 142" stroke="#34448e" stroke-width="15"/>
+      <path d="M120 115 C131 120 134 132 130 143" stroke="#34448e" stroke-width="15"/>
+      <path d="M58 139 L61 151 M130 140 L127 152" stroke="#ffd2b2" stroke-width="10"/>
+    </g>
+    <g id="arms-b" fill="none" stroke-linecap="round">
+      <path d="M66 115 C57 122 59 136 65 144" stroke="#34448e" stroke-width="15"/>
+      <path d="M120 115 C130 121 128 135 122 144" stroke="#34448e" stroke-width="15"/>
+      <path d="M65 141 L70 151 M122 141 L117 151" stroke="#ffd2b2" stroke-width="10"/>
+    </g>
+    <g id="arms-jump" fill="none" stroke-linecap="round">
+      <path d="M66 115 C54 108 51 98 54 90" stroke="#34448e" stroke-width="15"/>
+      <path d="M120 115 C132 108 135 98 132 90" stroke="#34448e" stroke-width="15"/>
+      <path d="M54 91 L58 82 M132 91 L128 82" stroke="#ffd2b2" stroke-width="10"/>
+    </g>
+    <g id="arms-slide" fill="none" stroke-linecap="round">
+      <path d="M66 125 C53 131 48 139 45 146" stroke="#34448e" stroke-width="15"/>
+      <path d="M120 125 C133 131 137 138 139 146" stroke="#34448e" stroke-width="15"/>
+      <path d="M45 144 L40 151 M139 144 L144 151" stroke="#ffd2b2" stroke-width="10"/>
+    </g>
+  </defs>
+
+  <g transform="translate(0 0)">
+    <ellipse cx="90" cy="222" rx="38" ry="7" fill="#111a37" opacity=".3" filter="url(#shadow)"/>
+    <use href="#legs-a"/>
+    <use href="#arms-a"/>
+    <use href="#upper"/>
+  </g>
+  <g transform="translate(180 0)">
+    <ellipse cx="90" cy="222" rx="38" ry="7" fill="#111a37" opacity=".3" filter="url(#shadow)"/>
+    <use href="#legs-b"/>
+    <use href="#arms-b"/>
+    <use href="#upper"/>
+  </g>
+  <g transform="translate(360 0)">
+    <ellipse cx="90" cy="222" rx="34" ry="7" fill="#111a37" opacity=".3" filter="url(#shadow)"/>
+    <g transform="translate(0 -10)">
+      <use href="#legs-jump"/>
+      <use href="#arms-jump"/>
+      <use href="#upper"/>
+    </g>
+  </g>
+  <g transform="translate(540 0)">
+    <ellipse cx="90" cy="222" rx="39" ry="7" fill="#111a37" opacity=".3" filter="url(#shadow)"/>
+    <g transform="translate(0 12) scale(1 0.88)">
+      <use href="#legs-slide"/>
+      <use href="#arms-slide"/>
+      <use href="#upper"/>
+    </g>
+  </g>
+</svg>
