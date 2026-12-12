@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nini-adventures-v2';
+const CACHE_NAME = 'nini-adventures-v4';
 const CACHE_PREFIX = 'nini-adventures-';
 const APP_ASSETS = [
     './',
@@ -9,6 +9,9 @@ const APP_ASSETS = [
     './nini-bubulles.js',
     './nini-jump.js',
     './nini-tetris.js',
+    './music/Tetrisou.mp3',
+    './assets/nini-tetris-chibi.png',
+    './assets/tetris-combo.wav',
     './nini-rush.js',
     './assets/icons/icon-192.png',
     './assets/icons/icon-512.png',
@@ -49,7 +52,38 @@ self.addEventListener('fetch', (event) => {
         (async () => {
             const cache = await caches.open(CACHE_NAME);
             const cachedResponse = await cache.match(request);
-            if (cachedResponse) return cachedResponse;
+            if (cachedResponse) {
+                const range = request.headers.get('Range');
+                if (range && url.pathname.endsWith('/music/Tetrisou.mp3')) {
+                    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+                    const blob = await cachedResponse.blob();
+                    if (match && (match[1] || match[2])) {
+                        const start = match[1]
+                            ? Number(match[1])
+                            : Math.max(0, blob.size - Number(match[2]));
+                        const end = match[1] && match[2]
+                            ? Math.min(Number(match[2]), blob.size - 1)
+                            : blob.size - 1;
+                        if (Number.isSafeInteger(start) && Number.isSafeInteger(end) &&
+                            start <= end && start < blob.size) {
+                            return new Response(blob.slice(start, end + 1, blob.type), {
+                                status: 206,
+                                headers: {
+                                    'Content-Type': blob.type || 'audio/mpeg',
+                                    'Content-Length': String(end - start + 1),
+                                    'Content-Range': `bytes ${start}-${end}/${blob.size}`,
+                                    'Accept-Ranges': 'bytes'
+                                }
+                            });
+                        }
+                    }
+                    return new Response(null, {
+                        status: 416,
+                        headers: { 'Content-Range': `bytes */${blob.size}` }
+                    });
+                }
+                return cachedResponse;
+            }
 
             try {
                 const response = await fetch(request);

@@ -651,6 +651,10 @@
                                 <span class="info-label">NIVEAU</span>
                                 <span id="tetris-niveau">1</span>
                             </div>
+                            <div class="info-temps">
+                                <span class="info-label">COMBO</span>
+                                <span id="tetris-combo">—</span>
+                            </div>
                         </div>
                     </div>
 
@@ -662,6 +666,11 @@
                         <button type="button" id="tetris-chute" aria-label="Faire tomber la pièce">Chute</button>
                     </div>
 
+                    <div class="tetris-compagnon">
+                        <div id="tetris-chibi" class="tetris-chibi" role="img" aria-label="Nini boit du thé"></div>
+                        <p id="tetris-message-nini" aria-live="polite">Bonne partie !</p>
+                    </div>
+
                 </div>
 
             </div>
@@ -670,9 +679,10 @@
                 Commencer une partie
             </button>
 
-            <div id="tetris-fin" hidden>
+            <div id="tetris-fin" role="dialog" aria-modal="true" aria-labelledby="tetris-titre-fin" hidden>
 
-                <h3>Partie terminée !</h3>
+                <h3 id="tetris-titre-fin">GAME OVER</h3>
+                <div class="tetris-chibi tetris-chibi-defaite" role="img" aria-label="Nini est triste"></div>
 
                 <p>
                     Ton score :
@@ -685,7 +695,7 @@
                 </p>
 
                 <button type="button" onclick="demarrerTetris()">Recommencer</button>
-                <button type="button" onclick="retourAccueil()">Retour à l'accueil</button>
+                <button type="button" onclick="retourAccueil()">Quitter</button>
 
             </div>
 
