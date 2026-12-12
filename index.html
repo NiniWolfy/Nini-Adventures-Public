@@ -300,35 +300,6 @@
 
                     </article>
 
-                    <!-- NINI BEAT -->
-                    <article
-                        class="carte-jeu nini-carte nini-carte-beat nini-carte-bientot"
-                        role="button"
-                        tabindex="0"
-                        aria-label="Jouer à Nini Beat"
-                        onclick="if (!event.target.closest('button')) ouvrirJeu('nini-beat')"
-                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ouvrirJeu('nini-beat')}">
-
-                        <div class="nini-carte-visuel visuel-beat">
-                            <span class="nini-visuel-emoji">🎵</span>
-                            <span class="nini-badge-bientot">BIENTÔT...</span>
-                        </div>
-
-                        <div class="nini-carte-contenu">
-                            <span class="nini-carte-categorie">RYTHME</span>
-                            <h3>Nini Beat</h3>
-                            <p>
-                                Suis la musique et vise juste dans ton
-                                propre univers musical osu! style !
-                            </p>
-                            <div class="nini-carte-bas">
-                                <span class="nini-carte-action">JOUER</span>
-                                <span class="nini-fleche">♫</span>
-                            </div>
-                        </div>
-
-                    </article>
-
                 </div>
 
                 <button
@@ -845,16 +816,6 @@
             </p>
 
         </section>
-    
-        <section id="jeu-beat" class="nini-beat" aria-label="Nini Beat" hidden>
-            <div class="beat-controles">
-                <button id="beat-retour">Retour</button>
-                <button id="beat-aide">Aide</button>
-                <select id="beat-musique"></select>
-                <button id="beat-jouer">Jouer</button>
-            </div>
-            <canvas id="nini-beat-canvas"></canvas>
-        </section>
 </main>
 
     <!-- ====================================== -->
@@ -878,7 +839,6 @@
     <script src="nini-jump.js"></script>
     <script src="nini-tetris.js"></script>
     <script src="nini-rush.js"></script>
-    <script src="nini-beat.js"></script>
 
     <script>
         const ecranDemarrage = document.getElementById('ecran-demarrage');

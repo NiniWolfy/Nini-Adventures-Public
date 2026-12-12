@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nini-adventures-v1';
+const CACHE_NAME = 'nini-adventures-v2';
 const CACHE_PREFIX = 'nini-adventures-';
 const APP_ASSETS = [
     './',
@@ -10,7 +10,6 @@ const APP_ASSETS = [
     './nini-jump.js',
     './nini-tetris.js',
     './nini-rush.js',
-    './nini-beat.js',
     './assets/icons/icon-192.png',
     './assets/icons/icon-512.png',
     './assets/icons/apple-touch-icon.png',

@@ -6997,14 +6997,6 @@ footer p:last-child {
 }
 
 
-.visuel-beat { background: linear-gradient(135deg,#0f0a1e 0%,#2a1045 50%,#1a0a2e 100%); position:relative; overflow:hidden; }
-.visuel-beat::before, .visuel-beat::after { content:''; position:absolute; bottom:18%; width:6px; background:linear-gradient(to top,#ff6ec7,#784ba0); border-radius:3px; animation: bassBar 0.9s ease-in-out infinite; }
-.visuel-beat::before { left:16%; height:28%; animation-delay:0s; }
-.visuel-beat::after { right:16%; height:40%; animation-delay:0.3s; }
-.visuel-beat .nini-visuel-emoji { position:relative; z-index:2; font-size:4rem; }
-.visuel-beat .nini-visuel-emoji::after { content:''; position:absolute; left:-14px; bottom:-6px; width:6px; height:32%; background:linear-gradient(to top,#4facfe,#00f2fe); border-radius:3px; animation:bassBar 0.9s ease-in-out infinite; animation-delay:0.15s; }
-@keyframes bassBar { 0%,100%{transform:scaleY(0.6)} 50%{transform:scaleY(1.3)} }
-
 #accueil .nini-carte-contenu {
     align-items: center;
     text-align: center;
@@ -7112,21 +7104,6 @@ footer p:last-child {
         padding-bottom: 3px;
     }
 }
-
-.nini-carte-beat { background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(120,75,160,0.35)); border: 1px solid rgba(255,255,255,0.18); }
-
-
-.visuel-beat .nini-visuel-emoji { filter: drop-shadow(0 0 6px rgba(200,160,255,0.6)); animation: noteShine 2.4s ease-in-out infinite; }
-@keyframes noteShine { 0%,100%{ filter: drop-shadow(0 0 4px rgba(255,255,255,0.4)); } 50%{ filter: drop-shadow(0 0 14px rgba(180,120,255,0.8)); } }
-
-.visuel-beat .nini-visuel-emoji { animation: noteFloat 3s ease-in-out infinite; }
-@keyframes noteFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-
-.beat-controles { display:flex; gap:10px; margin:10px; align-items:center; }
-.beat-controles button { padding:8px 14px; border:none; border-radius:8px; background:#784ba0; color:#fff; cursor:pointer; }
-.beat-controles select { padding:8px; border-radius:8px; }
-
-#nini-beat-canvas { width:100%; max-width:900px; height:500px; display:block; margin:10px auto; background:#0f0a1e; }
 
 
 

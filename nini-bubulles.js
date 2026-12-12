@@ -17,8 +17,8 @@
    - Combos et multiplicateurs jusqu'à x5
    - Bulles bonus de temps et de vie
    - Bombes mobiles à éviter
-   - Animations et particules
-   - Sons générés avec Web Audio
+   - Animations, particules et retour visuel en cas de raté
+   - Sons générés avec Web Audio, dont 3 éclatements de bulle
    - Navigation commune Nini Adventures
 ===================================================== */
 
@@ -73,6 +73,9 @@
     let maximumViesAffiche = null;
 
     let contexteAudio = null;
+    let dernierSonBulle = -1;
+    let animationRatage = null;
+    let voileRatage = null;
 
     /* =================================================
        2. ELEMENTS HTML
@@ -2364,8 +2367,54 @@ function lancerPartieApresCompte() {
     function raterBulle() {
         if (!partieEnCours || animationEnCours) return;
 
+        afficherRatage();
         jouerSonErreur();
         perdreVie();
+    }
+
+    function afficherRatage() {
+        if (!zoneJeu) return;
+
+        if (animationRatage) animationRatage.cancel();
+        if (voileRatage) voileRatage.remove();
+
+        const voile = document.createElement("div");
+        Object.assign(voile.style, {
+            position: "absolute",
+            inset: "0",
+            zIndex: "1100",
+            background: "rgba(255, 35, 45, 0.42)",
+            boxShadow: "inset 0 0 55px rgba(200, 0, 20, 0.8)",
+            pointerEvents: "none"
+        });
+        zoneJeu.appendChild(voile);
+        voileRatage = voile;
+
+        const flash = voile.animate(
+            [{ opacity: 1 }, { opacity: 0 }],
+            { duration: 350, easing: "ease-out" }
+        );
+        flash.onfinish = () => {
+            voile.remove();
+            if (voileRatage === voile) voileRatage = null;
+        };
+
+        if (
+            !window.matchMedia ||
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+            animationRatage = zoneJeu.animate(
+                [
+                    { transform: "translateX(0)" },
+                    { transform: "translateX(-7px)" },
+                    { transform: "translateX(6px)" },
+                    { transform: "translateX(-4px)" },
+                    { transform: "translateX(3px)" },
+                    { transform: "translateX(0)" }
+                ],
+                { duration: 300, easing: "ease-out" }
+            );
+        }
     }
 
     /* =================================================
@@ -2672,7 +2721,7 @@ function lancerPartieApresCompte() {
     }
 
     /* =================================================
-       33. SON BULLE
+       33. SONS DE BULLE
     ================================================= */
 
     function jouerSonBulle() {
@@ -2680,7 +2729,19 @@ function lancerPartieApresCompte() {
 
         if (!audio) return;
 
-        const duree = 0.08;
+        const variantes = [
+            { duree: 0.065, filtre: 1800, debut: 760, fin: 360 },
+            { duree: 0.09, filtre: 1100, debut: 520, fin: 220 },
+            { duree: 0.12, filtre: 2400, debut: 1050, fin: 480 }
+        ];
+        let choix = Math.floor(Math.random() * (
+            dernierSonBulle < 0 ? variantes.length : variantes.length - 1
+        ));
+        if (dernierSonBulle >= 0 && choix >= dernierSonBulle) choix++;
+        dernierSonBulle = choix;
+
+        const { duree, filtre: frequenceFiltre, debut, fin } = variantes[choix];
+        const maintenant = audio.currentTime;
 
         const buffer = audio.createBuffer(
             1,
@@ -2701,20 +2762,32 @@ function lancerPartieApresCompte() {
         source.buffer = buffer;
 
         filtre.type = "lowpass";
-        filtre.frequency.value = 1400;
+        filtre.frequency.value = frequenceFiltre;
 
-        gain.gain.setValueAtTime(0.12, audio.currentTime);
+        gain.gain.setValueAtTime(0.12, maintenant);
 
         gain.gain.exponentialRampToValueAtTime(
             0.001,
-            audio.currentTime + duree
+            maintenant + duree
         );
 
         source.connect(filtre);
         filtre.connect(gain);
         gain.connect(audio.destination);
 
-        source.start();
+        source.start(maintenant);
+
+        const oscillateur = audio.createOscillator();
+        const volume = audio.createGain();
+        oscillateur.type = "sine";
+        oscillateur.frequency.setValueAtTime(debut, maintenant);
+        oscillateur.frequency.exponentialRampToValueAtTime(fin, maintenant + duree);
+        volume.gain.setValueAtTime(0.08, maintenant);
+        volume.gain.exponentialRampToValueAtTime(0.001, maintenant + duree);
+        oscillateur.connect(volume);
+        volume.connect(audio.destination);
+        oscillateur.start(maintenant);
+        oscillateur.stop(maintenant + duree);
     }
 
     /* =================================================
@@ -2753,8 +2826,20 @@ function lancerPartieApresCompte() {
 
         const maintenant = audio.currentTime;
 
-        jouerNote(300, maintenant, 0.16, 0.09);
-        jouerNote(180, maintenant + 0.13, 0.22, 0.09);
+        const oscillateur = audio.createOscillator();
+        const gain = audio.createGain();
+
+        oscillateur.type = "triangle";
+        oscillateur.frequency.setValueAtTime(440, maintenant);
+        oscillateur.frequency.exponentialRampToValueAtTime(140, maintenant + 0.3);
+        gain.gain.setValueAtTime(0.0001, maintenant);
+        gain.gain.exponentialRampToValueAtTime(0.09, maintenant + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, maintenant + 0.3);
+
+        oscillateur.connect(gain);
+        gain.connect(audio.destination);
+        oscillateur.start(maintenant);
+        oscillateur.stop(maintenant + 0.3);
     }
 
     function jouerSonMultiplicateur(niveau) {

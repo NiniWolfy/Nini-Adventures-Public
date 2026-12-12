@@ -155,19 +155,6 @@
             ]
 
         },
-        "nini-beat": {
-
-            nom: "Nini Beat",
-
-            section: "beat",
-
-            zonePause: "beat",
-
-            sauvegardes: [
-                "nini-beat-record"
-            ]
-
-        },
 
 
     };
