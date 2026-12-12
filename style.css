@@ -7865,12 +7865,13 @@ body:has(#jeu:not([hidden]), #jeu-jump:not([hidden]), #jeu-tetris:not([hidden]),
 
 /* Nini Jump : le canvas 400x600 garde son format 2:3 et occupe tout l'espace restant */
 #jeu-jump #zone-jump {
+    --jump-h: 600;
     flex: none;
-    width: min(100cqw, calc((100cqh - 42px) * 0.6667));
+    width: min(100cqw, calc((100cqh - 42px) * 400 / var(--jump-h)));
     height: auto;
     max-width: none;
     max-height: none;
-    aspect-ratio: 2 / 3;
+    aspect-ratio: 400 / var(--jump-h);
     margin: 0 auto;
     position: relative;
 }

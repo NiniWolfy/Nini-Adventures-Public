@@ -26,7 +26,10 @@ const jumpCanvas = document.getElementById("canvas-jump");
 const jumpCtx = jumpCanvas ? jumpCanvas.getContext("2d") : null;
 
 const JUMP_LARGEUR = 400;
-const JUMP_HAUTEUR = 600;
+const JUMP_HAUTEUR_BASE = 600;
+const JUMP_HAUTEUR_MAX = 800;
+let JUMP_HAUTEUR = JUMP_HAUTEUR_BASE;
+let jumpDecalageUI = 0;
 
 const JUMP_BOUTONS_PAUSE = {
     reprendre: { x: 80, y: 260, largeur: 240, hauteur: 44 },
@@ -38,7 +41,7 @@ const JUMP_RECORD_CLE = "nini-jump-record";
 const JUMP_SAUVEGARDE_CLE = "nini-jump-manual-save-v1";
 const JUMP_ANCIENNE_SAUVEGARDE_CLE = "nini-jump-progression-v4";
 
-const JUMP_POSITION_JOUEUR = 300;
+let JUMP_POSITION_JOUEUR = 300;
 
 const JUMP_LONGUEUR_DEPART = 850;
 const JUMP_AUGMENTATION_LONGUEUR = 35;
@@ -4960,6 +4963,13 @@ function jumpTerminerPartie() {
    27. DESSIN GLOBAL
 ========================================================= */
 
+function jumpAvecDecalageUI(dessiner) {
+    jumpCtx.save();
+    jumpCtx.translate(0, jumpDecalageUI);
+    dessiner();
+    jumpCtx.restore();
+}
+
 function jumpDessiner() {
     if (!jumpCanvas || !jumpCtx) return;
 
@@ -4971,7 +4981,7 @@ function jumpDessiner() {
     );
 
     if (jumpEtat === "menu") {
-        jumpDessinerMenu();
+        jumpAvecDecalageUI(jumpDessinerMenu);
         return;
     }
 
@@ -4995,15 +5005,15 @@ function jumpDessiner() {
     jumpDessinerInterface();
 
     if (jumpEtat === "countdown") {
-        jumpDessinerDecompte();
+        jumpAvecDecalageUI(jumpDessinerDecompte);
     }
 
     if (jumpEtat === "paused") {
-        jumpDessinerPause();
+        jumpAvecDecalageUI(jumpDessinerPause);
     }
 
     if (jumpEtat === "gameover") {
-        jumpDessinerGameOver();
+        jumpAvecDecalageUI(jumpDessinerGameOver);
     }
 
     jumpDessinerEffets(0);
@@ -5012,7 +5022,7 @@ function jumpDessiner() {
     jumpDessinerCelebrationNiveau();
 
     if (jumpEtat === "tutorialComplete") {
-        jumpDessinerTutorielTermine();
+        jumpAvecDecalageUI(jumpDessinerTutorielTermine);
     } else if (jumpTutorielActif && jumpEtat === "playing") {
         jumpDessinerTutoriel();
     }
@@ -5347,6 +5357,10 @@ function jumpPointerEnfonce(event) {
 
     const pos = jumpPositionPointeur(event);
 
+    if (jumpEtat !== "playing" && jumpEtat !== "countdown") {
+        pos.y -= jumpDecalageUI;
+    }
+
     if (jumpEtat === "menu") {
         if (pos.y >= 390 && pos.y <= 470) {
             jumpNouvellePartie();
@@ -5504,6 +5518,38 @@ function jumpDetruire() {
    32. INITIALISATION
 ========================================================= */
 
+/* La hauteur logique s'adapte à l'écran : l'espace en plus montre davantage de ciel au-dessus de Nini. */
+function jumpAjusterHauteur() {
+    const zone = jumpCanvas && jumpCanvas.parentElement;
+    const conteneur = zone && zone.parentElement;
+
+    if (!conteneur || !conteneur.clientWidth || !conteneur.clientHeight) return;
+
+    const hauteurDisponible = conteneur.clientHeight - 42;
+    const hauteur = Math.max(
+        JUMP_HAUTEUR_BASE,
+        Math.min(
+            JUMP_HAUTEUR_MAX,
+            Math.round(JUMP_LARGEUR * hauteurDisponible / conteneur.clientWidth)
+        )
+    );
+
+    zone.style.setProperty("--jump-h", hauteur);
+
+    if (hauteur === JUMP_HAUTEUR) return;
+
+    JUMP_HAUTEUR = hauteur;
+    JUMP_POSITION_JOUEUR = 300 + (hauteur - JUMP_HAUTEUR_BASE);
+    jumpDecalageUI = (hauteur - JUMP_HAUTEUR_BASE) / 2;
+    jumpCanvas.height = hauteur;
+
+    if (jumpJoueur) {
+        jumpCamera = jumpJoueur.y - JUMP_POSITION_JOUEUR;
+    }
+
+    jumpDessiner();
+}
+
 function jumpInitialiser() {
     if (!jumpCanvas || !jumpCtx) {
         console.error(
@@ -5515,6 +5561,12 @@ function jumpInitialiser() {
 
     jumpCanvas.width = JUMP_LARGEUR;
     jumpCanvas.height = JUMP_HAUTEUR;
+
+    if (window.ResizeObserver && jumpCanvas.parentElement) {
+        new ResizeObserver(jumpAjusterHauteur).observe(jumpCanvas.parentElement.parentElement);
+    }
+
+    window.addEventListener("resize", jumpAjusterHauteur);
 
     jumpCanvas.style.touchAction = "none";
 
