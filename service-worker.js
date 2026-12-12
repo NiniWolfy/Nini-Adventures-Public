@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nini-adventures-v6';
+const CACHE_NAME = 'nini-adventures-v7';
 const CACHE_PREFIX = 'nini-adventures-';
 const APP_ASSETS = [
     './',
@@ -13,7 +13,11 @@ const APP_ASSETS = [
     './assets/nini-tetris-matin.png',
     './assets/nini-tetris-jour.png',
     './assets/nini-tetris-emotions.png',
-    './assets/tetris-combo.wav',
+    './assets/combo/combo1.mp3',
+    './assets/combo/combo2.mp3',
+    './assets/combo/combo3.mp3',
+    './assets/combo/combo4.mp3',
+    './assets/applaudissements.mp3',
     './nini-rush.js',
     './assets/icons/icon-192.png',
     './assets/icons/icon-512.png',

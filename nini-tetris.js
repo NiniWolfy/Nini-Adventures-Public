@@ -41,6 +41,13 @@ const TETRIS_CASE = 30;
 
 const TETRIS_CLE_RECORD = "nini-tetris-record";
 const TETRIS_VOLUME_MUSIQUE = 0.2;
+const TETRIS_VOLUME_MUSIQUE_EFFET = 0.004;
+const TETRIS_SONS_COMBO = [
+    "assets/combo/combo1.mp3",
+    "assets/combo/combo2.mp3",
+    "assets/combo/combo3.mp3",
+    "assets/combo/combo4.mp3"
+];
 
 
 /* =====================================================
@@ -75,6 +82,11 @@ let tetrisIntervalleCompagnon = null;
 let tetrisTimeoutInvitation = null;
 let tetrisPiecesPosees = 0;
 let tetrisParole = null;
+let tetrisDernierSonCombo = -1;
+let tetrisGenerationEffets = 0;
+let tetrisMinuteriePose = null;
+let tetrisApplaudissement = null;
+let tetrisChargementApplaudissements = null;
 let tetrisSonActif = typeof window.obtenirEtatSonNini === "function"
     ? window.obtenirEtatSonNini()
     : true;
@@ -100,8 +112,34 @@ function tetrisInitialiserAudio() {
             console.warn("Nini Tetris : impossible d'activer les sons.", erreur);
         });
     }
+
+    tetrisChargerApplaudissements();
 }
 
+function tetrisChargerApplaudissements() {
+    if (!tetrisContexteAudio) return Promise.resolve(null);
+    if (!tetrisChargementApplaudissements) {
+        tetrisChargementApplaudissements = fetch("assets/applaudissements.mp3")
+            .then(reponse => {
+                if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+                return reponse.arrayBuffer();
+            })
+            .then(donnees => tetrisContexteAudio.decodeAudioData(donnees))
+            .catch(erreur => {
+                tetrisChargementApplaudissements = null;
+                console.warn("Nini Tetris : applaudissements indisponibles.", erreur);
+                return null;
+            });
+    }
+    return tetrisChargementApplaudissements;
+}
+
+function tetrisActualiserVolumeMusique() {
+    if (!tetrisMusique || !tetrisEnCours || tetrisFondu !== null) return;
+    tetrisMusique.volume = tetrisParole || tetrisApplaudissement || tetrisMinuteriePose !== null
+        ? TETRIS_VOLUME_MUSIQUE_EFFET
+        : TETRIS_VOLUME_MUSIQUE;
+}
 
 function tetrisJouerMusique() {
     if (!tetrisEnCours || !tetrisSonActif) return;
@@ -112,6 +150,7 @@ function tetrisJouerMusique() {
         tetrisMusique.volume = TETRIS_VOLUME_MUSIQUE;
     }
 
+    tetrisActualiserVolumeMusique();
     tetrisMusique.play().catch(erreur => {
         if (erreur.name !== "AbortError") {
             console.warn("Nini Tetris : impossible de lire la musique.", erreur);
@@ -162,27 +201,86 @@ function tetrisJouerDefaite() {
 
 function tetrisAnnoncerCombo() {
     if (!tetrisSonActif) return;
-    if (!tetrisParole) {
-        tetrisParole = new Audio("assets/tetris-combo.wav");
-        tetrisParole.volume = 0.8;
-    } else {
-        tetrisParole.pause();
-        tetrisParole.currentTime = 0;
+
+    if (tetrisParole) tetrisParole.pause();
+    if (tetrisApplaudissement) {
+        tetrisApplaudissement.stop();
+        tetrisApplaudissement = null;
     }
-    tetrisParole.play().catch(erreur => {
+    const generation = ++tetrisGenerationEffets;
+    let choix = Math.floor(Math.random() * (TETRIS_SONS_COMBO.length - (tetrisDernierSonCombo < 0 ? 0 : 1)));
+    if (tetrisDernierSonCombo >= 0 && choix >= tetrisDernierSonCombo) choix++;
+    tetrisDernierSonCombo = choix;
+    const parole = new Audio(TETRIS_SONS_COMBO[choix]);
+    parole.volume = 1;
+    tetrisParole = parole;
+    tetrisActualiserVolumeMusique();
+
+    const terminerParole = () => {
+        if (tetrisParole !== parole) return;
+        tetrisParole = null;
+        tetrisActualiserVolumeMusique();
+    };
+    parole.addEventListener("ended", terminerParole);
+    parole.addEventListener("error", terminerParole);
+    parole.play().catch(erreur => {
+        terminerParole();
         if (erreur.name !== "AbortError") {
             console.warn("Nini Tetris : annonce du combo impossible.", erreur);
         }
     });
+
+    tetrisChargerApplaudissements().then(tampon => {
+        if (!tampon || generation !== tetrisGenerationEffets || !tetrisEnCours || !tetrisSonActif) return;
+        const audio = tetrisContexteAudio;
+        const source = audio.createBufferSource();
+        const gain = audio.createGain();
+        const debut = audio.currentTime;
+        const duree = Math.min(0.5, tampon.duration);
+        source.buffer = tampon;
+        gain.gain.setValueAtTime(0.5, debut);
+        gain.gain.setValueAtTime(0.5, debut + Math.max(0, duree - 0.12));
+        gain.gain.exponentialRampToValueAtTime(0.001, debut + duree);
+        source.connect(gain);
+        gain.connect(audio.destination);
+        tetrisApplaudissement = source;
+        tetrisActualiserVolumeMusique();
+        source.onended = () => {
+            if (tetrisApplaudissement !== source) return;
+            tetrisApplaudissement = null;
+            tetrisActualiserVolumeMusique();
+        };
+        source.start(debut, 0, duree);
+    });
 }
 
-function tetrisArreterParole() {
-    if (tetrisParole) tetrisParole.pause();
+function tetrisArreterEffets() {
+    tetrisGenerationEffets++;
+    if (tetrisParole) {
+        tetrisParole.pause();
+        tetrisParole = null;
+    }
+    if (tetrisApplaudissement) {
+        tetrisApplaudissement.stop();
+        tetrisApplaudissement = null;
+    }
+    if (tetrisMinuteriePose !== null) {
+        clearTimeout(tetrisMinuteriePose);
+        tetrisMinuteriePose = null;
+    }
+    tetrisActualiserVolumeMusique();
 }
 
 
 function tetrisJouerSonPose() {
     if (!tetrisSonActif || !tetrisContexteAudio) return;
+
+    if (tetrisMinuteriePose !== null) clearTimeout(tetrisMinuteriePose);
+    tetrisMinuteriePose = setTimeout(() => {
+        tetrisMinuteriePose = null;
+        tetrisActualiserVolumeMusique();
+    }, 120);
+    tetrisActualiserVolumeMusique();
 
     const audio = tetrisContexteAudio;
     const maintenant = audio.currentTime;
@@ -192,7 +290,7 @@ function tetrisJouerSonPose() {
     oscillateur.type = "square";
     oscillateur.frequency.setValueAtTime(190, maintenant);
     oscillateur.frequency.exponentialRampToValueAtTime(75, maintenant + 0.09);
-    gain.gain.setValueAtTime(0.06, maintenant);
+    gain.gain.setValueAtTime(0.15, maintenant);
     gain.gain.exponentialRampToValueAtTime(0.001, maintenant + 0.1);
     oscillateur.connect(gain);
     gain.connect(audio.destination);
@@ -206,7 +304,7 @@ window.addEventListener("nini:son-change", evenement => {
 
     if (!tetrisSonActif) {
         tetrisArreterFondu();
-        tetrisArreterParole();
+        tetrisArreterEffets();
         if (tetrisMusique) tetrisMusique.pause();
     } else if (tetrisEnCours) {
         tetrisInitialiserAudio();
@@ -1185,7 +1283,7 @@ function demarrerTetris() {
     }
 
     tetrisArreterFondu();
-    tetrisArreterParole();
+    tetrisArreterEffets();
     tetrisReinitialiserCombo();
     tetrisEnCours = true;
     tetrisInitialiserAudio();
@@ -1238,7 +1336,7 @@ function tetrisTerminer() {
     tetrisEnCours = false;
     tetrisArreterCompagnon();
     tetrisReinitialiserCombo();
-    tetrisArreterParole();
+    tetrisArreterEffets();
     if (tetrisAnnonceCombo) tetrisAnnonceCombo.classList.remove("actif");
     tetrisFondreMusique();
     tetrisJouerDefaite();
@@ -1274,7 +1372,7 @@ function tetrisTerminer() {
 function arreterTetris() {
     tetrisEnCours = false;
     tetrisArreterFondu();
-    tetrisArreterParole();
+    tetrisArreterEffets();
     if (tetrisAnnonceCombo) tetrisAnnonceCombo.classList.remove("actif");
     tetrisArreterCompagnon();
     tetrisReinitialiserCombo();
