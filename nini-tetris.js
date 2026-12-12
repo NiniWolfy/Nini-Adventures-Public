@@ -61,7 +61,6 @@ function tetrisPreparerCanvas(canvas, ctx, largeurLogique, hauteurLogique) {
 
 const TETRIS_CLE_RECORD = "nini-tetris-record";
 const TETRIS_VOLUME_MUSIQUE = 0.2;
-const TETRIS_VOLUME_MUSIQUE_EFFET = 0.004;
 const TETRIS_VOLUME_MUSIQUE_PAUSE = 0.05;
 const TETRIS_DUREE_TRANSITION_PAUSE = 1500;
 const TETRIS_CLE_PARTIE = "nini-tetris-partie";
@@ -168,10 +167,9 @@ function tetrisChargerApplaudissements() {
 
 function tetrisActualiserVolumeMusique() {
     if (!tetrisMusique || (!tetrisEnCours && !tetrisEnPause) || !tetrisSonActif || tetrisFondu !== null) return;
-    const effetEnCours = tetrisParole || tetrisApplaudissement || tetrisMinuteriePose !== null;
     const cible = tetrisEnPause
         ? TETRIS_VOLUME_MUSIQUE_PAUSE
-        : effetEnCours ? TETRIS_VOLUME_MUSIQUE_EFFET : TETRIS_VOLUME_MUSIQUE;
+        : TETRIS_VOLUME_MUSIQUE;
     if (tetrisTransitionVolume !== null && tetrisVolumeCible === cible) return;
 
     tetrisArreterTransitionVolume();
@@ -182,7 +180,7 @@ function tetrisActualiserVolumeMusique() {
     }
 
     const debut = performance.now();
-    const lente = tetrisTransitionLente && cible !== TETRIS_VOLUME_MUSIQUE_EFFET;
+    const lente = tetrisTransitionLente;
     const duree = lente ? TETRIS_DUREE_TRANSITION_PAUSE : cible < volumeInitial ? 200 : 500;
     tetrisVolumeCible = cible;
     tetrisTransitionVolume = setInterval(() => {
