@@ -1080,18 +1080,16 @@
                     class="nini-bouton-son"
                     type="button"
                     aria-label="Activer ou désactiver le son"
+                    title="Son"
                     aria-pressed="${sonActif}"
-                >
-                    ${sonActif ? "🔊 Son" : "🔇 Son"}
-                </button>
+                >${sonActif ? "🔊" : "🔇"}</button>
 
                 <button
                     class="nini-bouton-pause"
                     type="button"
                     aria-label="Mettre le jeu en pause"
-                >
-                    ⏸ Pause
-                </button>
+                    title="Pause"
+                >Ⅱ</button>
 
             </div>
 
@@ -1586,7 +1584,7 @@
         if (bouton) {
 
             bouton.textContent =
-                sonActif ? "🔊 Son" : "🔇 Son";
+                sonActif ? "🔊" : "🔇";
 
             bouton.setAttribute(
                 "aria-pressed",
@@ -1672,7 +1670,7 @@
         if (bouton) {
 
             bouton.textContent =
-                sonActif ? "🔊 Son" : "🔇 Son";
+                sonActif ? "🔊" : "🔇";
 
             bouton.setAttribute(
                 "aria-pressed",
@@ -1918,7 +1916,7 @@
 
             .nini-commandes-haut {
                 position: absolute;
-                top: 12px;
+                top: 3px;
                 right: 12px;
                 display: flex;
                 gap: 8px;
@@ -1951,13 +1949,21 @@
             .nini-bouton-pause,
             .nini-bouton-son {
                 color: white;
-                min-width: 40px;
-                min-height: 40px;
-                border: 1px solid rgba(173, 220, 255, 0.35) !important;
-                border-radius: 12px;
-                background: linear-gradient(145deg, rgba(50, 78, 105, 0.96), rgba(42, 38, 78, 0.96));
-                box-shadow: 0 5px 16px rgba(4, 10, 28, 0.3), inset 0 1px 0 rgba(255,255,255,0.16);
-                backdrop-filter: blur(8px);
+                width: 42px;
+                height: 31px;
+                min-width: 0;
+                min-height: 0;
+                margin: 0;
+                padding: 0 !important;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+                line-height: 1;
+                border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
+                border-radius: 13px;
+                background: linear-gradient(180deg, #a77be8, #7046a8);
+                box-shadow: 0 0 13px rgba(167, 123, 232, 0.7);
                 font-weight: 800;
             }
 
@@ -2099,9 +2105,10 @@
                     gap: 6px;
                 }
 
-                .nini-interface-pause button {
-                    padding: 9px 12px;
-                    font-size: 13px;
+                .nini-interface-pause .nini-bouton-pause,
+                .nini-interface-pause .nini-bouton-son {
+                    width: 44px;
+                    height: 36px;
                 }
 
                 .nini-menu-pause-contenu {

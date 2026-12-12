@@ -623,44 +623,6 @@
                     <div id="tetris-tutoriel" class="tetris-tutoriel" aria-live="polite" hidden></div>
                     <div id="tetris-compte" class="tetris-compte" aria-live="assertive" hidden></div>
 
-                    <div id="tetris-menu">
-
-                        <div class="jump-menu-carte">
-
-                            <div class="jump-menu-embleme" aria-hidden="true">
-                                <span class="jump-menu-embleme-etoile">✦</span>
-                                <span class="jump-menu-embleme-animal">🧱</span>
-                            </div>
-
-                            <span class="jump-menu-surtitre">BLOCS KAWAII</span>
-                            <h3>Prête à empiler ?</h3>
-
-                            <p>
-                                Fais tomber les blocs, complète les lignes
-                                et enchaîne les combos avec Nini.
-                            </p>
-
-                            <button type="button" id="tetris-demarrer" onclick="demarrerTetris()">
-                                <span id="tetris-demarrer-libelle">Commencer une partie</span>
-                                <span aria-hidden="true">↗</span>
-                            </button>
-
-                            <button type="button" id="tetris-charger" hidden>
-                                Reprendre la partie sauvegardée
-                            </button>
-
-                            <button type="button" id="tetris-tutoriel-bouton" onclick="demarrerTetrisTutoriel()">
-                                Voir le tutoriel
-                            </button>
-
-                            <small class="jump-menu-aide">
-                                Sur PC : flèches, ↑ pour tourner, Espace pour la chute. Sur mobile : boutons tactiles.
-                            </small>
-
-                        </div>
-
-                    </div>
-
                 </div>
 
                 <div class="tetris-panneau">
@@ -710,6 +672,44 @@
                     <div class="tetris-compagnon">
                         <div id="tetris-chibi" class="tetris-chibi" role="img" aria-label="Nini boit du thé"></div>
                         <p id="tetris-message-nini" aria-live="polite">Bonne partie !</p>
+                    </div>
+
+                </div>
+
+                <div id="tetris-menu">
+
+                    <div class="jump-menu-carte">
+
+                        <div class="jump-menu-embleme" aria-hidden="true">
+                            <span class="jump-menu-embleme-etoile">✦</span>
+                            <span class="jump-menu-embleme-animal">🧱</span>
+                        </div>
+
+                        <span class="jump-menu-surtitre">BLOCS KAWAII</span>
+                        <h3>Prête à empiler ?</h3>
+
+                        <p>
+                            Fais tomber les blocs, complète les lignes
+                            et enchaîne les combos avec Nini.
+                        </p>
+
+                        <button type="button" id="tetris-demarrer" onclick="demarrerTetris()">
+                            <span id="tetris-demarrer-libelle">Commencer une partie</span>
+                            <span aria-hidden="true">↗</span>
+                        </button>
+
+                        <button type="button" id="tetris-charger" hidden>
+                            Reprendre la partie sauvegardée
+                        </button>
+
+                        <button type="button" id="tetris-tutoriel-bouton" onclick="demarrerTetrisTutoriel()">
+                            Voir le tutoriel
+                        </button>
+
+                        <small class="jump-menu-aide">
+                            Sur PC : flèches, ↑ pour tourner, Espace pour la chute. Sur mobile : boutons tactiles.
+                        </small>
+
                     </div>
 
                 </div>

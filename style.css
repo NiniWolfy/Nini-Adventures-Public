@@ -1,4 +1,4 @@
-﻿
+
 /* =====================================================
    NINI ADVENTURES
    FEUILLE DE STYLE COMPLETE
@@ -7597,3 +7597,579 @@ footer p:last-child {
 }
 
 .tetris-compte[hidden] { display: none; }
+
+/* Tetris : le bouton retour laisse la place aux boutons Son / Pause */
+@media (max-width: 600px) {
+    #jeu-tetris > .bouton-retour { width: calc(100% - 108px); margin-right: 0; }
+}
+
+/* Rush : les boutons passent sous la barre de stats pour ne pas la masquer */
+#jeu-rush .nini-commandes-haut { top: 46px; }
+
+body:has(#jeu:not([hidden]), #jeu-jump:not([hidden]), #jeu-tetris:not([hidden]), #jeu-rush:not([hidden])) .nini-footer,
+#jeu > h2,
+#jeu > .description-jeu,
+#jeu-jump > h2,
+#jeu-jump > .description-jeu,
+#jeu-tetris > h2,
+#jeu-tetris > .description-jeu { display: none; }
+
+/* Le menu recouvre toute la zone de jeu (plateau + panneau) */
+#jeu-tetris #zone-tetris { position: relative; }
+
+/* Disposition mobile : stats en haut, grand plateau au centre, commandes / prochaine pièce / Nini en bas */
+@media (max-width: 600px) {
+    #jeu-tetris #zone-tetris {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.8fr) minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        align-items: end;
+        gap: 6px;
+    }
+
+    #jeu-tetris .tetris-panneau { display: contents; }
+
+    #jeu-tetris .game-info {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        margin: 0;
+    }
+
+    #jeu-tetris .info-haut {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        margin: 0;
+    }
+
+    #jeu-tetris .info-score,
+    #jeu-tetris .info-temps {
+        flex-direction: column;
+        gap: 0;
+        padding: 3px 2px;
+        line-height: 1.15;
+    }
+
+    #jeu-tetris .tetris-plateau {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: center;
+        width: auto;
+        flex: none;
+    }
+
+    #jeu-tetris #canvas-tetris {
+        width: auto;
+        max-width: none;
+        max-height: none;
+        height: clamp(260px, min(calc(100svh - 440px), calc(2 * (100vw - 70px))), 640px);
+    }
+
+    #jeu-tetris .commandes-tetris { grid-column: 1; grid-row: 3; }
+
+    #jeu-tetris .tetris-prochaine-piece {
+        grid-column: 2;
+        grid-row: 3;
+        align-self: end;
+    }
+
+    #jeu-tetris .tetris-compagnon {
+        grid-column: 3;
+        grid-row: 3;
+        margin-top: 0;
+    }
+
+    #jeu-tetris #canvas-tetris-suivant { width: 48px; }
+    #jeu-tetris .tetris-compagnon .tetris-chibi { width: min(100%, 100px); }
+}
+
+@media (max-width: 600px) {
+    #jeu-tetris #tetris-menu .jump-menu-carte {
+        width: min(100%, 290px);
+        padding: 16px 14px 13px;
+    }
+
+    #jeu-tetris #tetris-menu .jump-menu-aide {
+        display: none;
+    }
+}
+
+@media (min-width: 601px) {
+    body:has(#accueil:not([hidden]), #selection-niveaux:not([hidden])) {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    html:has(#accueil:not([hidden]), #selection-niveaux:not([hidden])) { height: 100%; overflow: hidden; }
+
+    body:has(#accueil:not([hidden]), #selection-niveaux:not([hidden])) .nini-header {
+        flex: 0 0 auto;
+        padding: 8px 20px;
+    }
+
+    body:has(#accueil:not([hidden]), #selection-niveaux:not([hidden])) .nini-header p { display: none; }
+
+    body:has(#accueil:not([hidden]), #selection-niveaux:not([hidden])) .nini-header h1 {
+        margin: 0;
+        font-size: clamp(22px, 3.4vh, 30px);
+    }
+
+    body:has(#accueil:not([hidden]), #selection-niveaux:not([hidden])) .nini-footer {
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin: 0;
+        padding: 4px 12px;
+    }
+
+    body:has(#accueil:not([hidden]), #selection-niveaux:not([hidden])) .nini-footer p {
+        margin: 0;
+        font-size: 11px;
+    }
+
+    body:has(#accueil:not([hidden]), #selection-niveaux:not([hidden])) main {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        max-width: 1150px;
+        min-height: 0;
+        margin: 0 auto;
+        padding: 6px 16px;
+        overflow: hidden;
+    }
+
+    body:has(#accueil:not([hidden]), #selection-niveaux:not([hidden])) main > section:not([hidden]) {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 0;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    #selection-niveaux > .bouton-retour { flex: 0 0 auto; height: 38px; margin: 0; padding: 0 14px; align-self: flex-start; }
+    #selection-niveaux > h2 { flex: 0 0 auto; margin: 0; font-size: 26px; }
+    #selection-niveaux > h2::after,
+    #selection-niveaux > .description-jeu { display: none; }
+    #selection-niveaux .progression-niveaux { flex: 0 0 auto; margin: 0; padding: 8px 14px; }
+    #selection-niveaux .progression-niveaux h3,
+    #selection-niveaux .progression-niveaux p { margin: 2px 0; font-size: 13px; }
+    #selection-niveaux .barre-progression { margin: 4px 0; }
+
+    #selection-niveaux .section-grille-niveaux {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        min-height: 0;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    #selection-niveaux .section-grille-niveaux h3 { flex: 0 0 auto; margin: 0; font-size: 16px; }
+    #selection-niveaux .section-grille-niveaux > p { flex: 0 0 auto; margin: 2px 0 4px; font-size: 12px; }
+
+    #selection-niveaux #grille-niveaux {
+        flex: 1 1 0;
+        grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+        grid-auto-rows: minmax(0, 1fr);
+        gap: 5px;
+        min-height: 0;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    #selection-niveaux #grille-niveaux > * { min-height: 0; padding: 1px; overflow: hidden; font-size: 13px; }
+    #selection-niveaux #grille-niveaux .etoiles-niveau,
+    #selection-niveaux #grille-niveaux .objectif-niveau { display: none; }
+    #selection-niveaux .bloc-mode-infini { flex: 0 0 auto; margin: 0; padding: 8px 14px; }
+    #selection-niveaux .bloc-mode-infini p { margin: 2px 0; font-size: 12px; }
+
+    #accueil .nini-carrousel-indication { display: none; }
+    #accueil .nini-accueil-bas { margin: 0; }
+    #accueil .btn-retour-demarrage { flex: 0 0 auto; align-self: center; margin: 0; min-height: 0; padding: 8px 18px; }
+}
+
+/* =====================================================
+   JEUX PLEIN ÉCRAN : tout est visible sans défiler
+   (PC, Android, iOS) - proportions toujours conservées
+===================================================== */
+body:has(#jeu:not([hidden]), #jeu-jump:not([hidden]), #jeu-tetris:not([hidden]), #jeu-rush:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: border-box;
+}
+
+html:has(#jeu:not([hidden]), #jeu-jump:not([hidden]), #jeu-tetris:not([hidden]), #jeu-rush:not([hidden])) {
+    height: 100%;
+    overflow: hidden;
+}
+
+body:has(#jeu:not([hidden]), #jeu-jump:not([hidden]), #jeu-tetris:not([hidden]), #jeu-rush:not([hidden])) .nini-header,
+body:has(#jeu:not([hidden]), #jeu-jump:not([hidden]), #jeu-tetris:not([hidden]), #jeu-rush:not([hidden])) .nini-footer {
+    display: none;
+}
+
+body:has(#jeu:not([hidden]), #jeu-jump:not([hidden]), #jeu-tetris:not([hidden]), #jeu-rush:not([hidden])) main {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 6px;
+    padding-top: max(6px, env(safe-area-inset-top));
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+body:has(#jeu:not([hidden]), #jeu-jump:not([hidden]), #jeu-tetris:not([hidden]), #jeu-rush:not([hidden])) main > section:not([hidden]) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    container-type: size;
+    box-sizing: border-box;
+}
+
+body:has(#jeu:not([hidden]), #jeu-jump:not([hidden]), #jeu-tetris:not([hidden]), #jeu-rush:not([hidden])) main > section > .bouton-retour {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    min-height: 0;
+    height: 38px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+/* Nini Jump : le canvas 400x600 garde son format 2:3 et occupe tout l'espace restant */
+#jeu-jump #zone-jump {
+    flex: none;
+    width: min(100cqw, calc((100cqh - 42px) * 0.6667));
+    height: auto;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: 2 / 3;
+    margin: 0 auto;
+    position: relative;
+}
+
+#jeu-jump #canvas-jump {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    flex: none;
+}
+
+/* Nini Rush : la zone remplit l'écran (le canvas s'adapte à sa taille) */
+#jeu-rush .rush-zone {
+    flex: 1 1 0;
+    width: 100%;
+    max-width: 960px;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin: 0 auto;
+}
+
+#jeu-rush .rush-commandes-mobiles { margin: 0; }
+
+/* Nini Bubulles : la zone de jeu prend l'espace restant */
+#jeu #zone-jeu {
+    flex: 1 1 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    margin: 0 auto;
+}
+
+/* Nini Tetris : plateau 1:2 le plus grand possible */
+#jeu-tetris #zone-tetris {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin: 0;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+#jeu-tetris #canvas-tetris {
+    width: auto;
+    max-width: none;
+    max-height: none;
+    height: min(calc(100cqh - 76px), calc((100cqw - 270px) * 2));
+}
+
+#jeu-tetris .tetris-plateau { flex: none; width: auto; }
+
+/* ---- Nini Tetris : grille unique, rien ne se chevauche ---- */
+body #jeu-tetris .tetris-prochaine-piece { display: none; }
+body #jeu-tetris .tetris-panneau { display: contents; }
+
+body #jeu-tetris #zone-tetris {
+    display: grid;
+    position: relative;
+    box-sizing: border-box;
+    padding: 6px;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    /* Portrait : stats / plateau / commandes + Nini */
+    --tt-nini: clamp(84px, 19cqh, 240px);
+    grid-template-columns: minmax(0, clamp(250px, 45cqw, 420px)) minmax(0, clamp(230px, 45cqw, 380px));
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "stats stats"
+        "board board"
+        "ctrl nini";
+}
+
+body #jeu-tetris .game-info {
+    grid-area: stats;
+    justify-self: center;
+    width: 100%;
+    max-width: 720px;
+    margin: 0;
+    padding: 0;
+    position: static;
+}
+
+body #jeu-tetris .info-haut {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    width: 100%;
+}
+
+body #jeu-tetris .info-score,
+body #jeu-tetris .info-temps {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 3px 2px;
+    line-height: 1.15;
+    text-align: center;
+    font-size: clamp(15px, 2.2cqh, 30px);
+}
+
+body #jeu-tetris .info-label { font-size: clamp(10px, 1.4cqh, 15px); }
+
+body #jeu-tetris .tetris-plateau {
+    grid-area: board;
+    justify-self: center;
+    align-self: center;
+    position: relative;
+    flex: none;
+    width: auto;
+    margin: 0;
+}
+
+body #jeu-tetris #canvas-tetris {
+    display: block;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    height: min(calc(100cqh - 160px - var(--tt-nini)), calc((100cqw - 24px) * 2));
+}
+
+body #jeu-tetris .commandes-tetris {
+    grid-area: ctrl;
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: none;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    gap: 5px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body #jeu-tetris .commandes-tetris button {
+    min-width: 0;
+    min-height: clamp(40px, 5cqh, 64px);
+    margin: 0;
+    padding: 0 4px;
+}
+
+body #jeu-tetris .commandes-tetris #tetris-gauche { grid-column: 1; grid-row: 1; }
+body #jeu-tetris .commandes-tetris #tetris-descendre { grid-column: 2; grid-row: 1; }
+body #jeu-tetris .commandes-tetris #tetris-droite { grid-column: 3; grid-row: 1; }
+body #jeu-tetris .commandes-tetris #tetris-rotation { grid-column: 1; grid-row: 2; }
+body #jeu-tetris .commandes-tetris #tetris-chute { grid-column: 2 / 4; grid-row: 2; }
+
+body #jeu-tetris .tetris-compagnon {
+    grid-area: nini;
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+body #jeu-tetris .tetris-compagnon .tetris-chibi { width: max(80px, min(100%, var(--tt-nini))); flex: none; min-width: 80px; }
+body #jeu-tetris #tetris-message-nini { margin: 0; font-size: 11px; line-height: 1.15; text-align: center; }
+
+/* Écran plus large que haut : stats à gauche, plateau au centre, Nini + commandes à droite */
+@media (min-aspect-ratio: 1/1) {
+    body #jeu-tetris #zone-tetris {
+        --tt-cote: clamp(150px, 26cqw, 480px);
+        grid-template-columns: var(--tt-cote) auto var(--tt-cote);
+        grid-template-rows: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "stats board nini"
+            "stats board ctrl";
+        column-gap: clamp(8px, 3cqw, 60px);
+    }
+
+    body #jeu-tetris .game-info { align-self: stretch; max-width: none; min-height: 0; }
+    body #jeu-tetris .info-haut {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 24px 0;
+    }
+
+    body #jeu-tetris .info-score,
+    body #jeu-tetris .info-temps {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        flex: 1 1 0;
+        max-height: 15cqh;
+        padding: 4px clamp(8px, 1.2cqw, 20px);
+        gap: 6px;
+        font-size: clamp(18px, 4.2cqh, 46px);
+    }
+
+    body #jeu-tetris .info-label { font-size: clamp(10px, 1.9cqh, 20px); }
+
+    body #jeu-tetris #canvas-tetris {
+        height: min(calc(100cqh - 76px), calc((100cqw - 2 * var(--tt-cote) - 60px) * 2));
+    }
+
+    body #jeu-tetris .tetris-compagnon { align-self: stretch; padding-top: 0; box-sizing: border-box; }
+    body #jeu-tetris .tetris-compagnon .tetris-chibi { width: max(90px, min(100%, calc(100cqh - 170px))); max-width: 100%; }
+    body #jeu-tetris #tetris-message-nini { font-size: clamp(12px, 2cqh, 20px); }
+    body #jeu-tetris .commandes-tetris { align-self: end; }
+}
+
+/* Téléphone en portrait : Son/Pause un peu décollés du bord */
+@media (max-width: 699px) and (max-aspect-ratio: 99/100) {
+    body #jeu-tetris .nini-commandes-haut {
+        top: 0;
+        right: 16px;
+    }
+
+    body #jeu-tetris .bouton-retour { width: calc(100% - 118px); }
+
+    body #jeu-tetris .nini-bouton-pause,
+    body #jeu-tetris .nini-bouton-son { height: 38px; }
+}
+
+/* Tablette en portrait : stats de part et d'autre du plateau, Nini en grand en bas */
+@media (min-width: 700px) and (max-aspect-ratio: 99/100) {
+    body #jeu-tetris #zone-tetris {
+        --tt-s: clamp(170px, 24cqw, 280px);
+        --tt-nini: clamp(120px, 24cqh, 300px);
+        grid-template-columns: var(--tt-s) auto var(--tt-s);
+        grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr) auto;
+        grid-template-areas: none;
+        column-gap: 16px;
+        row-gap: 10px;
+    }
+
+    body #jeu-tetris .game-info,
+    body #jeu-tetris .info-haut { display: contents; }
+
+    body #jeu-tetris .info-haut > :nth-child(1) { grid-column: 1; grid-row: 2; }
+    body #jeu-tetris .info-haut > :nth-child(2) { grid-column: 1; grid-row: 3; }
+    body #jeu-tetris .info-haut > :nth-child(3) { grid-column: 3; grid-row: 2; }
+    body #jeu-tetris .info-haut > :nth-child(4) { grid-column: 3; grid-row: 3; }
+
+    body #jeu-tetris .info-score,
+    body #jeu-tetris .info-temps {
+        min-height: 64px;
+        padding: 6px 10px;
+        font-size: 30px;
+    }
+
+    body #jeu-tetris .info-label { font-size: 14px; }
+
+    body #jeu-tetris .tetris-plateau { grid-column: 2; grid-row: 1 / span 4; align-self: start; }
+
+    body #jeu-tetris #canvas-tetris {
+        height: min(calc(100cqh - 90px - var(--tt-nini)), calc((100cqw - 2 * var(--tt-s) - 32px) * 2));
+    }
+
+    body #jeu-tetris     .commandes-tetris { grid-column: 1 / span 2; grid-row: 5; align-self: end; justify-self: end; width: min(100%, 340px); margin-right: 112px; padding-left: 0; }
+        body #jeu-tetris .commandes-tetris button { min-height: 80px; font-size: 30px; }
+    body #jeu-tetris .tetris-compagnon { grid-column: 2 / span 2; grid-row: 5; justify-self: end; padding-right: 10px; align-items: flex-end; }
+    body #jeu-tetris #tetris-message-nini { width: var(--tt-nini); text-align: center; }
+    body #jeu-tetris #tetris-message-nini { font-size: 15px; }
+
+    body #jeu-tetris .nini-commandes-haut {
+        top: 12px;
+        right: calc(8px + (clamp(170px, 24cqw, 280px) - 130px) / 2);
+        gap: 10px;
+    }
+
+    body #jeu-tetris .bouton-retour {
+        position: absolute;
+        top: 12px;
+        left: 8px;
+        width: calc(clamp(170px, 24cqw, 280px) - 6px);
+        height: 48px;
+        margin: 0;
+        padding: 0 8px;
+        z-index: 5;
+    }
+
+    body #jeu-tetris #canvas-tetris {
+        height: min(calc(100cqh - 50px - var(--tt-nini)), calc((100cqw - 2 * var(--tt-s) - 32px) * 2));
+    }
+
+    body #jeu-tetris .nini-bouton-pause,
+    body #jeu-tetris .nini-bouton-son {
+        width: 60px;
+        height: 48px;
+        font-size: 24px;
+    }
+}
