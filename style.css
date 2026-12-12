@@ -8455,3 +8455,78 @@ button:focus:not(:focus-visible),
 canvas:focus {
     outline: none;
 }
+
+/* =====================================================
+   Panneau « Projet »
+===================================================== */
+
+.panneau-projet {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(8px, 2.5vh, 24px);
+    background: rgba(10, 4, 28, 0.78);
+    backdrop-filter: blur(6px);
+}
+
+.panneau-projet[hidden] { display: none; }
+
+.projet-carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 100%);
+    max-height: 100%;
+    border: 3px solid #fff;
+    border-radius: 26px;
+    background: linear-gradient(180deg, rgba(58, 26, 118, 0.97), rgba(30, 12, 70, 0.97));
+    box-shadow: 0 0 34px rgba(170, 110, 255, 0.7), 0 10px 0 rgba(30, 10, 70, 0.6);
+    color: #f3e9ff;
+    overflow: hidden;
+}
+
+.projet-fermer {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #c79bff, #6a35c4);
+    color: #fff;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #3d1a7a;
+}
+
+.projet-texte {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 24px clamp(18px, 4vw, 40px) 30px;
+    line-height: 1.6;
+    font-size: clamp(0.95rem, 2.4vw, 1.05rem);
+}
+
+.projet-texte h2, .projet-texte h3, .projet-texte h4 {
+    font-family: "Lilita One", "Arial Black", sans-serif;
+    font-weight: 400;
+    color: #fff;
+    text-shadow: 0 2px 0 #3d1a7a, 0 0 10px rgba(200, 150, 255, 0.7);
+}
+
+.projet-texte .projet-h1 { margin: 0 44px 6px; font-size: clamp(1.6rem, 6vw, 2.4rem); text-align: center; letter-spacing: 1px; }
+.projet-texte .projet-sous-titre { margin: 0 0 18px; text-align: center; color: #e0c6ff; font-size: clamp(1rem, 3.2vw, 1.3rem); }
+.projet-texte h3 { margin: 22px 0 8px; font-size: clamp(1.15rem, 3.6vw, 1.5rem); color: #d9b4ff; }
+.projet-texte h4 { margin: 16px 0 4px; font-size: 1.15rem; }
+.projet-texte p { margin: 0 0 10px; }
+.projet-texte ul { margin: 0 0 10px; padding-left: 22px; }
+.projet-texte hr { border: 0; height: 2px; margin: 20px 0 4px; background: linear-gradient(90deg, transparent, #b98aff, transparent); }
+.projet-texte a { color: #ffd1f2; font-weight: 700; word-break: break-all; }
+.projet-texte .projet-centre { text-align: center; }
