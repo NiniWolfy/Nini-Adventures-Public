@@ -233,12 +233,14 @@
 
         largeur = rect.width;
         hauteur = rect.height;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        dpr = Math.min(window.devicePixelRatio || 1, 3);
 
         canvas.width = Math.floor(largeur * dpr);
         canvas.height = Math.floor(hauteur * dpr);
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
 
         dessiner();
 

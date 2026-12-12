@@ -38,6 +38,26 @@ const tetrisCtxSuivant = tetrisCanvasSuivant
 const TETRIS_COLONNES = 10;
 const TETRIS_LIGNES = 20;
 const TETRIS_CASE = 30;
+const TETRIS_LARGEUR = TETRIS_COLONNES * TETRIS_CASE;
+const TETRIS_HAUTEUR = TETRIS_LIGNES * TETRIS_CASE;
+const TETRIS_SUIVANT_LARGEUR = tetrisCanvasSuivant ? tetrisCanvasSuivant.width : 0;
+const TETRIS_SUIVANT_HAUTEUR = tetrisCanvasSuivant ? tetrisCanvasSuivant.height : 0;
+
+/* Résolution interne adaptée à l'écran : pas de flou ni de pixels visibles, tout le code dessine en coordonnées logiques. */
+function tetrisPreparerCanvas(canvas, ctx, largeurLogique, hauteurLogique) {
+    const dpr = window.devicePixelRatio || 1;
+    const affichee = canvas.clientWidth || largeurLogique;
+    const echelle = Math.min(3, Math.max(1, affichee * dpr / largeurLogique));
+    const largeur = Math.round(largeurLogique * echelle);
+    const hauteur = Math.round(hauteurLogique * echelle);
+
+    if (canvas.width !== largeur) canvas.width = largeur;
+    if (canvas.height !== hauteur) canvas.height = hauteur;
+
+    ctx.setTransform(echelle, 0, 0, echelle, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+}
 
 const TETRIS_CLE_RECORD = "nini-tetris-record";
 const TETRIS_VOLUME_MUSIQUE = 0.2;
@@ -1067,11 +1087,11 @@ function tetrisDessinerNuage(ctx, x, y, taille) {
 
 function tetrisDessinerCiel(ctx, date, animation) {
     const ciel = tetrisCalculerCiel(date);
-    const fond = ctx.createLinearGradient(0, 0, 0, tetrisCanvas.height);
+    const fond = ctx.createLinearGradient(0, 0, 0, TETRIS_HAUTEUR);
     fond.addColorStop(0, ciel.haut);
     fond.addColorStop(1, ciel.bas);
     ctx.fillStyle = fond;
-    ctx.fillRect(0, 0, tetrisCanvas.width, tetrisCanvas.height);
+    ctx.fillRect(0, 0, TETRIS_LARGEUR, TETRIS_HAUTEUR);
 
     if (!ciel.jour) {
         ctx.fillStyle = "rgba(255, 249, 218, 0.8)";
@@ -1103,11 +1123,13 @@ function tetrisDessinerCiel(ctx, date, animation) {
     tetrisDessinerNuage(ctx, ((animation * 7 + 25) % 390) - 45, 115, 0.8);
     tetrisDessinerNuage(ctx, ((animation * 4 + 210) % 400) - 45, 300, 0.65);
     ctx.fillStyle = "rgba(24, 18, 47, 0.18)";
-    ctx.fillRect(0, 0, tetrisCanvas.width, tetrisCanvas.height);
+    ctx.fillRect(0, 0, TETRIS_LARGEUR, TETRIS_HAUTEUR);
 }
 
 function tetrisDessinerGrille() {
     if (!tetrisCtx) return;
+
+    tetrisPreparerCanvas(tetrisCanvas, tetrisCtx, TETRIS_LARGEUR, TETRIS_HAUTEUR);
 
     const mouvementReduit = window.matchMedia &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1199,8 +1221,15 @@ function tetrisDessinerPiece() {
 function tetrisDessinerProchainePiece() {
     if (!tetrisCtxSuivant || !prochainePieceTetris) return;
 
-    const largeur = tetrisCanvasSuivant.width;
-    const hauteur = tetrisCanvasSuivant.height;
+    tetrisPreparerCanvas(
+        tetrisCanvasSuivant,
+        tetrisCtxSuivant,
+        TETRIS_SUIVANT_LARGEUR,
+        TETRIS_SUIVANT_HAUTEUR
+    );
+
+    const largeur = TETRIS_SUIVANT_LARGEUR;
+    const hauteur = TETRIS_SUIVANT_HAUTEUR;
 
     const fond = tetrisCtxSuivant.createLinearGradient(
         0,
@@ -1326,8 +1355,8 @@ function demarrerTetris(etat = null) {
     }
 
     if (
-        tetrisCanvas.width !== TETRIS_COLONNES * TETRIS_CASE ||
-        tetrisCanvas.height !== TETRIS_LIGNES * TETRIS_CASE
+        tetrisCanvas.width < TETRIS_LARGEUR ||
+        tetrisCanvas.height < TETRIS_HAUTEUR
     ) {
         console.warn(
             "Le canvas Tetris devrait mesurer 300 x 600 pixels."
@@ -1979,13 +2008,19 @@ function initialiserTetris() {
     }
 
     if (tetrisCtxSuivant) {
+        tetrisPreparerCanvas(
+            tetrisCanvasSuivant,
+            tetrisCtxSuivant,
+            TETRIS_SUIVANT_LARGEUR,
+            TETRIS_SUIVANT_HAUTEUR
+        );
         tetrisCtxSuivant.fillStyle = "#171329";
 
         tetrisCtxSuivant.fillRect(
             0,
             0,
-            tetrisCanvasSuivant.width,
-            tetrisCanvasSuivant.height
+            TETRIS_SUIVANT_LARGEUR,
+            TETRIS_SUIVANT_HAUTEUR
         );
     }
 

@@ -4973,12 +4973,11 @@ function jumpAvecDecalageUI(dessiner) {
 function jumpDessiner() {
     if (!jumpCanvas || !jumpCtx) return;
 
-    jumpCtx.clearRect(
-        0,
-        0,
-        JUMP_LARGEUR,
-        JUMP_HAUTEUR
-    );
+    jumpCtx.setTransform(jumpEchelle, 0, 0, jumpEchelle, 0, 0);
+    jumpCtx.imageSmoothingEnabled = true;
+    jumpCtx.imageSmoothingQuality = "high";
+
+    jumpCtx.clearRect(0, 0, JUMP_LARGEUR, JUMP_HAUTEUR);
 
     if (jumpEtat === "menu") {
         jumpAvecDecalageUI(jumpDessinerMenu);
@@ -5518,6 +5517,22 @@ function jumpDetruire() {
    32. INITIALISATION
 ========================================================= */
 
+/* Résolution interne adaptée à la taille affichée et à l'écran pour éviter tout flou ou pixel visible. */
+let jumpEchelle = 1;
+
+function jumpAppliquerResolution() {
+    const largeurAffichee = jumpCanvas.clientWidth || JUMP_LARGEUR;
+    const dpr = window.devicePixelRatio || 1;
+    const echelle = Math.min(3, Math.max(1, largeurAffichee * dpr / JUMP_LARGEUR));
+    const largeur = Math.round(JUMP_LARGEUR * echelle);
+    const hauteur = Math.round(JUMP_HAUTEUR * echelle);
+
+    jumpEchelle = echelle;
+
+    if (jumpCanvas.width !== largeur) jumpCanvas.width = largeur;
+    if (jumpCanvas.height !== hauteur) jumpCanvas.height = hauteur;
+}
+
 /* La hauteur logique s'adapte à l'écran : l'espace en plus montre davantage de ciel au-dessus de Nini. */
 function jumpAjusterHauteur() {
     const zone = jumpCanvas && jumpCanvas.parentElement;
@@ -5536,12 +5551,15 @@ function jumpAjusterHauteur() {
 
     zone.style.setProperty("--jump-h", hauteur);
 
-    if (hauteur === JUMP_HAUTEUR) return;
+    if (hauteur === JUMP_HAUTEUR) {
+        jumpAppliquerResolution();
+        return;
+    }
 
     JUMP_HAUTEUR = hauteur;
     JUMP_POSITION_JOUEUR = 300 + (hauteur - JUMP_HAUTEUR_BASE);
     jumpDecalageUI = (hauteur - JUMP_HAUTEUR_BASE) / 2;
-    jumpCanvas.height = hauteur;
+    jumpAppliquerResolution();
 
     if (jumpJoueur) {
         jumpCamera = jumpJoueur.y - JUMP_POSITION_JOUEUR;
@@ -5559,8 +5577,7 @@ function jumpInitialiser() {
         return;
     }
 
-    jumpCanvas.width = JUMP_LARGEUR;
-    jumpCanvas.height = JUMP_HAUTEUR;
+    jumpAppliquerResolution();
 
     if (window.ResizeObserver && jumpCanvas.parentElement) {
         new ResizeObserver(jumpAjusterHauteur).observe(jumpCanvas.parentElement.parentElement);
