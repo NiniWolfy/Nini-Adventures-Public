@@ -95,10 +95,18 @@
 
     let record = 0;
 
+    const valeursHUDAffichees = {
+        pieces: null,
+        score: null,
+        distance: null
+    };
+
     let vitesse = 0.34;
     let tempsApparition = 0;
 
     let objets = [];
+    const objetsTries = [];
+    const marquesRoute = new Float64Array(12 * 5);
 
     let voie = 1;
     let voieCible = 1;
@@ -145,7 +153,7 @@
             record = 0;
         }
 
-        elements.record.textContent = record.toLocaleString("fr-FR");
+        actualiserTexteHUD(elements.record, record.toLocaleString("fr-FR"));
     }
 
 
@@ -161,17 +169,36 @@
             console.warn("Nini Rush : sauvegarde impossible.");
         }
 
-        elements.record.textContent = record.toLocaleString("fr-FR");
+        actualiserTexteHUD(elements.record, record.toLocaleString("fr-FR"));
+    }
+
+
+    function actualiserTexteHUD(element, texte) {
+        if (element.textContent !== texte) {
+            element.textContent = texte;
+        }
     }
 
 
     function mettreAJourHUD() {
 
-        elements.pieces.textContent = pieces.toLocaleString("fr-FR");
-        elements.score.textContent = Math.floor(score).toLocaleString("fr-FR");
-        elements.distance.textContent = Math.floor(distance) + " m";
+        const scoreAffiche = Math.floor(score);
+        const distanceAffichee = Math.floor(distance);
 
-        elements.record.textContent = record.toLocaleString("fr-FR");
+        if (valeursHUDAffichees.pieces !== pieces) {
+            actualiserTexteHUD(elements.pieces, pieces.toLocaleString("fr-FR"));
+            valeursHUDAffichees.pieces = pieces;
+        }
+
+        if (valeursHUDAffichees.score !== scoreAffiche) {
+            actualiserTexteHUD(elements.score, scoreAffiche.toLocaleString("fr-FR"));
+            valeursHUDAffichees.score = scoreAffiche;
+        }
+
+        if (valeursHUDAffichees.distance !== distanceAffichee) {
+            actualiserTexteHUD(elements.distance, distanceAffichee + " m");
+            valeursHUDAffichees.distance = distanceAffichee;
+        }
     }
 
 
@@ -466,6 +493,7 @@
 
         // Lignes des trois voies
 
+        const decalage = (distance * 0.65) % 1;
         for (let ligne = 1; ligne <= 2; ligne++) {
 
             const ratio = ligne - 1.5;
@@ -473,19 +501,23 @@
             const xHaut = centre + ratio * routeHaut * 0.64;
             const xBas = centre + ratio * routeBas * 0.64;
 
-            const decalage = (distance * 0.65) % 1;
-
             for (let i = 0; i < 12; i++) {
 
-                const z = 1 - ((i / 12 + decalage) % 1);
-
-                const z2 = Math.max(0, z - 0.035);
-
-                const y1 = profondeurVersY(z);
-                const y2 = profondeurVersY(z2);
-
-                const x1 = centre + ratio * largeurRoute(z) * 0.64;
-                const x2 = centre + ratio * largeurRoute(z2) * 0.64;
+                const index = i * 5;
+                if (ligne === 1) {
+                    const z = 1 - ((i / 12 + decalage) % 1);
+                    const z2 = Math.max(0, z - 0.035);
+                    marquesRoute[index] = z;
+                    marquesRoute[index + 1] = profondeurVersY(z);
+                    marquesRoute[index + 2] = profondeurVersY(z2);
+                    marquesRoute[index + 3] = largeurRoute(z);
+                    marquesRoute[index + 4] = largeurRoute(z2);
+                }
+                const z = marquesRoute[index];
+                const y1 = marquesRoute[index + 1];
+                const y2 = marquesRoute[index + 2];
+                const x1 = centre + ratio * marquesRoute[index + 3] * 0.64;
+                const x2 = centre + ratio * marquesRoute[index + 4] * 0.64;
 
                 ctx.strokeStyle = "rgba(224,241,255,0.64)";
                 ctx.lineWidth = Math.max(1, 3 * taillePerspective(z));
@@ -525,7 +557,8 @@
 
         const enSaut = tempsSaut > 0;
         const enGlisse = tempsGlissade > 0;
-        const frame = enGlisse ? 3 : enSaut ? 2 : Math.floor(joueur.animation * 7) % 2;
+        const phase = joueur.animation * (tempsAimant > 0 ? 9 : 7);
+        const frame = enGlisse ? 3 : enSaut ? 2 : Math.floor(phase) % 2;
         const taille = Math.max(0.44, Math.min(0.86, echelle * 0.85));
         const largeurSprite = 180 * taille;
         const hauteurSprite = 240 * taille;
@@ -555,18 +588,63 @@
             ctx.shadowBlur = 0;
         }
 
+        if (tempsAimant > 0) {
+            const pulsation = 0.75 + 0.25 * Math.sin(joueur.animation * 5);
+            ctx.strokeStyle = "rgba(255,139,231,0.7)";
+            ctx.lineWidth = Math.max(2, 3 * taille);
+            ctx.beginPath();
+            ctx.ellipse(x, ySprite - hauteurSprite * 0.5,
+                largeurSprite * (0.46 + pulsation * 0.03), hauteurSprite * 0.52,
+                0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = "#ffd3ef";
+            for (let i = 0; i < 4; i++) {
+                const angle = joueur.animation * 1.8 + i * Math.PI / 2;
+                const etoileX = x + Math.cos(angle) * largeurSprite * 0.51;
+                const etoileY = ySprite - hauteurSprite * 0.5 +
+                    Math.sin(angle) * hauteurSprite * 0.5;
+                const rayon = (2 + pulsation) * taille;
+                ctx.beginPath();
+                ctx.moveTo(etoileX, etoileY - rayon * 2);
+                ctx.lineTo(etoileX + rayon, etoileY);
+                ctx.lineTo(etoileX, etoileY + rayon * 2);
+                ctx.lineTo(etoileX - rayon, etoileY);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
         if (spriteNini.complete && spriteNini.naturalWidth >= 720) {
+            const rebond = enSaut || enGlisse ? 0 : Math.abs(Math.sin(phase * Math.PI)) * 3 * taille;
+            const inclinaison = enSaut || enGlisse ? 0 : Math.sin(phase * Math.PI) * 0.035;
+            ctx.translate(x, ySprite - rebond);
+            ctx.rotate(inclinaison);
+            ctx.drawImage(
+                spriteNini,
+                frame * 180,
+                95,
+                180,
+                145,
+                -largeurSprite / 2,
+                -145 * taille,
+                largeurSprite,
+                145 * taille
+            );
+            ctx.save();
+            ctx.translate(0, -145 * taille);
+            ctx.rotate(enSaut || enGlisse ? 0 : Math.sin(phase * Math.PI) * 0.025);
             ctx.drawImage(
                 spriteNini,
                 frame * 180,
                 0,
                 180,
-                240,
-                x - largeurSprite / 2,
-                ySprite - hauteurSprite,
+                95,
+                -largeurSprite / 2,
+                -95 * taille,
                 largeurSprite,
-                hauteurSprite
+                95 * taille
             );
+            ctx.restore();
         } else {
             dessinerNiniSecours(x, ySprite, taille, enSaut, enGlisse);
         }
@@ -769,9 +847,9 @@
        10. DESSIN DES PIÈCES ET BONUS
     ===================================================== */
 
-    function dessinerObjet(objet) {
+    function dessinerObjet(objet, rotationPiece) {
 
-        const x = positionVoie(objet.lane, objet.z);
+        const x = positionVoie(objet.type === "piece" ? objet.voieAffichee : objet.lane, objet.z);
         const y = profondeurVersY(objet.z);
 
         const taille = taillePerspective(objet.z);
@@ -783,6 +861,7 @@
 
         if (objet.type === "piece") {
 
+            ctx.scale(rotationPiece, 1);
             ctx.fillStyle = "#ffe16a";
             ctx.strokeStyle = "#fff3b1";
             ctx.lineWidth = 3;
@@ -817,18 +896,38 @@
             ctx.fillText("S", 0, -16);
 
         } else if (objet.type === "aimant") {
-
-            ctx.strokeStyle = "#ff8be7";
-            ctx.lineWidth = 8;
-            ctx.lineCap = "round";
-
             ctx.beginPath();
-            ctx.arc(0, -20, 13, 0, Math.PI);
+            ctx.arc(0, -19, 17, 0, Math.PI * 2);
+            ctx.fillStyle = "#f36bc8";
+            ctx.fill();
+            ctx.strokeStyle = "#ffe2f5";
+            ctx.lineWidth = 2;
             ctx.stroke();
-
-            ctx.fillStyle = "#ff8be7";
-            ctx.fillRect(-13, -20, 8, 12);
-            ctx.fillRect(5, -20, 8, 12);
+            ctx.fillStyle = "#ffb9e8";
+            ctx.beginPath();
+            ctx.ellipse(-4, -26, 8, 4, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#6b2860";
+            ctx.beginPath();
+            ctx.arc(-6, -19, 1.5, 0, Math.PI * 2);
+            ctx.moveTo(7.5, -19);
+            ctx.arc(6, -19, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#6b2860";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, -16, 3, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+            ctx.fillStyle = "#ffe16a";
+            ctx.beginPath();
+            ctx.arc(-23, -18, 4, 0, Math.PI * 2);
+            ctx.moveTo(27, -18);
+            ctx.arc(23, -18, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fff3b1";
+            ctx.globalAlpha = 0.7 + 0.3 * Math.sin(joueur.animation * 6);
+            ctx.fillRect(-2, -42, 4, 9);
+            ctx.fillRect(-4.5, -39.5, 9, 4);
 
         }
 
@@ -840,6 +939,10 @@
     /* =====================================================
        11. DESSIN DU JEU
     ===================================================== */
+
+    function comparerProfondeur(a, b) {
+        return b.z - a.z;
+    }
 
     function dessiner() {
 
@@ -863,10 +966,10 @@
 
         // Objets éloignés en premier
 
-        const objetsTries = [...objets].sort(
-            (a, b) => b.z - a.z
-        );
+        for (const objet of objets) objetsTries.push(objet);
+        objetsTries.sort(comparerProfondeur);
 
+        let rotationPiece = null;
         objetsTries.forEach(objet => {
 
             if (objet.z < 0 || objet.z > 1.2) return;
@@ -875,7 +978,10 @@
                 objet.type === "bouclier" ||
                 objet.type === "aimant") {
 
-                dessinerObjet(objet);
+                if (objet.type === "piece" && rotationPiece === null) {
+                    rotationPiece = 0.12 + 0.88 * Math.abs(Math.cos(joueur.animation * 6));
+                }
+                dessinerObjet(objet, rotationPiece);
 
             } else {
 
@@ -884,6 +990,7 @@
             }
 
         });
+        objetsTries.length = 0;
 
         // Position du joueur
 
@@ -964,6 +1071,7 @@
             objets.push({
                 type: "piece",
                 lane,
+                voieAffichee: lane,
                 z: 1.05 + i * 0.13,
                 touche: false
             });
@@ -1209,6 +1317,12 @@
 
                 }
 
+                if (objet.voieAffichee !== objet.lane) {
+                    const ecart = objet.lane - objet.voieAffichee;
+                    const pas = Math.min(Math.abs(ecart), dt * 5);
+                    objet.voieAffichee += ecart > 0 ? pas : -pas;
+                }
+
                 if (collisionPiece(objet)) {
                     traiterCollision(objet);
                 }
@@ -1223,9 +1337,13 @@
 
         // Nettoyage
 
-        objets = objets.filter(objet =>
-            objet.z > -0.1 && !objet.touche
-        );
+        let nombreConserve = 0;
+        for (const objet of objets) {
+            if (objet.z > -0.1 && !objet.touche) {
+                objets[nombreConserve++] = objet;
+            }
+        }
+        objets.length = nombreConserve;
 
         mettreAJourHUD();
 

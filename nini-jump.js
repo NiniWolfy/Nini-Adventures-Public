@@ -24,6 +24,10 @@
 
 const jumpCanvas = document.getElementById("canvas-jump");
 const jumpCtx = jumpCanvas ? jumpCanvas.getContext("2d") : null;
+const jumpCommandesTactiles = document.getElementById("jump-commandes-tactiles");
+const jumpMediaTactile = window.matchMedia
+    ? window.matchMedia("(pointer: coarse), (hover: none)")
+    : null;
 
 const JUMP_LARGEUR = 400;
 const JUMP_HAUTEUR_BASE = 600;
@@ -35,6 +39,10 @@ const JUMP_BOUTONS_PAUSE = {
     reprendre: { x: 80, y: 260, largeur: 240, hauteur: 44 },
     sauvegarder: { x: 80, y: 315, largeur: 240, hauteur: 44 },
     recommencer: { x: 80, y: 370, largeur: 240, hauteur: 44 }
+};
+const JUMP_BOUTONS_FIN = {
+    rejouer: { x: 75, y: 450, largeur: 250, hauteur: 48 },
+    quitter: { x: 75, y: 510, largeur: 250, hauteur: 48 }
 };
 
 const JUMP_RECORD_CLE = "nini-jump-record";
@@ -95,6 +103,7 @@ let jumpTempsApparitionMonstre = 0;
 let jumpIdentifiantMonstre = 0;
 
 let jumpCamera = 0;
+let jumpCameraFigee = false;
 let jumpPositionDepart = 430;
 let jumpMeilleurePositionY = 430;
 
@@ -132,6 +141,8 @@ let jumpTouches = {
 };
 
 let jumpPointeurActif = null;
+let jumpPointeurMenu = null;
+let jumpActivationMenu = null;
 
 function jumpAfficherAideBossTutoriel(afficher) {
     const panneau = document.getElementById("jump-boss-help");
@@ -250,6 +261,7 @@ function jumpTerminerBoss() {
     // Réinitialisation de la caméra.
     jumpCamera =
         jumpJoueur.y - JUMP_POSITION_JOUEUR;
+    jumpCameraFigee = false;
 
     /* -----------------------------------------------------
        5. GÉNÉRATION DES PLATEFORMES SUIVANTES
@@ -617,6 +629,7 @@ function jumpConstruireSauvegarde() {
         })),
 
         camera: jumpCamera,
+        cameraFigee: jumpCameraFigee,
         positionDepart: jumpPositionDepart,
         meilleurePositionY: jumpMeilleurePositionY,
 
@@ -749,6 +762,7 @@ function jumpChargerProgression() {
         }));
 
         jumpCamera = jumpNombre(s.camera);
+        jumpCameraFigee = s.cameraFigee === true;
         jumpPositionDepart = jumpNombre(s.positionDepart, 430);
         jumpMeilleurePositionY = jumpNombre(
             s.meilleurePositionY,
@@ -761,7 +775,7 @@ function jumpChargerProgression() {
 
         jumpVies = jumpLimiter(
             Math.floor(jumpNombre(s.vies, JUMP_VIES_DEPART)),
-            1,
+            0,
             JUMP_VIES_MAX
         );
 
@@ -1528,6 +1542,7 @@ function jumpNouvellePartie(options = {}) {
     jumpCelebrationDebut = 0;
 
     jumpCamera = 0;
+    jumpCameraFigee = false;
     jumpPauseSauvegardeMessage = "";
 
     jumpTouches.gauche = false;
@@ -1550,6 +1565,8 @@ function jumpNouvellePartie(options = {}) {
 function jumpDemarrerDecompte() {
     jumpAnnulerAnimation();
 
+    jumpPointeurMenu = null;
+    jumpActivationMenu = null;
     jumpEtat = "countdown";
     jumpCompteARebours = 3000;
     jumpDernierNombre = 0;
@@ -1575,6 +1592,9 @@ function jumpMettreEnPause() {
 
     jumpEtat = "paused";
 
+    jumpPointeurMenu = null;
+    jumpActivationMenu = null;
+    jumpPointeurActif = null;
     jumpTouches.gauche = false;
     jumpTouches.droite = false;
     jumpPauseSauvegardeMessage = "";
@@ -1777,6 +1797,7 @@ function jumpVerifierPlateformes(anciennePositionY) {
         jumpJoueur.y + jumpJoueur.hauteur;
 
     let collision = null;
+    let plateformeDepassee = false;
 
     for (const plateforme of jumpPlateformes) {
 
@@ -1801,16 +1822,30 @@ function jumpVerifierPlateformes(anciennePositionY) {
             ancienPied <= plateforme.y &&
             nouveauPied >= plateforme.y;
 
+        if (collisionY) plateformeDepassee = true;
+
         if (
+            jumpVies > 0 &&
             collisionX &&
             collisionY &&
+            plateforme.y - jumpJoueur.hauteur < jumpCamera + JUMP_HAUTEUR &&
             (!collision || plateforme.y < collision.y)
         ) {
             collision = plateforme;
         }
     }
 
-    if (!collision) return;
+    if (!collision) {
+        if (
+            plateformeDepassee ||
+            (jumpPlateformes.length > 0 && jumpPlateformes.every(p => p.y < ancienPied))
+        ) {
+            jumpCameraFigee = true;
+        }
+        return;
+    }
+
+    jumpCameraFigee = false;
 
     // Positionnement du joueur sur la plateforme.
     jumpJoueur.y =
@@ -1928,8 +1963,9 @@ function jumpTutorielDemarrerBoss() {
 function jumpActualiserCamera() {
     if (!jumpJoueur) return;
 
-    jumpCamera =
-        jumpJoueur.y - JUMP_POSITION_JOUEUR;
+    if (!jumpCameraFigee) {
+        jumpCamera = jumpJoueur.y - JUMP_POSITION_JOUEUR;
+    }
 
     if (jumpJoueur.y < jumpMeilleurePositionY) {
         jumpMeilleurePositionY = jumpJoueur.y;
@@ -1953,16 +1989,14 @@ function jumpVerifierChuteMortelle() {
         return false;
     }
 
-    const limiteChute =
-        jumpMeilleurePositionY +
-        (JUMP_HAUTEUR - JUMP_POSITION_JOUEUR + 100);
-
-    if (jumpJoueur.y > limiteChute) {
+    if (jumpJoueur.y - jumpCamera >= JUMP_HAUTEUR) {
         if (jumpTutorielActif) {
             jumpJoueur.x = 178;
             jumpJoueur.y = jumpPositionDepart;
             jumpJoueur.vitesseY = JUMP_PHYSIQUE.saut;
             jumpCamera = jumpJoueur.y - JUMP_POSITION_JOUEUR;
+            jumpCameraFigee = false;
+            if (jumpVies <= 0) jumpVies = JUMP_VIES_DEPART;
             jumpAfficherEffet("Réessaie : guide Nini vers la plateforme !");
             return false;
         }
@@ -2048,11 +2082,17 @@ function jumpGenererMonde() {
        Nettoyage des plateformes trop éloignées.
     */
 
-    jumpPlateformes = jumpPlateformes.filter(p => {
-        const y = p.y - jumpCamera;
-
-        return y > -1000 && y < JUMP_HAUTEUR + 700;
-    });
+    let conservees = null;
+    for (let i = 0; i < jumpPlateformes.length; i++) {
+        const plateforme = jumpPlateformes[i];
+        const y = plateforme.y - jumpCamera;
+        if (y > -1000 && y < JUMP_HAUTEUR + 700) {
+            if (conservees) conservees.push(plateforme);
+        } else if (!conservees) {
+            conservees = jumpPlateformes.slice(0, i);
+        }
+    }
+    if (conservees) jumpPlateformes = conservees;
 }
 
 
@@ -2173,7 +2213,7 @@ function jumpBossActualiserProjectilesJoueur(delta) {
             jumpAfficherEffet("BOSS TOUCHÉ !");
             jumpSon(320, 0.12, "sawtooth");
 
-            if (jumpBoss.vie <= 0) {
+            if (jumpBoss.vie <= 0 && jumpVies > 0) {
                 jumpTerminerBoss();
                 return;
             }
@@ -2250,7 +2290,10 @@ function jumpBossActualiser(delta) {
             ancienPied <= plateforme.y &&
             nouveauPied >= plateforme.y;
 
-        if (collisionX && collisionY) {
+        if (
+            collisionX && collisionY && jumpVies > 0 &&
+            plateforme.y - jumpJoueur.hauteur < jumpCamera + JUMP_HAUTEUR
+        ) {
 
             jumpJoueur.y =
                 plateforme.y - jumpJoueur.hauteur;
@@ -2621,6 +2664,7 @@ function jumpActualiserMonstres(delta) {
 /* PERTE D'UNE VIE */
 function jumpPerdreVie(message = "TOUCHÉ ! -1 VIE") {
     if (jumpEtat !== "playing") return;
+    if (jumpVies <= 0) return;
 
     // INVULNÉRABILITÉ PENDANT LE JETPACK ET LA FUSÉE.
     if (jumpJetpackTemps > 0 || jumpFuseeTemps > 0) return;
@@ -2635,7 +2679,8 @@ function jumpPerdreVie(message = "TOUCHÉ ! -1 VIE") {
     jumpSon(220, 0.2, "triangle");
 
     if (jumpVies <= 0) {
-        jumpTerminerPartie();
+        jumpCameraFigee = true;
+        jumpJoueur.vitesseY = Math.max(0, jumpJoueur.vitesseY);
     }
 }
 
@@ -3601,9 +3646,7 @@ function jumpDessinerJoueur() {
     ===================================================== */
 
     const x = jumpJoueur.x;
-    const y = jumpBoss
-        ? jumpJoueur.y - jumpCamera
-        : JUMP_POSITION_JOUEUR;
+    const y = jumpJoueur.y - jumpCamera;
 
     const largeur = jumpJoueur.largeur;
     const hauteur = jumpJoueur.hauteur;
@@ -4637,15 +4680,14 @@ function jumpDessinerBoss() {
    21. EFFETS VISUELS ET MESSAGES
 ========================================================= */
 
-function jumpDessinerEffets(delta = 0) {
-    if (jumpEffetMessageTemps > 0) {
-        if (delta > 0) {
-            jumpEffetMessageTemps = Math.max(
-                0,
-                jumpEffetMessageTemps - delta
-            );
-        }
+function jumpActualiserEffets(delta) {
+    if (jumpEffetMessageTemps > 0 && delta > 0) {
+        jumpEffetMessageTemps = Math.max(0, jumpEffetMessageTemps - delta);
+    }
+}
 
+function jumpDessinerEffets() {
+    if (jumpEffetMessageTemps > 0) {
         const alpha = Math.min(
             1,
             jumpEffetMessageTemps / 250
@@ -4973,6 +5015,24 @@ function jumpAvecDecalageUI(dessiner) {
 function jumpDessiner() {
     if (!jumpCanvas || !jumpCtx) return;
 
+    const zone = jumpCanvas.parentElement;
+    const masquerAide = jumpEtat !== "playing";
+    if (zone && zone.classList.contains("jump-masquer-aide") !== masquerAide) {
+        zone.classList.toggle("jump-masquer-aide", masquerAide);
+    }
+
+    if (jumpCommandesTactiles) {
+        const masquer = jumpEtat !== "playing" && jumpEtat !== "countdown";
+        if (jumpCommandesTactiles.hidden !== masquer) {
+            jumpCommandesTactiles.hidden = masquer;
+            if (!masquer) jumpAjusterTailleCommandes();
+        }
+        const decompte = jumpEtat === "countdown";
+        if (jumpCommandesTactiles.classList.contains("jump-decompte") !== decompte) {
+            jumpCommandesTactiles.classList.toggle("jump-decompte", decompte);
+        }
+    }
+
     jumpCtx.setTransform(jumpEchelle, 0, 0, jumpEchelle, 0, 0);
     jumpCtx.imageSmoothingEnabled = true;
     jumpCtx.imageSmoothingQuality = "high";
@@ -5015,7 +5075,7 @@ function jumpDessiner() {
         jumpAvecDecalageUI(jumpDessinerGameOver);
     }
 
-    jumpDessinerEffets(0);
+    jumpDessinerEffets();
 
     // Célébration au premier plan.
     jumpDessinerCelebrationNiveau();
@@ -5044,7 +5104,7 @@ function jumpAnnulerAnimation() {
 ========================================================= */
 
 function jumpDemarrerBoss(niveau) {
-    if (jumpBoss || jumpEtat !== "playing") return;
+    if (jumpBoss || jumpEtat !== "playing" || jumpVies <= 0) return;
     if (!jumpJoueur) return;
 
     const numero = Math.floor(niveau / 100);
@@ -5092,6 +5152,7 @@ function jumpDemarrerBoss(niveau) {
     // Nini commence par un saut.
     jumpJoueur.vitesseY =
         JUMP_PHYSIQUE.saut;
+    jumpCameraFigee = false;
 
     jumpSon(300, 0.3, "sawtooth");
     jumpAfficherEffet("UN BOSS APPROCHE !");
@@ -5102,7 +5163,7 @@ function jumpDemarrerBoss(niveau) {
 ========================================================= */
 
 function jumpVerifierPalierBoss() {
-    if (jumpBoss || jumpEtat !== "playing") return;
+    if (jumpBoss || jumpEtat !== "playing" || jumpVies <= 0) return;
 
     const prochainBoss = (jumpBossTermines + 1) * 100;
     const hauteurBoss = jumpHauteurPourNiveau(prochainBoss);
@@ -5227,7 +5288,7 @@ function jumpBoucle(timestamp) {
 
 
     // AFFICHAGE.
-    jumpDessinerEffets(delta);
+    jumpActualiserEffets(delta);
     jumpDessiner();
 
     jumpAnimation = requestAnimationFrame(jumpBoucle);
@@ -5324,22 +5385,32 @@ function jumpDemarrerTutoriel() {
 function jumpPositionPointeur(event) {
     const rect = jumpCanvas.getBoundingClientRect();
     const style = getComputedStyle(jumpCanvas);
-    const echelleX = rect.width / jumpCanvas.offsetWidth;
-    const echelleY = rect.height / jumpCanvas.offsetHeight;
-    const gauche = (parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft)) * echelleX;
-    const droite = (parseFloat(style.borderRightWidth) + parseFloat(style.paddingRight)) * echelleX;
-    const haut = (parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop)) * echelleY;
-    const bas = (parseFloat(style.borderBottomWidth) + parseFloat(style.paddingBottom)) * echelleY;
+    const gauche = parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+    const droite = parseFloat(style.borderRightWidth) + parseFloat(style.paddingRight);
+    const haut = parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop);
+    const bas = parseFloat(style.borderBottomWidth) + parseFloat(style.paddingBottom);
+    const largeur = parseFloat(style.width);
+    const hauteur = parseFloat(style.height);
+    const boiteLargeur = largeur + (style.boxSizing === "border-box" ? 0 : gauche + droite);
+    const boiteHauteur = hauteur + (style.boxSizing === "border-box" ? 0 : haut + bas);
+    const contenuLargeur = boiteLargeur - gauche - droite;
+    const contenuHauteur = boiteHauteur - haut - bas;
 
-    const x = (
-        event.clientX - rect.left - gauche
-    ) * (JUMP_LARGEUR / (rect.width - gauche - droite));
+    if (![rect.width, rect.height, boiteLargeur, boiteHauteur, contenuLargeur,
+        contenuHauteur, jumpCanvas.width, jumpCanvas.height, jumpEchelle]
+        .every(valeur => Number.isFinite(valeur) && valeur > 0)) {
+        console.warn("Nini Jump : dimensions du canvas invalides pour le pointeur.");
+        return null;
+    }
 
-    const y = (
-        event.clientY - rect.top - haut
-    ) * (JUMP_HAUTEUR / (rect.height - haut - bas));
-
-    return { x, y };
+    const echelleX = rect.width / boiteLargeur;
+    const echelleY = rect.height / boiteHauteur;
+    return {
+        x: (event.clientX - rect.left - gauche * echelleX) /
+            (contenuLargeur * echelleX) * jumpCanvas.width / jumpEchelle,
+        y: (event.clientY - rect.top - haut * echelleY) /
+            (contenuHauteur * echelleY) * jumpCanvas.height / jumpEchelle
+    };
 }
 
 function jumpPointeurDansBouton(pos, bouton) {
@@ -5351,10 +5422,12 @@ function jumpPointerEnfonce(event) {
     if (!jumpCanvas) return;
 
     event.preventDefault();
+    jumpActivationMenu = null;
 
     jumpInitialiserAudio();
 
     const pos = jumpPositionPointeur(event);
+    if (!pos) return;
 
     if (jumpEtat !== "playing" && jumpEtat !== "countdown") {
         pos.y -= jumpDecalageUI;
@@ -5368,25 +5441,22 @@ function jumpPointerEnfonce(event) {
         return;
     }
 
-    if (jumpEtat === "paused") {
-        if (jumpPointeurDansBouton(pos, JUMP_BOUTONS_PAUSE.reprendre)) {
-            jumpReprendre();
-
-        } else if (jumpPointeurDansBouton(pos, JUMP_BOUTONS_PAUSE.sauvegarder)) {
-            jumpSauvegarderDepuisPause();
-
-        } else if (jumpPointeurDansBouton(pos, JUMP_BOUTONS_PAUSE.recommencer)) {
-            jumpNouvellePartie();
+    if (jumpEtat === "paused" || jumpEtat === "gameover") {
+        if (jumpPointeurMenu || event.isPrimary === false || event.button !== 0) return;
+        const boutons = jumpEtat === "paused" ? JUMP_BOUTONS_PAUSE : JUMP_BOUTONS_FIN;
+        for (const nom of Object.keys(boutons)) {
+            if (jumpPointeurDansBouton(pos, boutons[nom])) {
+                jumpPointeurMenu = { id: event.pointerId, bouton: nom, etat: jumpEtat };
+                if (jumpCanvas.setPointerCapture) {
+                    try {
+                        jumpCanvas.setPointerCapture(event.pointerId);
+                    } catch (erreur) {
+                        console.warn("Nini Jump : capture du pointeur impossible.", erreur);
+                    }
+                }
+                break;
+            }
         }
-
-        return;
-    }
-
-    if (jumpEtat === "gameover") {
-        if (pos.y >= 440 && pos.y <= 510) {
-            jumpNouvellePartie();
-        }
-
         return;
     }
 
@@ -5443,18 +5513,81 @@ function jumpPointerBouge(event) {
     if (jumpPointeurActif !== event.pointerId) return;
 
     const pos = jumpPositionPointeur(event);
+    if (!pos) return;
 
     jumpTouches.gauche = pos.x < JUMP_LARGEUR / 2;
     jumpTouches.droite = pos.x >= JUMP_LARGEUR / 2;
 }
 
 function jumpPointerRelache(event) {
+    if (jumpPointeurMenu && jumpPointeurMenu.id === event.pointerId) {
+        const { bouton, etat } = jumpPointeurMenu;
+        jumpPointeurMenu = null;
+        if (event.type !== "pointerup" || jumpEtat !== etat) return;
+        const pos = jumpPositionPointeur(event);
+        if (!pos) return;
+        pos.y -= jumpDecalageUI;
+        const boutons = etat === "paused" ? JUMP_BOUTONS_PAUSE : JUMP_BOUTONS_FIN;
+        if (!jumpPointeurDansBouton(pos, boutons[bouton])) return;
+        // Attendre le clic évite qu'il atteigne un écran nouvellement affiché.
+        jumpActivationMenu = { id: event.pointerId, bouton, etat };
+        return;
+    }
     if (jumpPointeurActif !== event.pointerId) return;
 
     jumpPointeurActif = null;
 
     jumpTouches.gauche = false;
     jumpTouches.droite = false;
+}
+
+function jumpPointerMenuRelacheGlobal(event) {
+    if (jumpPointeurMenu) jumpPointerRelache(event);
+}
+
+function jumpPointerMenuClique(event) {
+    const activation = jumpActivationMenu;
+    jumpActivationMenu = null;
+    if (!activation || jumpEtat !== activation.etat) return;
+    if (typeof event.pointerId === "number" && event.pointerId >= 0 &&
+        event.pointerId !== activation.id) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (activation.bouton === "reprendre") jumpReprendre();
+    else if (activation.bouton === "sauvegarder") jumpSauvegarderDepuisPause();
+    else if (activation.bouton === "recommencer" || activation.bouton === "rejouer") jumpNouvellePartie();
+    else if (activation.bouton === "quitter") jumpQuitterPartie();
+}
+
+function jumpQuitterPartie() {
+    if (jumpEtat !== "gameover") return;
+    if (typeof window.retourAccueil !== "function") {
+        console.error("Nini Jump : retour à l'accueil indisponible.");
+        return;
+    }
+    window.retourAccueil();
+}
+
+function jumpPointerTactileEnfonce(event) {
+    if (jumpEtat !== "playing" && jumpEtat !== "countdown") return;
+
+    event.preventDefault();
+    jumpInitialiserAudio();
+    if (jumpBoss) jumpBossTirerJoueur();
+
+    jumpPointeurActif = event.pointerId;
+    jumpTouches.gauche = event.currentTarget.id === "jump-tactile-gauche";
+    jumpTouches.droite = !jumpTouches.gauche;
+    if (event.currentTarget.setPointerCapture) {
+        event.currentTarget.setPointerCapture(event.pointerId);
+    }
+}
+
+function jumpPointerTactileBouge(event) {
+    if (jumpPointeurActif !== event.pointerId) return;
+    jumpTouches.gauche = event.clientX < window.innerWidth / 2;
+    jumpTouches.droite = !jumpTouches.gauche;
 }
 
 
@@ -5468,6 +5601,8 @@ function jumpArreter() {
     jumpTouches.gauche = false;
     jumpTouches.droite = false;
     jumpPointeurActif = null;
+    jumpPointeurMenu = null;
+    jumpActivationMenu = null;
 
     jumpPauseSauvegardeMessage = "";
     jumpAfficherMenu();
@@ -5497,6 +5632,20 @@ function jumpDetruire() {
             "pointercancel",
             jumpPointerRelache
         );
+        jumpCanvas.removeEventListener(
+            "lostpointercapture",
+            jumpPointerMenuRelacheGlobal
+        );
+        jumpCanvas.removeEventListener("click", jumpPointerMenuClique);
+    }
+
+    if (jumpCommandesTactiles) {
+        for (const bouton of jumpCommandesTactiles.querySelectorAll("button")) {
+            bouton.removeEventListener("pointerdown", jumpPointerTactileEnfonce);
+            bouton.removeEventListener("pointermove", jumpPointerTactileBouge);
+            bouton.removeEventListener("pointerup", jumpPointerRelache);
+            bouton.removeEventListener("pointercancel", jumpPointerRelache);
+        }
     }
 
     window.removeEventListener(
@@ -5509,6 +5658,8 @@ function jumpDetruire() {
         jumpToucheRelachee
     );
 
+    window.removeEventListener("pointerup", jumpPointerMenuRelacheGlobal);
+    window.removeEventListener("pointercancel", jumpPointerMenuRelacheGlobal);
     document.removeEventListener("visibilitychange", jumpVisibiliteChangee);
 }
 
@@ -5519,6 +5670,16 @@ function jumpDetruire() {
 
 /* Résolution interne adaptée à la taille affichée et à l'écran pour éviter tout flou ou pixel visible. */
 let jumpEchelle = 1;
+
+function jumpAjusterTailleCommandes() {
+    if (!jumpCommandesTactiles || !jumpCanvas.clientWidth) return;
+    const echelle = jumpCanvas.clientWidth / JUMP_LARGEUR;
+    jumpCommandesTactiles.style.setProperty("--jump-largeur-commandes", 105 * echelle + "px");
+    jumpCommandesTactiles.style.setProperty("--jump-hauteur-commandes", 55 * echelle + "px");
+    if (jumpCanvas.parentElement) {
+        jumpCanvas.parentElement.style.setProperty("--jump-hauteur-commandes", 55 * echelle + "px");
+    }
+}
 
 function jumpAppliquerResolution() {
     const largeurAffichee = jumpCanvas.clientWidth || JUMP_LARGEUR;
@@ -5531,6 +5692,7 @@ function jumpAppliquerResolution() {
 
     if (jumpCanvas.width !== largeur) jumpCanvas.width = largeur;
     if (jumpCanvas.height !== hauteur) jumpCanvas.height = hauteur;
+    jumpAjusterTailleCommandes();
 }
 
 /* La hauteur logique s'adapte à l'écran : l'espace en plus montre davantage de ciel au-dessus de Nini. */
@@ -5561,7 +5723,7 @@ function jumpAjusterHauteur() {
     jumpDecalageUI = (hauteur - JUMP_HAUTEUR_BASE) / 2;
     jumpAppliquerResolution();
 
-    if (jumpJoueur) {
+    if (jumpJoueur && !jumpCameraFigee) {
         jumpCamera = jumpJoueur.y - JUMP_POSITION_JOUEUR;
     }
 
@@ -5589,6 +5751,15 @@ function jumpInitialiser() {
 
     jumpChargerRecord();
 
+    if (jumpCommandesTactiles) {
+        for (const bouton of jumpCommandesTactiles.querySelectorAll("button")) {
+            bouton.addEventListener("pointerdown", jumpPointerTactileEnfonce);
+            bouton.addEventListener("pointermove", jumpPointerTactileBouge);
+            bouton.addEventListener("pointerup", jumpPointerRelache);
+            bouton.addEventListener("pointercancel", jumpPointerRelache);
+        }
+    }
+
     jumpCanvas.addEventListener(
         "pointerdown",
         jumpPointerEnfonce
@@ -5608,6 +5779,11 @@ function jumpInitialiser() {
         "pointercancel",
         jumpPointerRelache
     );
+    jumpCanvas.addEventListener(
+        "lostpointercapture",
+        jumpPointerMenuRelacheGlobal
+    );
+    jumpCanvas.addEventListener("click", jumpPointerMenuClique);
 
     window.addEventListener(
         "keydown",
@@ -5619,6 +5795,8 @@ function jumpInitialiser() {
         jumpToucheRelachee
     );
 
+    window.addEventListener("pointerup", jumpPointerMenuRelacheGlobal);
+    window.addEventListener("pointercancel", jumpPointerMenuRelacheGlobal);
     document.addEventListener("visibilitychange", jumpVisibiliteChangee);
 
     jumpEtat = "menu";
@@ -6246,9 +6424,7 @@ jumpDessinerJoueur = function () {
     );
 
     const cx = jumpJoueur.x + jumpJoueur.largeur / 2;
-    const positionJoueur = jumpBoss
-        ? jumpJoueur.y - jumpCamera
-        : JUMP_POSITION_JOUEUR;
+    const positionJoueur = jumpJoueur.y - jumpCamera;
     const cy = positionJoueur + jumpJoueur.hauteur - 78 * echelle;
 
     jumpCtx.save();
@@ -6379,21 +6555,24 @@ jumpDessinerInterface = function () {
     );
 
     jumpNiniBouton(342, 112, 48, 38, "Ⅱ", "violet");
-    jumpCtx.font = "bold 40px sans-serif";
-    jumpCtx.fillStyle = "#ffffff";
-    jumpCtx.fillText("<", 55, 575);
-    jumpCtx.fillText(">", 320, 575);
+    if ((!jumpMediaTactile || !jumpMediaTactile.matches) &&
+        jumpEtat !== "playing" && jumpEtat !== "countdown") {
+        jumpCtx.font = "bold 40px sans-serif";
+        jumpCtx.fillStyle = "#ffffff";
+        jumpCtx.fillText("<", 55, JUMP_HAUTEUR - 25);
+        jumpCtx.fillText(">", 320, JUMP_HAUTEUR - 25);
 
-    jumpCtx.fillStyle = "rgba(35,23,60,0.65)";
-    jumpRectangleArrondi(15, 530, 105, 55, 14);
-    jumpRectangleArrondi(280, 530, 105, 55, 14);
+        jumpCtx.fillStyle = "rgba(35,23,60,0.65)";
+        jumpRectangleArrondi(15, JUMP_HAUTEUR - 70, 105, 55, 14);
+        jumpRectangleArrondi(280, JUMP_HAUTEUR - 70, 105, 55, 14);
 
-    jumpCtx.strokeStyle = "rgba(218,190,255,0.65)";
-    jumpCtx.lineWidth = 1.3;
-    jumpRectangleArrondi(15, 530, 105, 55, 14);
-    jumpCtx.stroke();
-    jumpRectangleArrondi(280, 530, 105, 55, 14);
-    jumpCtx.stroke();
+        jumpCtx.strokeStyle = "rgba(218,190,255,0.65)";
+        jumpCtx.lineWidth = 1.3;
+        jumpRectangleArrondi(15, JUMP_HAUTEUR - 70, 105, 55, 14);
+        jumpCtx.stroke();
+        jumpRectangleArrondi(280, JUMP_HAUTEUR - 70, 105, 55, 14);
+        jumpCtx.stroke();
+    }
 
 
     jumpCtx.restore();
@@ -6715,7 +6894,7 @@ function jumpDessinerTutoriel() {
         lignes = [
             instructionsPlateformes[etape],
             "Nini saute toute seule.",
-            "Mobile : incline/touche · PC : ↑ / A-D."
+            "Mobile : flèches · PC : ←/→ ou Q/D."
         ];
         cible = jumpPlateformes.find(
             plateforme => plateforme.tutorielEtape === etape + 1
@@ -6736,7 +6915,7 @@ function jumpDessinerTutoriel() {
         lignes = [
             "Éloigne Nini du monstre qui traverse l'écran.",
             "Déplace-toi sur le côté pour éviter le contact.",
-            "Mobile : incline/touche · PC : flèches ou A/D."
+            "Mobile : flèches · PC : ←/→ ou Q/D."
         ];
     }
 
@@ -6914,7 +7093,10 @@ jumpDessinerGameOver = function () {
     jumpTexte("Score : " + jumpScore, 200, 380, 20, "#ffd58a", true);
     jumpTexte("Record : " + jumpRecord, 200, 412, 16, "#ffffff");
 
-    jumpNiniBouton(75, 450, 250, 48, "REJOUER", "violet");
+    const rejouer = JUMP_BOUTONS_FIN.rejouer;
+    const quitter = JUMP_BOUTONS_FIN.quitter;
+    jumpNiniBouton(rejouer.x, rejouer.y, rejouer.largeur, rejouer.hauteur, "REJOUER", "violet");
+    jumpNiniBouton(quitter.x, quitter.y, quitter.largeur, quitter.hauteur, "QUITTER", "rose");
 
     jumpCtx.restore();
 };
@@ -6955,15 +7137,8 @@ jumpDessinerDecompte = function () {
    MESSAGES ET EFFETS
 --------------------------------------------------------- */
 
-jumpDessinerEffets = function (delta = 0) {
+jumpDessinerEffets = function () {
     if (jumpEffetMessageTemps > 0) {
-        if (delta > 0) {
-            jumpEffetMessageTemps = Math.max(
-                0,
-                jumpEffetMessageTemps - delta
-            );
-        }
-
         const alpha = Math.min(1, jumpEffetMessageTemps / 250);
 
         jumpCtx.save();

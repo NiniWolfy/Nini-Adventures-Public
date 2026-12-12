@@ -979,7 +979,7 @@ let niniBulleContexte = null;
 let niniBulleSurface = null;
 let niniBulleTexte = null;
 
-function initialiserStructureBulle() {
+function initialiserStructureBulle(dessiner = true) {
     if (!bulle) return;
 
     // Préparation de la bulle
@@ -1071,7 +1071,7 @@ function initialiserStructureBulle() {
         document.head.appendChild(style);
     }
 
-    actualiserDessinNiniBulle();
+    if (dessiner) actualiserDessinNiniBulle();
 }
 
 /* =========================================================
@@ -1634,8 +1634,6 @@ function animerNiniBulle() {
 ========================================================= */
 
 function afficherTexteBulle(texte) {
-    initialiserStructureBulle();
-
     if (niniBulleTexte) {
         niniBulleTexte.textContent = texte || "";
     }
@@ -1650,8 +1648,6 @@ function definirTexteBulle(texte) {
 ========================================================= */
 
 function appliquerApparenceBulle(couleur) {
-    initialiserStructureBulle();
-
     const couleurs = {
         "#ff65cb": "255,101,203",
         "#55d6ff": "85,214,255",
@@ -1693,8 +1689,6 @@ function appliquerApparenceBulle(couleur) {
         0 0 25px rgba(${rgb},0.25),
         inset 0 0 12px rgba(255,255,255,0.15)
     `;
-
-    actualiserDessinNiniBulle();
 }
 
 
@@ -1702,7 +1696,7 @@ function appliquerApparenceBulle(couleur) {
    18. TAILLE ET DEPLACEMENT DE LA BULLE
 ========================================================= */
 
-function actualiserTailleBulle() {
+function actualiserTailleBulle(dessiner = true) {
     if (!bulle) return;
 
     const multiplicateur = obtenirMultiplicateur();
@@ -1716,15 +1710,15 @@ function actualiserTailleBulle() {
     bulle.style.width = taille + "px";
     bulle.style.height = taille + "px";
 
-    actualiserDessinNiniBulle();
+    if (dessiner) actualiserDessinNiniBulle();
 }
 
 function deplacerBulle() {
     if (!partieEnCours || !bulle || !zoneJeu) return;
 
-    initialiserStructureBulle();
+    initialiserStructureBulle(false);
 
-    actualiserTailleBulle();
+    actualiserTailleBulle(false);
 
     const largeur = zoneJeu.clientWidth;
     const hauteur = zoneJeu.clientHeight;
@@ -1794,6 +1788,7 @@ const haut = hauteurHUD + margeHUD +
             "Bonus de temps : +" + valeurBulleTemps + " secondes"
         );
 
+        actualiserDessinNiniBulle();
         return;
     }
 
@@ -1810,6 +1805,7 @@ const haut = hauteurHUD + margeHUD +
             "Bonus : une vie supplémentaire"
         );
 
+        actualiserDessinNiniBulle();
         return;
     }
 

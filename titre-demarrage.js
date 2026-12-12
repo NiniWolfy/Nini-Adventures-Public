@@ -14,7 +14,7 @@
         },
         {
             canvas: document.getElementById('titre-canvas-header'),
-            visible: () => true,
+            visible: () => !ecranDemarrage || ecranDemarrage.style.display === 'none',
             L: 720,
             H: 100,
             lignes: [['NINI ADVENTURES !', 50, 66, 0]],
@@ -121,12 +121,54 @@
         });
     }
 
-    function boucle(temps) {
-        titres.forEach((t) => { if (t.visible()) dessiner(t, temps); });
-        if (!mouvementReduit) requestAnimationFrame(boucle);
+    let animation = null;
+    let policeChargee = false;
+    const peutObserver = typeof MutationObserver === 'function';
+
+    function programmer() {
+        if (policeChargee && !document.hidden && animation === null) {
+            animation = requestAnimationFrame(boucle);
+        }
     }
 
+    function boucle(temps) {
+        animation = null;
+        if (document.hidden) return;
+
+        let titreVisible = false;
+        titres.forEach((t) => {
+            if (t.visible() && t.canvas.clientWidth) {
+                titreVisible = true;
+                dessiner(t, temps);
+            }
+        });
+        if (!mouvementReduit && (titreVisible || !peutObserver)) programmer();
+    }
+
+    if (peutObserver) {
+        const observateur = new MutationObserver(programmer);
+        if (ecranDemarrage) {
+            observateur.observe(ecranDemarrage, { attributes: true, attributeFilter: ['style'] });
+        }
+        document.querySelectorAll('main > section').forEach((section) => {
+            observateur.observe(section, { attributes: true, attributeFilter: ['hidden'] });
+        });
+    } else {
+        document.addEventListener('click', programmer);
+        document.addEventListener('nini:jeu-ouvert', programmer);
+        document.addEventListener('nini:retour-accueil', programmer);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && animation !== null) {
+            cancelAnimationFrame(animation);
+            animation = null;
+        } else if (!document.hidden) {
+            programmer();
+        }
+    });
+
     const police = document.fonts && document.fonts.load ? document.fonts.load('80px "Luckiest Guy"') : Promise.resolve();
-    police.catch(() => {}).then(() => requestAnimationFrame(boucle));
-    window.addEventListener('resize', () => titres.forEach((t) => { ajuster(t); dessiner(t, performance.now()); }));
+    police.catch(() => {}).then(() => { policeChargee = true; programmer(); });
+    window.addEventListener('resize', () => { titres.forEach(ajuster); programmer(); });
 })();

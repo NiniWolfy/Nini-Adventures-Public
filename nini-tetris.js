@@ -708,7 +708,7 @@ function tetrisDeplacer(direction) {
    10. DESCENTE
 ===================================================== */
 
-function tetrisDescendre(ajouterPoints = false) {
+function tetrisDescendre(ajouterPoints = false, dessiner = true) {
     if (!tetrisEnCours || !pieceTetris) return;
 
     if (!tetrisCollision(pieceTetris, 0, 1)) {
@@ -720,10 +720,10 @@ function tetrisDescendre(ajouterPoints = false) {
             tetrisTutorielAction(2);
         }
 
-        tetrisDessiner();
+        if (dessiner) tetrisDessiner();
 
     } else {
-        tetrisBloquerPiece();
+        tetrisBloquerPiece(dessiner);
     }
 }
 
@@ -807,7 +807,7 @@ function tetrisRotation() {
    13. BLOQUER UNE PIÈCE
 ===================================================== */
 
-function tetrisBloquerPiece() {
+function tetrisBloquerPiece(dessiner = true) {
     if (!pieceTetris || !tetrisEnCours) return;
 
     for (let y = 0; y < pieceTetris.forme.length; y++) {
@@ -860,7 +860,7 @@ function tetrisBloquerPiece() {
     tetrisTutorielApresPose();
     tetrisSauvegarderRecord();
     tetrisCreerProchainePiece();
-    tetrisDessiner();
+    if (dessiner || !tetrisEnCours) tetrisDessiner();
 }
 
 
@@ -1327,7 +1327,7 @@ function tetrisBoucle(timestamp) {
 
         if (!tetrisEnCours) break;
 
-        tetrisDescendre(false);
+        tetrisDescendre(false, false);
     }
 
     if (tetrisEnCours) {
