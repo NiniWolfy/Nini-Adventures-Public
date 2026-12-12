@@ -704,7 +704,6 @@
                         height="600"
                         aria-label="Plateau de jeu Nini Tetris">
                     </canvas>
-                    <div id="tetris-combo-annonce" class="tetris-combo-annonce" aria-live="polite"></div>
                     <div id="tetris-tutoriel" class="tetris-tutoriel" aria-live="polite" hidden></div>
                     <div id="tetris-compte" class="tetris-compte" aria-live="assertive" hidden></div>
 
@@ -714,7 +713,7 @@
 
                     <div class="tetris-prochaine-piece">
 
-                        <h3>Prochaine pièce</h3>
+                        <h3>PROCHAINE</h3>
 
                         <canvas
                             id="canvas-tetris-suivant"
@@ -742,9 +741,12 @@
                             <div class="info-temps">
                                 <span class="info-label">COMBO</span>
                                 <span id="tetris-combo">—</span>
+                                <span id="tetris-combo-temps" aria-live="off"></span>
                             </div>
                         </div>
                     </div>
+
+                    <div id="tetris-combo-annonce" class="tetris-combo-annonce" aria-live="polite"></div>
 
                     <div class="commandes-tetris">
                         <button type="button" id="tetris-rotation" aria-label="Tourner la pièce">↻</button>

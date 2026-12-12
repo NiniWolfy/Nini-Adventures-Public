@@ -64,6 +64,10 @@ const TETRIS_VOLUME_MUSIQUE = 0.2;
 const TETRIS_VOLUME_MUSIQUE_PAUSE = 0.05;
 const TETRIS_DUREE_TRANSITION_PAUSE = 1500;
 const TETRIS_CLE_PARTIE = "nini-tetris-partie";
+const TETRIS_DUREE_COMBO = 15000;
+const TETRIS_DUREE_EFFET_LIGNE = 620;
+const TETRIS_DELAI_REPETITION = 280;
+const TETRIS_INTERVALLE_REPETITION = 90;
 const TETRIS_SONS_COMBO = [
     "assets/combo/combo1.mp3",
     "assets/combo/combo2.mp3",
@@ -107,7 +111,13 @@ let tetrisTransitionVolume = null;
 let tetrisVolumeCible = null;
 let tetrisCombo = 0;
 let tetrisDerniereLigne = 0;
+let tetrisLignesEnAttenteCombo = 0;
 let tetrisTimeoutCombo = null;
+let tetrisValeurAfficheeComboTemps = null;
+let tetrisMorceauxDestruction = [];
+let tetrisFlashDestruction = [];
+let tetrisDebutImpact = null;
+let tetrisTimeoutAnnonceCombo = null;
 let tetrisTimeoutReaction = null;
 let tetrisIntervalleCompagnon = null;
 let tetrisTimeoutInvitation = null;
@@ -389,6 +399,7 @@ const tetrisElementScore = document.getElementById("tetris-score");
 const tetrisElementLignes = document.getElementById("tetris-lignes");
 const tetrisElementNiveau = document.getElementById("tetris-niveau");
 const tetrisElementCombo = document.getElementById("tetris-combo");
+const tetrisElementComboTemps = document.getElementById("tetris-combo-temps");
 const tetrisAnnonceCombo = document.getElementById("tetris-combo-annonce");
 const tetrisChibi = document.getElementById("tetris-chibi");
 const tetrisMessageNini = document.getElementById("tetris-message-nini");
@@ -507,33 +518,86 @@ function tetrisReinitialiserCombo() {
     tetrisTimeoutCombo = null;
     tetrisCombo = 0;
     tetrisDerniereLigne = 0;
+    tetrisLignesEnAttenteCombo = 0;
+    tetrisComboRestant = 0;
     if (tetrisElementCombo) tetrisElementCombo.textContent = "—";
+    if (tetrisElementComboTemps) tetrisElementComboTemps.textContent = "";
+    tetrisValeurAfficheeComboTemps = null;
+    clearTimeout(tetrisTimeoutAnnonceCombo);
+    tetrisTimeoutAnnonceCombo = null;
+    if (tetrisAnnonceCombo) tetrisAnnonceCombo.classList.remove("actif");
 }
 
-function tetrisAjouterCombo() {
+function tetrisActualiserCompteCombo() {
+    if (tetrisCombo <= 0) {
+        tetrisComboRestant = 0;
+        if (tetrisElementComboTemps) tetrisElementComboTemps.textContent = "";
+        tetrisValeurAfficheeComboTemps = null;
+        return;
+    }
+
+    tetrisComboRestant = Math.max(
+        0,
+        TETRIS_DUREE_COMBO - (performance.now() - tetrisDerniereLigne)
+    );
+    const secondes = Math.ceil(tetrisComboRestant / 1000);
+    if (secondes !== tetrisValeurAfficheeComboTemps) {
+        tetrisValeurAfficheeComboTemps = secondes;
+        if (tetrisElementComboTemps) {
+            tetrisElementComboTemps.textContent = `${secondes} s`;
+        }
+    }
+}
+
+function tetrisAjouterCombo(lignesSupprimees) {
     const maintenant = performance.now();
-    tetrisCombo = tetrisCombo > 0 && maintenant - tetrisDerniereLigne <= 5000
-        ? tetrisCombo + 1 : 1;
+    const chaineActive = tetrisCombo > 0 &&
+        maintenant - tetrisDerniereLigne <= TETRIS_DUREE_COMBO;
+    const premiereSuppressionRecente = tetrisLignesEnAttenteCombo > 0 &&
+        maintenant - tetrisDerniereLigne <= TETRIS_DUREE_COMBO;
+    const lignesPrecedentes = chaineActive
+        ? tetrisCombo
+        : premiereSuppressionRecente ? tetrisLignesEnAttenteCombo : 0;
+    const totalLignes = lignesPrecedentes + lignesSupprimees;
+
     tetrisDerniereLigne = maintenant;
     clearTimeout(tetrisTimeoutCombo);
-    tetrisTimeoutCombo = setTimeout(tetrisReinitialiserCombo, 5000);
+    tetrisCombo = totalLignes >= 2 ? totalLignes : 0;
+    tetrisLignesEnAttenteCombo = tetrisCombo > 0 ? 0 : totalLignes;
 
-    if (tetrisCombo >= 2) {
+    if (tetrisCombo > 0) {
         const bonus = (tetrisCombo - 1) * 100;
         scoreTetris += bonus;
         if (tetrisElementCombo) tetrisElementCombo.textContent = `×${tetrisCombo} (+${bonus})`;
         if (tetrisAnnonceCombo) {
-            tetrisAnnonceCombo.textContent = `COMBO ! ×${tetrisCombo}`;
+            tetrisAnnonceCombo.textContent = `COMBO x${tetrisCombo}`;
+            clearTimeout(tetrisTimeoutAnnonceCombo);
             tetrisAnnonceCombo.classList.remove("actif");
             void tetrisAnnonceCombo.offsetWidth;
             tetrisAnnonceCombo.classList.add("actif");
+            tetrisTimeoutAnnonceCombo = setTimeout(() => {
+                tetrisTimeoutAnnonceCombo = null;
+                tetrisAnnonceCombo.classList.remove("actif");
+            }, 1400);
         }
+        tetrisTimeoutCombo = setTimeout(
+            tetrisReinitialiserCombo,
+            TETRIS_DUREE_COMBO
+        );
+        tetrisActualiserCompteCombo();
         tetrisAnnoncerCombo();
-        const message = tetrisCombo >= 10 ? "Incroyable ! Tu es formidable !" :
-            tetrisCombo >= 5 ? "Génial ! Continue comme ça !" : "Bravo, super combo !";
-        tetrisReagir(tetrisCombo >= 5 ? 8 : 7, "Nini saute de joie", message, tetrisCombo);
+        const message = tetrisCombo >= 5
+            ? `Combo x${tetrisCombo} ! Incroyable !`
+            : `Combo x${tetrisCombo} !`;
+        tetrisReagir(
+            tetrisCombo >= 4 ? 8 : 7,
+            "Nini saute de joie",
+            message,
+            tetrisCombo
+        );
     } else {
         if (tetrisElementCombo) tetrisElementCombo.textContent = "—";
+        tetrisActualiserCompteCombo();
         tetrisReagir(7, "Nini saute de joie", "Bravo, une ligne !", 1);
     }
 }
@@ -868,34 +932,109 @@ function tetrisBloquerPiece(dessiner = true) {
    14. SUPPRESSION DES LIGNES
 ===================================================== */
 
-function tetrisSupprimerLignes() {
-    let lignesSupprimees = 0;
+function tetrisJouerSonCasse(nombreLignes) {
+    if (!tetrisSonActif || !tetrisContexteAudio) return;
 
-    for (let y = TETRIS_LIGNES - 1; y >= 0; y--) {
-        const ligneComplete = grilleTetris[y].every(
-            cellule => cellule !== null
-        );
+    const audio = tetrisContexteAudio;
+    const frequence = 22050;
+    const duree = 0.18;
+    const longueur = Math.floor(frequence * duree);
+    const tampon = audio.createBuffer(1, longueur, frequence);
+    const donnees = tampon.getChannelData(0);
+    let graine = (Math.floor(performance.now() * 1000) + nombreLignes * 7919) >>> 0;
 
-        if (ligneComplete) {
-            grilleTetris.splice(y, 1);
+    for (let i = 0; i < longueur; i++) {
+        graine = (graine * 1664525 + 1013904223) >>> 0;
+        const bruit = graine / 0x80000000 - 1;
+        const enveloppe = Math.pow(1 - i / longueur, 2);
+        donnees[i] = bruit * enveloppe;
+    }
 
-            grilleTetris.unshift(
-                Array(TETRIS_COLONNES).fill(null)
-            );
+    const source = audio.createBufferSource();
+    const filtre = audio.createBiquadFilter();
+    const volume = audio.createGain();
+    const maintenant = audio.currentTime;
+    source.buffer = tampon;
+    filtre.type = "lowpass";
+    filtre.frequency.setValueAtTime(5200, maintenant);
+    filtre.frequency.exponentialRampToValueAtTime(480, maintenant + duree);
+    volume.gain.setValueAtTime(0.001, maintenant);
+    volume.gain.exponentialRampToValueAtTime(
+        Math.min(0.36, 0.2 + nombreLignes * 0.035),
+        maintenant + 0.012
+    );
+    volume.gain.exponentialRampToValueAtTime(0.001, maintenant + duree);
+    source.connect(filtre);
+    filtre.connect(volume);
+    volume.connect(audio.destination);
+    source.start(maintenant);
+    source.stop(maintenant + duree);
+}
 
-            lignesSupprimees++;
-            y++;
+function tetrisAjouterEffetDestruction(lignes) {
+    const debut = performance.now();
+    tetrisDebutImpact = debut;
+
+    for (let indexLigne = 0; indexLigne < lignes.length; indexLigne++) {
+        const ligne = lignes[indexLigne];
+        tetrisFlashDestruction.push({ y: ligne.y * TETRIS_CASE, debut });
+
+        for (let x = 0; x < ligne.cellules.length; x++) {
+            const couleur = ligne.cellules[x];
+            if (!couleur) continue;
+
+            const graine = (x + 1) * 37 + (ligne.y + 1) * 71 + indexLigne * 113;
+            const direction = Math.sin(graine * 12.9898);
+            const dispersion = (Math.sin(graine * 78.233) + 1) / 2;
+            tetrisMorceauxDestruction.push({
+                x: x * TETRIS_CASE,
+                y: ligne.y * TETRIS_CASE,
+                couleur,
+                debut,
+                vitesseX: direction * (0.8 + dispersion * 2.4),
+                vitesseY: 0.5 + dispersion * 2,
+                rotation: dispersion * Math.PI,
+                vitesseRotation: direction * 0.11
+            });
         }
     }
 
+    if (tetrisMorceauxDestruction.length > 120) {
+        tetrisMorceauxDestruction.splice(
+            0,
+            tetrisMorceauxDestruction.length - 120
+        );
+    }
+    tetrisJouerSonCasse(lignes.length);
+}
+
+function tetrisSupprimerLignes() {
+    const lignesDetruites = [];
+    for (let y = 0; y < TETRIS_LIGNES; y++) {
+        if (grilleTetris[y].every(cellule => cellule !== null)) {
+            lignesDetruites.push({
+                y,
+                cellules: [...grilleTetris[y]]
+            });
+        }
+    }
+
+    for (let i = lignesDetruites.length - 1; i >= 0; i--) {
+        grilleTetris.splice(lignesDetruites[i].y, 1);
+        grilleTetris.unshift(Array(TETRIS_COLONNES).fill(null));
+    }
+
+    const lignesSupprimees = lignesDetruites.length;
+
     if (lignesSupprimees > 0) {
+        tetrisAjouterEffetDestruction(lignesDetruites);
         const points = [0, 100, 300, 500, 800];
 
         scoreTetris +=
             points[Math.min(lignesSupprimees, 4)] * niveauTetris;
 
         lignesTetris += lignesSupprimees;
-        tetrisAjouterCombo();
+        tetrisAjouterCombo(lignesSupprimees);
         tetrisTutorielLigne();
 
         const nouveauNiveau =
@@ -1013,14 +1152,8 @@ function tetrisDessinerCase(ctx, x, y, taille, couleur) {
     ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,0.45)";
     ctx.fillRect(x + taille * 0.2, y + taille * 0.16, taille * 0.42, taille * 0.1);
-    ctx.fillStyle = "rgba(36,25,65,0.85)";
-    ctx.beginPath();
-    ctx.arc(x + taille * 0.36, y + taille * 0.56, taille * 0.055, 0, Math.PI * 2);
-    ctx.arc(x + taille * 0.64, y + taille * 0.56, taille * 0.055, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(255,130,180,0.55)";
-    ctx.fillRect(x + taille * 0.2, y + taille * 0.65, taille * 0.13, taille * 0.06);
-    ctx.fillRect(x + taille * 0.67, y + taille * 0.65, taille * 0.13, taille * 0.06);
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fillRect(x + taille * 0.18, y + taille * 0.82, taille * 0.64, taille * 0.06);
 }
 
 
@@ -1063,22 +1196,18 @@ function tetrisDessinerNuage(ctx, x, y, taille) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(taille, taille);
-    ctx.fillStyle = "rgba(255, 244, 250, 0.78)";
+    const nuage = ctx.createLinearGradient(-18, -18, 12, 14);
+    nuage.addColorStop(0, "rgba(255,255,255,0.94)");
+    nuage.addColorStop(1, "rgba(211,224,255,0.78)");
+    ctx.fillStyle = nuage;
     ctx.beginPath();
     ctx.arc(-18, 0, 13, 0, Math.PI * 2);
     ctx.arc(-4, -8, 17, 0, Math.PI * 2);
     ctx.arc(15, -3, 14, 0, Math.PI * 2);
     ctx.arc(27, 2, 10, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "rgba(77, 55, 96, 0.8)";
-    ctx.beginPath();
-    ctx.arc(-5, 1, 1.6, 0, Math.PI * 2);
-    ctx.arc(9, 1, 1.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(77, 55, 96, 0.8)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(2, 3, 3, 0.2, Math.PI - 0.2);
+    ctx.strokeStyle = "rgba(255,255,255,0.62)";
+    ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
 }
@@ -1103,20 +1232,28 @@ function tetrisDessinerCiel(ctx, date, animation) {
         }
     }
 
-    ctx.fillStyle = ciel.jour ? "#ffe49a" : "#fff3c9";
+    ctx.save();
+    ctx.translate(ciel.x, ciel.y);
+    ctx.globalAlpha = ciel.jour ? 0.34 : 0.2;
+    ctx.strokeStyle = ciel.jour ? "#fff0b0" : "#fff8de";
+    ctx.lineWidth = 2;
+    for (let rayon = 0; rayon < 8; rayon++) {
+        const angle = rayon * Math.PI / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(angle) * 34, Math.sin(angle) * 34);
+        ctx.lineTo(Math.cos(angle) * 41, Math.sin(angle) * 41);
+        ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 38);
+    halo.addColorStop(0, ciel.jour ? "#fff7cd" : "#fff9e9");
+    halo.addColorStop(0.64, ciel.jour ? "#ffe49a" : "#fff3c9");
+    halo.addColorStop(1, "rgba(255,228,154,0.12)");
+    ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(ciel.x, ciel.y, ciel.jour ? 29 : 23, 0, Math.PI * 2);
+    ctx.arc(0, 0, ciel.jour ? 29 : 23, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "rgba(111, 77, 98, 0.8)";
-    ctx.beginPath();
-    ctx.arc(ciel.x - 7, ciel.y - 2, 2, 0, Math.PI * 2);
-    ctx.arc(ciel.x + 7, ciel.y - 2, 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(111, 77, 98, 0.8)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(ciel.x, ciel.y + 3, 5, 0.2, Math.PI - 0.2);
-    ctx.stroke();
+    ctx.restore();
 
     tetrisDessinerNuage(ctx, ((animation * 7 + 25) % 390) - 45, 115, 0.8);
     tetrisDessinerNuage(ctx, ((animation * 4 + 210) % 400) - 45, 300, 0.65);
@@ -1124,10 +1261,22 @@ function tetrisDessinerCiel(ctx, date, animation) {
     ctx.fillRect(0, 0, TETRIS_LARGEUR, TETRIS_HAUTEUR);
 }
 
+function tetrisCalculerImpact(maintenant = performance.now()) {
+    if (tetrisDebutImpact === null) return 0;
+    const age = maintenant - tetrisDebutImpact;
+    if (age >= 180) {
+        tetrisDebutImpact = null;
+        return 0;
+    }
+    return Math.sin(age * 0.18) * 2 * (1 - age / 180);
+}
+
 function tetrisDessinerGrille() {
     if (!tetrisCtx) return;
 
     tetrisPreparerCanvas(tetrisCanvas, tetrisCtx, TETRIS_LARGEUR, TETRIS_HAUTEUR);
+    tetrisCtx.save();
+    tetrisCtx.translate(tetrisCalculerImpact(), 0);
 
     const mouvementReduit = window.matchMedia &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1173,6 +1322,58 @@ function tetrisDessinerGrille() {
             }
         }
     }
+    tetrisCtx.restore();
+}
+
+function tetrisDessinerDestruction(maintenant = performance.now()) {
+    if (!tetrisCtx || (!tetrisMorceauxDestruction.length && !tetrisFlashDestruction.length)) {
+        return;
+    }
+
+    const dureeFlash = 150;
+    const decalage = tetrisCalculerImpact(maintenant);
+    tetrisCtx.save();
+    tetrisCtx.beginPath();
+    tetrisCtx.rect(0, 0, TETRIS_LARGEUR, TETRIS_HAUTEUR);
+    tetrisCtx.clip();
+    tetrisCtx.translate(decalage, 0);
+
+    tetrisFlashDestruction = tetrisFlashDestruction.filter(flash => {
+        const progression = (maintenant - flash.debut) / dureeFlash;
+        if (progression >= 1) return false;
+        tetrisCtx.fillStyle = `rgba(255,255,255,${(1 - progression) * 0.8})`;
+        tetrisCtx.fillRect(0, flash.y, TETRIS_LARGEUR, TETRIS_CASE);
+        return true;
+    });
+
+    tetrisMorceauxDestruction = tetrisMorceauxDestruction.filter(morceau => {
+        const age = maintenant - morceau.debut;
+        if (age >= TETRIS_DUREE_EFFET_LIGNE) return false;
+
+        const temps = age / 16.67;
+        const progres = age / TETRIS_DUREE_EFFET_LIGNE;
+        const x = morceau.x + morceau.vitesseX * temps;
+        const y = morceau.y + morceau.vitesseY * temps + 0.12 * temps * temps;
+        if (y >= TETRIS_HAUTEUR) return false;
+
+        tetrisCtx.save();
+        tetrisCtx.globalAlpha = 1 - progres;
+        tetrisCtx.translate(x + TETRIS_CASE / 2, y + TETRIS_CASE / 2);
+        tetrisCtx.rotate(morceau.rotation + morceau.vitesseRotation * temps);
+        tetrisCtx.shadowColor = morceau.couleur;
+        tetrisCtx.shadowBlur = (1 - progres) * 12;
+        tetrisDessinerCase(
+            tetrisCtx,
+            -TETRIS_CASE / 2,
+            -TETRIS_CASE / 2,
+            TETRIS_CASE,
+            morceau.couleur
+        );
+        tetrisCtx.restore();
+        return true;
+    });
+
+    tetrisCtx.restore();
 }
 
 
@@ -1184,6 +1385,7 @@ function tetrisDessinerPiece() {
     if (!pieceTetris || !tetrisCtx) return;
 
     tetrisCtx.save();
+    tetrisCtx.translate(tetrisCalculerImpact(), 0);
     tetrisCtx.shadowColor = pieceTetris.couleur;
     tetrisCtx.shadowBlur = 7;
 
@@ -1265,14 +1467,9 @@ function tetrisDessinerProchainePiece() {
         tetrisCtxSuivant.stroke();
     }
 
-    const taille = 24;
     const forme = prochainePieceTetris.forme;
-
-    const formeLargeur = forme[0].length * taille;
-    const formeHauteur = forme.length * taille;
-
-    const departX = (largeur - formeLargeur) / 2;
-    const departY = (hauteur - formeHauteur) / 2;
+    const position = tetrisCalculerPositionApercu(forme, largeur, hauteur);
+    if (!position) return;
 
     for (let y = 0; y < forme.length; y++) {
         for (let x = 0; x < forme[y].length; x++) {
@@ -1281,13 +1478,47 @@ function tetrisDessinerProchainePiece() {
 
             tetrisDessinerCase(
                 tetrisCtxSuivant,
-                departX + x * taille,
-                departY + y * taille,
-                taille,
+                position.departX + x * position.taille,
+                position.departY + y * position.taille,
+                position.taille,
                 prochainePieceTetris.couleur
             );
         }
     }
+}
+
+function tetrisCalculerPositionApercu(forme, largeur, hauteur) {
+    let minX = forme[0].length;
+    let minY = forme.length;
+    let maxX = -1;
+    let maxY = -1;
+
+    for (let y = 0; y < forme.length; y++) {
+        for (let x = 0; x < forme[y].length; x++) {
+            if (!forme[y][x]) continue;
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x);
+            maxY = Math.max(maxY, y);
+        }
+    }
+    if (maxX < minX || maxY < minY) return null;
+
+    const taille = Math.min(
+        24,
+        largeur / (maxX - minX + 1),
+        hauteur / (maxY - minY + 1)
+    );
+
+    return {
+        taille,
+        departX: (largeur - (maxX - minX + 1) * taille) / 2 - minX * taille,
+        departY: (hauteur - (maxY - minY + 1) * taille) / 2 - minY * taille,
+        minX,
+        minY,
+        maxX,
+        maxY
+    };
 }
 
 
@@ -1299,6 +1530,7 @@ function tetrisDessiner() {
     if (!tetrisCtx) return;
 
     tetrisDessinerGrille();
+    tetrisDessinerDestruction();
     tetrisDessinerPiece();
 }
 
@@ -1331,6 +1563,7 @@ function tetrisBoucle(timestamp) {
     }
 
     if (tetrisEnCours) {
+        tetrisActualiserCompteCombo();
         tetrisDessiner();
 
         tetrisAnimation = requestAnimationFrame(
@@ -1373,6 +1606,9 @@ function demarrerTetris(etat = null) {
     tetrisEnPause = false;
     tetrisTutorielArreter();
     tetrisReinitialiserCombo();
+    tetrisMorceauxDestruction = [];
+    tetrisFlashDestruction = [];
+    tetrisDebutImpact = null;
     tetrisEnCours = true;
     tetrisInitialiserAudio();
     if (tetrisMusique) {
@@ -1588,7 +1824,7 @@ function tetrisMettreEnPause() {
         tetrisTimeoutCombo = null;
         tetrisComboRestant = Math.max(
             0,
-            5000 - (performance.now() - tetrisDerniereLigne)
+            TETRIS_DUREE_COMBO - (performance.now() - tetrisDerniereLigne)
         );
     } else {
         tetrisComboRestant = 0;
@@ -1614,8 +1850,13 @@ function tetrisRelancerPartie() {
     tetrisTransitionLente = true;
 
     if (tetrisCombo > 0 && tetrisComboRestant > 0) {
-        tetrisDerniereLigne = performance.now() - (5000 - tetrisComboRestant);
-        tetrisTimeoutCombo = setTimeout(tetrisReinitialiserCombo, tetrisComboRestant);
+        tetrisDerniereLigne = performance.now() -
+            (TETRIS_DUREE_COMBO - tetrisComboRestant);
+        tetrisTimeoutCombo = setTimeout(
+            tetrisReinitialiserCombo,
+            tetrisComboRestant
+        );
+        tetrisActualiserCompteCombo();
     } else if (tetrisCombo > 0) {
         tetrisReinitialiserCombo();
     }
@@ -1745,7 +1986,7 @@ const TETRIS_TUTORIEL_TEXTES = [
     "Étape 3/6 : accélère la descente avec ↓.",
     "Étape 4/6 : fais-la tomber d'un coup avec Espace (ou Chute).",
     "Étape 5/6 : complète la ligne du bas avec le carré !",
-    "Étape 6/6 : vite, une 2e ligne en 5 s lance un COMBO !",
+    "Étape 6/6 : vite, une 2e ligne en 15 s lance un COMBO !",
     "Bravo, le tutoriel est terminé !"
 ];
 
@@ -1882,6 +2123,90 @@ document.addEventListener("keydown", function(event) {
    28. COMMANDES DES BOUTONS
 ===================================================== */
 
+function tetrisConnecterDeplacementContinu(bouton, direction) {
+    if (!bouton) return;
+
+    if (bouton.dataset.tetrisContinuConnecte === "oui") return;
+
+    bouton.dataset.tetrisContinuConnecte = "oui";
+
+    let pointeurActif = null;
+    let repetitionInitiale = null;
+    let intervalleRepetition = null;
+    let dernierAppuiPointeur = -Infinity;
+
+    function arreterRepetition(event) {
+        if (
+            pointeurActif !== null &&
+            event &&
+            event.pointerId !== undefined &&
+            event.pointerId !== pointeurActif
+        ) {
+            return;
+        }
+        if (repetitionInitiale !== null) {
+            clearTimeout(repetitionInitiale);
+            repetitionInitiale = null;
+        }
+        if (intervalleRepetition !== null) {
+            clearInterval(intervalleRepetition);
+            intervalleRepetition = null;
+        }
+        pointeurActif = null;
+    }
+
+    function deplacer() {
+        if (!tetrisEnCours) {
+            arreterRepetition();
+            return;
+        }
+        tetrisDeplacer(direction);
+    }
+
+    bouton.addEventListener("pointerdown", event => {
+        if (
+            pointeurActif !== null ||
+            event.isPrimary === false ||
+            (event.button !== undefined && event.button !== 0)
+        ) {
+            return;
+        }
+        event.preventDefault();
+        pointeurActif = event.pointerId === undefined ? 0 : event.pointerId;
+        dernierAppuiPointeur = performance.now();
+        deplacer();
+        repetitionInitiale = setTimeout(() => {
+            repetitionInitiale = null;
+            if (pointeurActif !== null) {
+                intervalleRepetition = setInterval(
+                    deplacer,
+                    TETRIS_INTERVALLE_REPETITION
+                );
+            }
+        }, TETRIS_DELAI_REPETITION);
+    });
+
+    for (const evenement of [
+        "pointerup",
+        "pointercancel",
+        "pointerleave",
+        "lostpointercapture"
+    ]) {
+        bouton.addEventListener(evenement, arreterRepetition);
+    }
+
+    bouton.addEventListener("click", event => {
+        event.preventDefault();
+        if (
+            event.detail !== 0 &&
+            performance.now() - dernierAppuiPointeur < 500
+        ) {
+            return;
+        }
+        tetrisDeplacer(direction);
+    });
+}
+
 function tetrisConnecterBouton(bouton, action) {
     if (!bouton) return;
 
@@ -1896,14 +2221,14 @@ function tetrisConnecterBouton(bouton, action) {
 }
 
 
-tetrisConnecterBouton(
+tetrisConnecterDeplacementContinu(
     tetrisBoutonGauche,
-    () => tetrisDeplacer(-1)
+    -1
 );
 
-tetrisConnecterBouton(
+tetrisConnecterDeplacementContinu(
     tetrisBoutonDroite,
-    () => tetrisDeplacer(1)
+    1
 );
 
 tetrisConnecterBouton(
