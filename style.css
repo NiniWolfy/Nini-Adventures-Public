@@ -8404,3 +8404,36 @@ body .nini-header .header-logo h1 {
     max-height: 9vh;
     margin: 0 auto;
 }
+
+/* Aucune sélection de texte dans tout le jeu */
+html, body, body * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html *::selection {
+    background: transparent;
+}
+
+input, textarea, [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* Texte d'accueil centré sous le titre */
+body .nini-accueil-entete {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+body .nini-accueil-entete h2,
+body .nini-accueil-entete p {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
