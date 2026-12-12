@@ -7219,23 +7219,22 @@ footer p:last-child {
     width: min(100%, 210px);
     aspect-ratio: 1;
     flex: 0 0 auto;
-    background-image: url("assets/nini-tetris-chibi.png");
-    background-size: 300% 400%;
+    background-image: url("assets/nini-tetris-matin.png");
+    background-size: 400% 400%;
     background-repeat: no-repeat;
     filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .35));
-    animation: tetris-chibi-flotte 3s ease-in-out infinite;
+    animation: tetris-chibi-images 2s steps(1, end) infinite;
 }
 
 .tetris-chibi[data-joie]:not([data-joie="0"]) {
-    animation: tetris-chibi-joie .45s ease-in-out infinite alternate;
+    animation-duration: 1s;
 }
 
-@keyframes tetris-chibi-flotte {
-    50% { transform: translateY(-4px); }
-}
-
-@keyframes tetris-chibi-joie {
-    to { transform: translateY(calc(-1 * var(--tetris-bond, 5px))) rotate(3deg); }
+@keyframes tetris-chibi-images {
+    0% { background-position-x: 0%; }
+    25% { background-position-x: 33.333333%; }
+    50% { background-position-x: 66.666667%; }
+    75%, 100% { background-position-x: 100%; }
 }
 
 #jeu-tetris #tetris-message-nini {
@@ -7267,6 +7266,12 @@ footer p:last-child {
     background: linear-gradient(145deg, #34214c, #17132d);
     box-shadow: 0 0 0 100vmax rgba(7, 5, 23, .76), 0 0 32px rgba(255, 131, 210, .4);
     text-align: center;
+    animation: tetris-fin-centre .4s ease both;
+}
+
+@keyframes tetris-fin-centre {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(.96); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
 #jeu-tetris #tetris-fin h3 {
@@ -7280,8 +7285,55 @@ footer p:last-child {
 
 #jeu-tetris .tetris-chibi-defaite {
     width: min(36vw, 155px);
-    background-position: 50% 100%;
-    animation: none;
+    background-image: url("assets/nini-tetris-emotions.png");
+    background-position-y: 100%;
+}
+
+#jeu-tetris .tetris-plateau { position: relative; }
+
+.tetris-combo-annonce {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 50%;
+    width: max-content;
+    max-width: 90%;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    color: #fff7cc;
+    font-weight: 900;
+    font-size: clamp(20px, 5vw, 34px);
+    text-align: center;
+    text-shadow: 0 2px 0 #9c297f, 0 0 12px #f758c0, 0 0 22px #ffdf71;
+}
+
+.tetris-combo-annonce::before,
+.tetris-combo-annonce::after {
+    position: absolute;
+    color: #ffec89;
+    font-size: .8em;
+    content: "✦";
+}
+
+.tetris-combo-annonce::before { left: -.9em; top: -.5em; }
+.tetris-combo-annonce::after { right: -.9em; bottom: -.5em; }
+
+.tetris-combo-annonce.actif { animation: tetris-combo-rebond 1.4s ease-out forwards; }
+.tetris-combo-annonce.actif::before { animation: tetris-combo-etoile .7s ease-in-out infinite alternate; }
+.tetris-combo-annonce.actif::after { animation: tetris-combo-etoile .7s .2s ease-in-out infinite alternate; }
+
+@keyframes tetris-combo-rebond {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+    35% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+    55% { opacity: 1; transform: translate(-50%, -50%) scale(.95); }
+    75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -65%) scale(1); }
+}
+
+@keyframes tetris-combo-etoile {
+    from { opacity: .5; transform: scale(.65) rotate(-20deg); }
+    to { opacity: 1; transform: scale(1.35) rotate(25deg); }
 }
 
 @media (max-width: 600px) {
@@ -7325,6 +7377,14 @@ footer p:last-child {
 
 @media (prefers-reduced-motion: reduce) {
     .tetris-chibi, .tetris-chibi[data-joie] { animation: none; }
+    .tetris-combo-annonce.actif { animation: tetris-combo-statique 1.4s linear forwards; }
+    .tetris-combo-annonce.actif::before,
+    .tetris-combo-annonce.actif::after { animation: none; }
+}
+
+@keyframes tetris-combo-statique {
+    0%, 80% { opacity: 1; }
+    100% { opacity: 0; }
 }
 
 @media (max-width: 360px) and (max-height: 600px) {

@@ -40,6 +40,7 @@ const TETRIS_LIGNES = 20;
 const TETRIS_CASE = 30;
 
 const TETRIS_CLE_RECORD = "nini-tetris-record";
+const TETRIS_VOLUME_MUSIQUE = 0.2;
 
 
 /* =====================================================
@@ -71,6 +72,8 @@ let tetrisDerniereLigne = 0;
 let tetrisTimeoutCombo = null;
 let tetrisTimeoutReaction = null;
 let tetrisIntervalleCompagnon = null;
+let tetrisTimeoutInvitation = null;
+let tetrisPiecesPosees = 0;
 let tetrisParole = null;
 let tetrisSonActif = typeof window.obtenirEtatSonNini === "function"
     ? window.obtenirEtatSonNini()
@@ -106,7 +109,7 @@ function tetrisJouerMusique() {
     if (!tetrisMusique) {
         tetrisMusique = new Audio("music/Tetrisou.mp3");
         tetrisMusique.loop = true;
-        tetrisMusique.volume = 0.6;
+        tetrisMusique.volume = TETRIS_VOLUME_MUSIQUE;
     }
 
     tetrisMusique.play().catch(erreur => {
@@ -220,6 +223,7 @@ const tetrisElementScore = document.getElementById("tetris-score");
 const tetrisElementLignes = document.getElementById("tetris-lignes");
 const tetrisElementNiveau = document.getElementById("tetris-niveau");
 const tetrisElementCombo = document.getElementById("tetris-combo");
+const tetrisAnnonceCombo = document.getElementById("tetris-combo-annonce");
 const tetrisChibi = document.getElementById("tetris-chibi");
 const tetrisMessageNini = document.getElementById("tetris-message-nini");
 const tetrisSection = document.getElementById("jeu-tetris");
@@ -248,10 +252,16 @@ function tetrisActiviteHeure() {
 
 function tetrisAfficherNini(pose, description, message, joie = 0) {
     if (!tetrisChibi) return;
-    tetrisChibi.style.backgroundPosition =
-        `${(pose % 3) * 50}% ${Math.floor(pose / 3) * 100 / 3}%`;
+    const animations = [
+        ["matin", 0], ["matin", 1], ["matin", 2], ["matin", 3],
+        ["jour", 0], ["jour", 1], ["jour", 2],
+        ["emotions", 0], ["emotions", 1], ["emotions", 2],
+        ["emotions", 3], ["jour", 3]
+    ];
+    const [planche, ligne] = animations[pose];
+    tetrisChibi.style.backgroundImage = `url("assets/nini-tetris-${planche}.png")`;
+    tetrisChibi.style.backgroundPositionY = `${ligne * 100 / 3}%`;
     tetrisChibi.dataset.joie = String(Math.min(10, joie));
-    tetrisChibi.style.setProperty("--tetris-bond", `${3 + Math.min(10, joie)}px`);
     tetrisChibi.setAttribute("aria-label", description);
     if (tetrisMessageNini) tetrisMessageNini.textContent = message;
 }
@@ -294,12 +304,14 @@ function tetrisActualiserDecor() {
 function tetrisDemarrerCompagnon() {
     clearInterval(tetrisIntervalleCompagnon);
     clearTimeout(tetrisTimeoutReaction);
+    clearTimeout(tetrisTimeoutInvitation);
     tetrisTimeoutReaction = null;
+    tetrisTimeoutInvitation = null;
     tetrisActualiserNini();
     tetrisActualiserDecor();
     tetrisIntervalleCompagnon = setInterval(() => {
         tetrisActualiserDecor();
-        if (!tetrisEnCours || tetrisTimeoutReaction) return;
+        if (!tetrisEnCours || tetrisTimeoutReaction || tetrisPiecesPosees < 3) return;
         if (tetrisSituationDifficile()) {
             tetrisActualiserNini();
         } else if (Math.random() < 0.5) {
@@ -318,8 +330,10 @@ function tetrisDemarrerCompagnon() {
 function tetrisArreterCompagnon() {
     clearInterval(tetrisIntervalleCompagnon);
     clearTimeout(tetrisTimeoutReaction);
+    clearTimeout(tetrisTimeoutInvitation);
     tetrisIntervalleCompagnon = null;
     tetrisTimeoutReaction = null;
+    tetrisTimeoutInvitation = null;
 }
 
 function tetrisReinitialiserCombo() {
@@ -342,6 +356,12 @@ function tetrisAjouterCombo() {
         const bonus = (tetrisCombo - 1) * 100;
         scoreTetris += bonus;
         if (tetrisElementCombo) tetrisElementCombo.textContent = `×${tetrisCombo} (+${bonus})`;
+        if (tetrisAnnonceCombo) {
+            tetrisAnnonceCombo.textContent = `COMBO ! ×${tetrisCombo}`;
+            tetrisAnnonceCombo.classList.remove("actif");
+            void tetrisAnnonceCombo.offsetWidth;
+            tetrisAnnonceCombo.classList.add("actif");
+        }
         tetrisAnnoncerCombo();
         const message = tetrisCombo >= 10 ? "Incroyable ! Tu es formidable !" :
             tetrisCombo >= 5 ? "Génial ! Continue comme ça !" : "Bravo, super combo !";
@@ -648,6 +668,20 @@ function tetrisBloquerPiece() {
 
     tetrisJouerSonPose();
     tetrisSupprimerLignes();
+    tetrisPiecesPosees++;
+    if (tetrisPiecesPosees === 3) {
+        const inviter = () => {
+            tetrisTimeoutInvitation = null;
+            if (tetrisEnCours) {
+                tetrisReagir(11, "Nini t'invite à jouer", "On joue ensemble ?");
+            }
+        };
+        if (tetrisTimeoutReaction) {
+            tetrisTimeoutInvitation = setTimeout(inviter, 2500);
+        } else {
+            inviter();
+        }
+    }
     if (!tetrisTimeoutReaction) tetrisActualiserNini();
 
     if (!tetrisEnCours) return;
@@ -821,28 +855,108 @@ function tetrisDessinerCase(ctx, x, y, taille, couleur) {
    19. DESSIN DU PLATEAU
 ===================================================== */
 
+function tetrisCalculerCiel(date) {
+    const heure = date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600;
+    const couleurs = [
+        [0, [24, 27, 65], [61, 53, 105]],
+        [5, [50, 42, 91], [138, 91, 126]],
+        [6, [112, 82, 150], [255, 164, 157]],
+        [8, [91, 161, 197], [255, 213, 192]],
+        [12, [95, 175, 205], [232, 231, 220]],
+        [17, [100, 145, 190], [255, 215, 177]],
+        [19, [116, 77, 137], [245, 144, 151]],
+        [21, [41, 40, 82], [105, 88, 130]],
+        [24, [24, 27, 65], [61, 53, 105]]
+    ];
+    const suivant = couleurs.findIndex(entree => entree[0] > heure);
+    const debut = couleurs[suivant - 1];
+    const fin = couleurs[suivant];
+    const progression = (heure - debut[0]) / (fin[0] - debut[0]);
+    const melanger = (a, b) => `rgb(${a.map((valeur, i) =>
+        Math.round(valeur + (b[i] - valeur) * progression)).join(",")})`;
+    const jour = heure >= 6 && heure < 18;
+    const parcours = jour ? (heure - 6) / 12 : ((heure + 6) % 24) / 12;
+
+    return {
+        haut: melanger(debut[1], fin[1]),
+        bas: melanger(debut[2], fin[2]),
+        jour,
+        x: 25 + parcours * 250,
+        y: 440 - Math.sin(parcours * Math.PI) * 315
+    };
+}
+
+function tetrisDessinerNuage(ctx, x, y, taille) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(taille, taille);
+    ctx.fillStyle = "rgba(255, 244, 250, 0.78)";
+    ctx.beginPath();
+    ctx.arc(-18, 0, 13, 0, Math.PI * 2);
+    ctx.arc(-4, -8, 17, 0, Math.PI * 2);
+    ctx.arc(15, -3, 14, 0, Math.PI * 2);
+    ctx.arc(27, 2, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(77, 55, 96, 0.8)";
+    ctx.beginPath();
+    ctx.arc(-5, 1, 1.6, 0, Math.PI * 2);
+    ctx.arc(9, 1, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(77, 55, 96, 0.8)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(2, 3, 3, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function tetrisDessinerCiel(ctx, date, animation) {
+    const ciel = tetrisCalculerCiel(date);
+    const fond = ctx.createLinearGradient(0, 0, 0, tetrisCanvas.height);
+    fond.addColorStop(0, ciel.haut);
+    fond.addColorStop(1, ciel.bas);
+    ctx.fillStyle = fond;
+    ctx.fillRect(0, 0, tetrisCanvas.width, tetrisCanvas.height);
+
+    if (!ciel.jour) {
+        ctx.fillStyle = "rgba(255, 249, 218, 0.8)";
+        for (let i = 0; i < 20; i++) {
+            const x = (i * 73 + 19) % 300;
+            const y = (i * 101 + 24) % 510;
+            const taille = 1 + (Math.sin(animation * 2 + i) + 1) * 0.65;
+            ctx.beginPath();
+            ctx.arc(x, y, taille, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    ctx.fillStyle = ciel.jour ? "#ffe49a" : "#fff3c9";
+    ctx.beginPath();
+    ctx.arc(ciel.x, ciel.y, ciel.jour ? 29 : 23, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(111, 77, 98, 0.8)";
+    ctx.beginPath();
+    ctx.arc(ciel.x - 7, ciel.y - 2, 2, 0, Math.PI * 2);
+    ctx.arc(ciel.x + 7, ciel.y - 2, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(111, 77, 98, 0.8)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(ciel.x, ciel.y + 3, 5, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+
+    tetrisDessinerNuage(ctx, ((animation * 7 + 25) % 390) - 45, 115, 0.8);
+    tetrisDessinerNuage(ctx, ((animation * 4 + 210) % 400) - 45, 300, 0.65);
+    ctx.fillStyle = "rgba(24, 18, 47, 0.18)";
+    ctx.fillRect(0, 0, tetrisCanvas.width, tetrisCanvas.height);
+}
+
 function tetrisDessinerGrille() {
     if (!tetrisCtx) return;
 
-    const fond = tetrisCtx.createLinearGradient(
-        0,
-        0,
-        tetrisCanvas.width,
-        tetrisCanvas.height
-    );
-
-    fond.addColorStop(0, "#111b3a");
-    fond.addColorStop(0.52, "#11112d");
-    fond.addColorStop(1, "#211332");
-
-    tetrisCtx.fillStyle = fond;
-
-    tetrisCtx.fillRect(
-        0,
-        0,
-        tetrisCanvas.width,
-        tetrisCanvas.height
-    );
+    const mouvementReduit = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    tetrisDessinerCiel(tetrisCtx, new Date(), mouvementReduit ? 0 : performance.now() / 1000);
 
     for (let y = 0; y < TETRIS_LIGNES; y++) {
         for (let x = 0; x < TETRIS_COLONNES; x++) {
@@ -1078,13 +1192,15 @@ function demarrerTetris() {
     if (tetrisMusique) {
         tetrisMusique.pause();
         tetrisMusique.currentTime = 0;
-        tetrisMusique.volume = 0.6;
+        tetrisMusique.volume = TETRIS_VOLUME_MUSIQUE;
     }
     tetrisJouerMusique();
 
     scoreTetris = 0;
     lignesTetris = 0;
     niveauTetris = 1;
+    tetrisPiecesPosees = 0;
+    if (tetrisAnnonceCombo) tetrisAnnonceCombo.classList.remove("actif");
 
     vitesseTetris = 700;
 
@@ -1123,6 +1239,7 @@ function tetrisTerminer() {
     tetrisArreterCompagnon();
     tetrisReinitialiserCombo();
     tetrisArreterParole();
+    if (tetrisAnnonceCombo) tetrisAnnonceCombo.classList.remove("actif");
     tetrisFondreMusique();
     tetrisJouerDefaite();
     tetrisAfficherNini(10, "Nini pleure et boude", "Oh non… On réessaie ?");
@@ -1158,6 +1275,7 @@ function arreterTetris() {
     tetrisEnCours = false;
     tetrisArreterFondu();
     tetrisArreterParole();
+    if (tetrisAnnonceCombo) tetrisAnnonceCombo.classList.remove("actif");
     tetrisArreterCompagnon();
     tetrisReinitialiserCombo();
     if (tetrisMusique) tetrisMusique.pause();
