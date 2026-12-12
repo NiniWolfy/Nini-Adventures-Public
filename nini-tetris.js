@@ -74,6 +74,8 @@ let accumulationTetris = 0;
 let tetrisMusique = null;
 let tetrisContexteAudio = null;
 let tetrisFondu = null;
+let tetrisTransitionVolume = null;
+let tetrisVolumeCible = null;
 let tetrisCombo = 0;
 let tetrisDerniereLigne = 0;
 let tetrisTimeoutCombo = null;
@@ -135,10 +137,33 @@ function tetrisChargerApplaudissements() {
 }
 
 function tetrisActualiserVolumeMusique() {
-    if (!tetrisMusique || !tetrisEnCours || tetrisFondu !== null) return;
-    tetrisMusique.volume = tetrisParole || tetrisApplaudissement || tetrisMinuteriePose !== null
+    if (!tetrisMusique || !tetrisEnCours || !tetrisSonActif || tetrisFondu !== null) return;
+    const cible = tetrisParole || tetrisApplaudissement || tetrisMinuteriePose !== null
         ? TETRIS_VOLUME_MUSIQUE_EFFET
         : TETRIS_VOLUME_MUSIQUE;
+    if (tetrisTransitionVolume !== null && tetrisVolumeCible === cible) return;
+
+    tetrisArreterTransitionVolume();
+    const volumeInitial = tetrisMusique.volume;
+    if (volumeInitial === cible) return;
+
+    const debut = performance.now();
+    const duree = cible < volumeInitial ? 200 : 500;
+    tetrisVolumeCible = cible;
+    tetrisTransitionVolume = setInterval(() => {
+        const progression = Math.min(1, (performance.now() - debut) / duree);
+        const lissage = progression * progression * (3 - 2 * progression);
+        tetrisMusique.volume = volumeInitial + (cible - volumeInitial) * lissage;
+        if (progression >= 1) tetrisArreterTransitionVolume();
+    }, 16);
+}
+
+function tetrisArreterTransitionVolume() {
+    if (tetrisTransitionVolume !== null) {
+        clearInterval(tetrisTransitionVolume);
+        tetrisTransitionVolume = null;
+    }
+    tetrisVolumeCible = null;
 }
 
 function tetrisJouerMusique() {
@@ -167,6 +192,7 @@ function tetrisArreterFondu() {
 
 function tetrisFondreMusique() {
     tetrisArreterFondu();
+    tetrisArreterTransitionVolume();
     if (!tetrisMusique || tetrisMusique.paused) return;
 
     const debut = performance.now();
@@ -305,7 +331,11 @@ window.addEventListener("nini:son-change", evenement => {
     if (!tetrisSonActif) {
         tetrisArreterFondu();
         tetrisArreterEffets();
-        if (tetrisMusique) tetrisMusique.pause();
+        tetrisArreterTransitionVolume();
+        if (tetrisMusique) {
+            tetrisMusique.pause();
+            tetrisMusique.volume = TETRIS_VOLUME_MUSIQUE;
+        }
     } else if (tetrisEnCours) {
         tetrisInitialiserAudio();
         tetrisJouerMusique();
@@ -1284,6 +1314,7 @@ function demarrerTetris() {
 
     tetrisArreterFondu();
     tetrisArreterEffets();
+    tetrisArreterTransitionVolume();
     tetrisReinitialiserCombo();
     tetrisEnCours = true;
     tetrisInitialiserAudio();
@@ -1373,6 +1404,7 @@ function arreterTetris() {
     tetrisEnCours = false;
     tetrisArreterFondu();
     tetrisArreterEffets();
+    tetrisArreterTransitionVolume();
     if (tetrisAnnonceCombo) tetrisAnnonceCombo.classList.remove("actif");
     tetrisArreterCompagnon();
     tetrisReinitialiserCombo();
