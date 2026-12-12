@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nini-adventures-v33';
+const CACHE_NAME = 'nini-adventures-v34';
 const CACHE_PREFIX = 'nini-adventures-';
 const APP_ASSETS = [
     './',
@@ -64,6 +64,20 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
         (async () => {
             const cache = await caches.open(CACHE_NAME);
+
+            // Pages, styles et scripts : réseau d'abord pour toujours afficher la dernière version
+            if (request.mode === 'navigate' || ['style', 'script'].includes(request.destination)) {
+                try {
+                    const fresh = await fetch(request, { cache: 'no-cache' });
+                    if (fresh.ok) {
+                        await cache.put(request, fresh.clone());
+                        return fresh;
+                    }
+                } catch {
+                    // Hors ligne : on utilise la copie en cache
+                }
+            }
+
             const cachedResponse = await cache.match(request);
             if (cachedResponse) {
                 const range = request.headers.get('Range');
