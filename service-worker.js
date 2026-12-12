@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nini-adventures-v36';
+const CACHE_NAME = 'nini-adventures-v37';
 const CACHE_PREFIX = 'nini-adventures-';
 const APP_ASSETS = [
     './',
