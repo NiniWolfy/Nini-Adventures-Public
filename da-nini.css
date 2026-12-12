@@ -1,0 +1,349 @@
+/* =====================================================
+   DA Nini Adventures : style commun à tout le jeu
+   (reprend l'écran de démarrage : violet cosmique,
+   contour blanc, relief kawaii, police Lilita One)
+   Habillage visuel uniquement : aucune taille ni mise en page.
+===================================================== */
+
+:root {
+    --da-police: "Lilita One", "Arial Black", sans-serif;
+    --da-violet-clair: #c79bff;
+    --da-violet: #9a5cf0;
+    --da-violet-fonce: #6a35c4;
+    --da-bord: #3d1a7a;
+    --da-nuit: #1c0e45;
+    --da-nuit-2: #2e1568;
+    --da-lueur: rgba(170, 110, 255, 0.75);
+    --da-texte-doux: #e8d8ff;
+}
+
+/* ---------- Fond : la nébuleuse du départ, assombrie ---------- */
+body:has(#jeu:not([hidden]), #jeu-jump:not([hidden]), #jeu-tetris:not([hidden]), #jeu-rush:not([hidden]), #selection-niveaux:not([hidden]), #accueil:not([hidden])) {
+    background:
+        linear-gradient(rgba(18, 7, 46, 0.78), rgba(18, 7, 46, 0.88)),
+        url("assets/nini-depart.png") center / cover fixed no-repeat;
+}
+
+/* ---------- Titres des jeux ---------- */
+#selection-niveaux h2,
+#jeu h2,
+#jeu-jump > h2,
+#jeu-tetris > h2,
+#jeu-rush h2,
+#fin-jeu h3,
+#jump-fin h3,
+#tetris-fin h3,
+.nini-menu-pause-contenu h2,
+.jump-menu-carte h3,
+#jeu-jump #jump-pause h3,
+#jeu-jump #jump-pause h2,
+.rush-overlay-contenu h2 {
+    font-family: var(--da-police);
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: #fff;
+    text-shadow: 0 3px 0 var(--da-bord), 0 0 14px var(--da-lueur);
+}
+
+/* ---------- Boutons : pilule violette à contour blanc ---------- */
+body .bouton-retour,
+body #demarrer,
+body #bouton-infini,
+body #fin-jeu button,
+body #jump-fin button,
+body #tetris-fin button,
+body #jump-demarrer,
+body #jump-reprendre-sauvegarde,
+body #jump-tutoriel,
+body #jump-reprendre,
+body #jump-recommencer,
+body #tetris-demarrer,
+body #tetris-charger,
+body #tetris-tutoriel-bouton,
+body #rush-bouton-demarrer,
+body #rush-bouton-rejouer,
+body .nini-menu-pause button,
+body .nini-bouton-son,
+body .nini-bouton-pause,
+body .commandes-tetris button,
+body .rush-commandes-mobiles button,
+body .nini-retour-demarrage {
+    border-color: #fff;
+    border-style: solid;
+    background: linear-gradient(180deg, var(--da-violet-clair) 0%, var(--da-violet) 50%, var(--da-violet-fonce) 100%);
+    color: #fff;
+    font-family: var(--da-police);
+    font-weight: 400;
+    letter-spacing: 0.8px;
+    text-shadow: 0 2px 0 var(--da-bord), 0 0 8px rgba(230, 200, 255, 0.7);
+    box-shadow:
+        0 0 0 2px #fff,
+        0 4px 0 2px var(--da-bord),
+        0 0 16px var(--da-lueur),
+        inset 0 -3px 6px rgba(40, 10, 100, 0.4),
+        inset 0 3px 4px rgba(255, 255, 255, 0.35);
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+body .bouton-retour:hover,
+body #demarrer:hover,
+body #bouton-infini:hover:not(:disabled),
+body #fin-jeu button:hover,
+body #jump-fin button:hover,
+body #tetris-fin button:hover,
+body #jump-demarrer:hover,
+body #jump-tutoriel:hover,
+body #tetris-demarrer:hover,
+body #tetris-tutoriel-bouton:hover,
+body #rush-bouton-demarrer:hover,
+body #rush-bouton-rejouer:hover,
+body .nini-menu-pause button:hover,
+body .nini-bouton-son:hover,
+body .nini-bouton-pause:hover {
+    filter: brightness(1.12);
+}
+
+body .bouton-retour:active,
+body #demarrer:active,
+body #fin-jeu button:active,
+body #jump-fin button:active,
+body #tetris-fin button:active,
+body #jump-demarrer:active,
+body #tetris-demarrer:active,
+body #rush-bouton-demarrer:active,
+body #rush-bouton-rejouer:active,
+body .nini-menu-pause button:active,
+body .nini-bouton-son:active,
+body .nini-bouton-pause:active,
+body .commandes-tetris button:active,
+body .rush-commandes-mobiles button:active {
+    filter: brightness(0.92);
+}
+
+/* Boutons secondaires : même famille, version nuit */
+body #jump-tutoriel,
+body #tetris-tutoriel-bouton,
+body #tetris-charger,
+body #jump-reprendre-sauvegarde,
+body .nini-menu-pause .nini-commandes,
+body .nini-menu-pause .nini-accueil {
+    background: linear-gradient(180deg, #7a52c9 0%, #5a33a8 55%, #3f2185 100%);
+}
+
+/* ---------- Panneaux : carte violette à contour blanc ---------- */
+body #fin-jeu,
+body #jump-fin,
+body #tetris-fin,
+body .nini-menu-pause-contenu,
+body .jump-menu-carte,
+body #jeu-jump #jump-pause,
+body #jeu-rush .rush-overlay-contenu,
+body #jeu-tetris #tetris-fin:not([hidden]) {
+    border: 3px solid #fff;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(199, 155, 255, 0.32), transparent 70%),
+        linear-gradient(160deg, var(--da-nuit-2), var(--da-nuit));
+    box-shadow:
+        0 0 0 2px var(--da-bord),
+        0 0 26px var(--da-lueur),
+        inset 0 0 18px rgba(170, 110, 255, 0.25);
+    color: #fff;
+}
+
+body #fin-jeu p,
+body #jump-fin p,
+body #tetris-fin p,
+body .nini-menu-pause-contenu p,
+body .jump-menu-carte p,
+body #jeu-rush .rush-overlay-contenu p {
+    color: var(--da-texte-doux);
+}
+
+body #fin-jeu strong,
+body #jump-fin strong,
+body #tetris-fin strong,
+body .rush-resultats strong {
+    font-family: var(--da-police);
+    font-weight: 400;
+    color: #ffe08a;
+    text-shadow: 0 2px 0 var(--da-bord);
+}
+
+/* ---------- HUD : pastilles violettes ---------- */
+body .statistique-hud-nini,
+body .rush-stat,
+body .game-info .info-score,
+body .game-info .info-temps,
+body .tetris-prochaine-piece,
+body #jeu .info-haut > div,
+body #jeu-jump .info-haut > div {
+    border-color: rgba(255, 255, 255, 0.85);
+    background: linear-gradient(160deg, rgba(74, 36, 148, 0.92), rgba(32, 14, 74, 0.94));
+    box-shadow: 0 0 0 1px var(--da-bord), 0 0 12px rgba(170, 110, 255, 0.5);
+}
+
+body .libelle-hud-nini,
+body .info-label,
+body .rush-stat span {
+    font-family: var(--da-police);
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: #d9bfff;
+}
+
+body .rush-stat strong,
+body #tetris-score,
+body #tetris-lignes,
+body #tetris-niveau,
+body #tetris-combo,
+body .statistique-hud-nini strong {
+    font-family: var(--da-police);
+    font-weight: 400;
+    color: #fff;
+    text-shadow: 0 2px 0 var(--da-bord);
+}
+
+/* ---------- Sélection des niveaux (Bubulles) ---------- */
+body .carte-niveau.niveau-debloque,
+body .carte-niveau:not(.niveau-verrouille):not(:disabled) {
+    border-color: #fff;
+    background: linear-gradient(180deg, #a76cf5, #6a35c4);
+    box-shadow: 0 0 0 1px var(--da-bord), 0 3px 0 var(--da-bord), 0 0 10px var(--da-lueur);
+}
+
+body .carte-niveau.niveau-verrouille,
+body .carte-niveau:disabled {
+    border-color: rgba(255, 255, 255, 0.35);
+    background: linear-gradient(180deg, #3a2470, #24134d);
+    box-shadow: none;
+}
+
+body .numero-niveau {
+    font-family: var(--da-police);
+    font-weight: 400;
+}
+
+/* ---------- Cartes de la sélection de jeux ---------- */
+body .nini-carte {
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px var(--da-bord), 0 0 22px var(--da-lueur);
+}
+
+body .nini-carte-action {
+    font-family: var(--da-police);
+    font-weight: 400;
+    letter-spacing: 1px;
+}
+
+body .nini-carte h3 {
+    font-family: var(--da-police);
+    font-weight: 400;
+    text-shadow: 0 2px 0 var(--da-bord);
+}
+
+/* ---------- Sélection de jeux ---------- */
+body #accueil.nini-accueil {
+    border: 3px solid #fff;
+    background:
+        radial-gradient(ellipse at 15% 15%, rgba(199, 155, 255, 0.28), transparent 45%),
+        radial-gradient(ellipse at 85% 75%, rgba(255, 120, 220, 0.18), transparent 45%),
+        linear-gradient(160deg, rgba(58, 26, 120, 0.82), rgba(24, 10, 58, 0.9));
+    box-shadow: 0 0 0 2px var(--da-bord), 0 0 30px var(--da-lueur);
+}
+
+body #accueil .nini-carte {
+    --couleur-carte: #e2c9ff !important;
+    border: 3px solid #fff;
+    background: linear-gradient(160deg, #3a1a78, #1c0e45);
+    box-shadow: 0 0 0 2px var(--da-bord), 0 6px 0 2px var(--da-bord), 0 0 22px var(--da-lueur);
+}
+
+body #accueil .nini-carte-categorie {
+    font-family: var(--da-police);
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #ffd6f5;
+}
+
+body #accueil .nini-carte-contenu h3 {
+    font-family: var(--da-police);
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-shadow: 0 3px 0 var(--da-bord), 0 0 12px var(--da-lueur);
+}
+
+body #accueil .nini-carte-contenu p { color: var(--da-texte-doux); }
+
+body #accueil .nini-carte-action {
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--da-violet-clair), var(--da-violet) 50%, var(--da-violet-fonce));
+    font-family: var(--da-police);
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 0 var(--da-bord);
+    box-shadow: 0 3px 0 var(--da-bord), 0 0 12px var(--da-lueur);
+}
+
+body #accueil .nini-fleche {
+    border: 2px solid #fff;
+    background: linear-gradient(180deg, var(--da-violet-clair), var(--da-violet-fonce));
+    box-shadow: 0 3px 0 var(--da-bord);
+}
+
+body #accueil .nini-carrousel-bouton,
+body #accueil .nini-retour-demarrage {
+    border: 3px solid #fff;
+    background: linear-gradient(180deg, var(--da-violet-clair), var(--da-violet) 50%, var(--da-violet-fonce));
+    color: #fff;
+    font-family: var(--da-police);
+    font-weight: 400;
+    text-shadow: 0 2px 0 var(--da-bord);
+    box-shadow: 0 4px 0 var(--da-bord), 0 0 16px var(--da-lueur), inset 0 3px 4px rgba(255, 255, 255, 0.35);
+}
+
+body #accueil .nini-carrousel-bouton:disabled { opacity: 0.45; }
+
+body #accueil .nini-supprimer-progression {
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    background: linear-gradient(180deg, #6b2d6a, #3a1245);
+    color: #ffd6f5;
+    font-family: var(--da-police);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+}
+
+body #accueil .nini-accueil-entete h2 {
+    font-family: var(--da-police);
+    font-weight: 400;
+    text-shadow: 0 4px 0 var(--da-bord), 0 0 18px var(--da-lueur);
+}
+
+body #accueil .nini-accueil-entete > p:first-of-type,
+body #accueil .nini-accueil-entete span:first-child {
+    font-family: var(--da-police);
+}
+body #selection-niveaux #grille-niveaux > button:not(:disabled) {
+    border: 2px solid #fff;
+    background: linear-gradient(180deg, #a76cf5, #6a35c4);
+    box-shadow: 0 0 0 1px var(--da-bord), 0 3px 0 var(--da-bord), 0 0 10px var(--da-lueur);
+}
+
+body #selection-niveaux #grille-niveaux > button:disabled {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: linear-gradient(180deg, #3a2470, #24134d);
+    box-shadow: none;
+}
+body #jeu-rush .rush-overlay-contenu h2 {
+    color: #fff;
+    font-family: var(--da-police);
+    font-weight: 400;
+    text-shadow: 0 3px 0 var(--da-bord), 0 0 14px var(--da-lueur);
+}
+
+body #jeu-rush .rush-commandes-mobiles button {
+    border: 2px solid #fff;
+    background: linear-gradient(180deg, rgba(199, 155, 255, 0.85), rgba(106, 53, 196, 0.85));
+    color: #fff;
+}

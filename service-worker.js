@@ -1,10 +1,11 @@
-const CACHE_NAME = 'nini-adventures-v32';
+const CACHE_NAME = 'nini-adventures-v33';
 const CACHE_PREFIX = 'nini-adventures-';
 const APP_ASSETS = [
     './',
     './index.html',
     './manifest.webmanifest',
     './style.css',
+    './da-nini.css',
     './navigation-jeux.js',
     './titre-demarrage.js',
     './projet-panneau.js',
