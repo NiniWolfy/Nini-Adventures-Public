@@ -966,8 +966,19 @@
         })();
 
         if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) {
+            const avaitControleur = Boolean(navigator.serviceWorker.controller);
+            let rechargee = false;
+
+            // Une nouvelle version prend la main : on recharge une fois pour l'afficher.
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!avaitControleur || rechargee) return;
+                rechargee = true;
+                window.location.reload();
+            });
+
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js')
+                navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
+                    .then((registration) => registration.update())
                     .catch((erreur) => {
                         console.error('Nini Adventures : impossible d’activer le mode hors ligne.', erreur);
                     });
