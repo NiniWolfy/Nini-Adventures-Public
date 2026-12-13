@@ -101,6 +101,7 @@ let jumpTutorielDirectionSuivante = 0;
 let jumpMonstres = [];
 let jumpTempsApparitionMonstre = 0;
 let jumpIdentifiantMonstre = 0;
+let jumpParticulesMonstre = [];
 
 let jumpCamera = 0;
 let jumpCameraFigee = false;
@@ -722,6 +723,7 @@ function jumpActualiserMenu() {
 
 function jumpAfficherMenu() {
     jumpEtat = "menu";
+    jumpParticulesMonstre = [];
     jumpArreterSonPropulsion();
     jumpTutorielActif = false;
     jumpTutorielPhase = "plateformes";
@@ -802,6 +804,7 @@ function jumpChargerProgression() {
 
         jumpEffetMessage = s.effetMessage || "";
         jumpEffetMessageTemps = jumpNombre(s.effetMessageTemps);
+        jumpParticulesMonstre = [];
 
         return true;
 
@@ -878,6 +881,39 @@ function jumpSon(frequence, duree, type = "sine", volume = 0.06) {
 function jumpSonSaut() {
     const frequences = [105, 210, 420, 840, 1680];
     jumpSon(frequences[Math.floor(Math.random() * frequences.length)], 0.12);
+}
+
+function jumpSonClaque() {
+    if (!jumpAudio ||
+        (typeof window.obtenirEtatSonNini === "function" && !window.obtenirEtatSonNini())) return;
+
+    const duree = 0.12;
+    const maintenant = jumpAudio.currentTime;
+    const buffer = jumpAudio.createBuffer(1, Math.ceil(jumpAudio.sampleRate * duree), jumpAudio.sampleRate);
+    const donnees = buffer.getChannelData(0);
+    for (let i = 0; i < donnees.length; i++) {
+        donnees[i] = Math.random() * 2 - 1;
+    }
+
+    const source = jumpAudio.createBufferSource();
+    const filtre = jumpAudio.createBiquadFilter();
+    const gain = jumpAudio.createGain();
+    source.buffer = buffer;
+    filtre.type = "bandpass";
+    filtre.frequency.setValueAtTime(1200, maintenant);
+    filtre.Q.setValueAtTime(0.7, maintenant);
+    gain.gain.setValueAtTime(0.18, maintenant);
+    gain.gain.exponentialRampToValueAtTime(0.001, maintenant + duree);
+    source.connect(filtre);
+    filtre.connect(gain);
+    gain.connect(jumpAudio.destination);
+    source.onended = () => {
+        source.disconnect();
+        filtre.disconnect();
+        gain.disconnect();
+    };
+    source.start(maintenant);
+    source.stop(maintenant + duree);
 }
 
 function jumpSonRessort() {
@@ -1530,6 +1566,7 @@ function jumpNouvellePartie(options = {}) {
     jumpMonstres = [];
     jumpTempsApparitionMonstre = 0;
     jumpIdentifiantMonstre = 0;
+    jumpParticulesMonstre = [];
 
     jumpJetpackTemps = 0;
     jumpFuseeTemps = 0;
@@ -2551,7 +2588,7 @@ function jumpTutorielActualiserMonstre(delta) {
 }
 
 /* APPARITION ET DÉPLACEMENT DES MONSTRES */
-function jumpActualiserMonstres(delta) {
+function jumpActualiserMonstres(delta, anciennePositionY = jumpJoueur && jumpJoueur.y) {
     if (!jumpJoueur) return;
 
     if (jumpTutorielActif) {
@@ -2614,6 +2651,8 @@ function jumpActualiserMonstres(delta) {
             continue;
         }
 
+        const ancienHautMonstre = monstre.y - monstre.rayon;
+
         // DÉPLACEMENT HORIZONTAL OU VERTICAL.
         if (monstre.mouvement === "horizontal") {
             monstre.x += monstre.vitesseX * facteur;
@@ -2632,12 +2671,31 @@ function jumpActualiserMonstres(delta) {
             continue;
         }
 
+        const joueurGauche = jumpJoueur.x + 5;
+        const joueurDroite = jumpJoueur.x + jumpJoueur.largeur - 5;
+        const joueurBas = jumpJoueur.y + jumpJoueur.hauteur - 5;
+        const ancienBas = anciennePositionY + jumpJoueur.hauteur - 5;
+        const hautMonstre = monstre.y - monstre.rayon;
+
+        if (
+            jumpVies > 0 && jumpJoueur.vitesseY > 0 &&
+            ancienBas <= ancienHautMonstre && joueurBas >= hautMonstre &&
+            joueurBas - ancienBas > hautMonstre - ancienHautMonstre &&
+            joueurDroite > monstre.x - monstre.rayon &&
+            joueurGauche < monstre.x + monstre.rayon
+        ) {
+            jumpMonstres.splice(i, 1);
+            jumpJoueur.y = hautMonstre - jumpJoueur.hauteur + 5;
+            jumpJoueur.vitesseY = JUMP_PHYSIQUE.saut;
+            jumpCameraFigee = false;
+            jumpCreerParticulesMonstre(monstre);
+            jumpSonClaque();
+            continue;
+        }
+
         // COLLISION AVEC NINI.
         if (jumpInvulnerabilite <= 0) {
-            const joueurGauche = jumpJoueur.x + 5;
-            const joueurDroite = jumpJoueur.x + jumpJoueur.largeur - 5;
             const joueurHaut = jumpJoueur.y + 5;
-            const joueurBas = jumpJoueur.y + jumpJoueur.hauteur - 5;
 
             const pointX = Math.max(
                 joueurGauche,
@@ -2661,6 +2719,22 @@ function jumpActualiserMonstres(delta) {
                 continue;
             }
         }
+    }
+}
+
+function jumpCreerParticulesMonstre(monstre) {
+    for (let i = 0; i < 12; i++) {
+        const angle = Math.PI * 2 * i / 12;
+        const vitesse = 1.5 + Math.random() * 2;
+        jumpParticulesMonstre.push({
+            x: monstre.x,
+            y: monstre.y,
+            vitesseX: Math.cos(angle) * vitesse,
+            vitesseY: Math.sin(angle) * vitesse,
+            rayon: 2 + Math.random() * 2,
+            couleur: monstre.couleur,
+            temps: 500
+        });
     }
 }
 
@@ -4687,6 +4761,30 @@ function jumpActualiserEffets(delta) {
     if (jumpEffetMessageTemps > 0 && delta > 0) {
         jumpEffetMessageTemps = Math.max(0, jumpEffetMessageTemps - delta);
     }
+
+    if (delta > 0 && jumpParticulesMonstre.length) {
+        const facteur = delta / 16.67;
+        for (const particule of jumpParticulesMonstre) {
+            particule.x += particule.vitesseX * facteur;
+            particule.y += particule.vitesseY * facteur;
+            particule.temps -= delta;
+        }
+        jumpParticulesMonstre = jumpParticulesMonstre.filter(p => p.temps > 0);
+    }
+}
+
+function jumpDessinerParticulesMonstre() {
+    if (jumpParticulesMonstre.length) {
+        jumpCtx.save();
+        for (const particule of jumpParticulesMonstre) {
+            jumpCtx.globalAlpha = Math.min(1, particule.temps / 500);
+            jumpCtx.fillStyle = particule.couleur;
+            jumpCtx.beginPath();
+            jumpCtx.arc(particule.x, particule.y - jumpCamera, particule.rayon, 0, Math.PI * 2);
+            jumpCtx.fill();
+        }
+        jumpCtx.restore();
+    }
 }
 
 function jumpDessinerEffets() {
@@ -5078,6 +5176,7 @@ function jumpDessiner() {
         jumpAvecDecalageUI(jumpDessinerGameOver);
     }
 
+    jumpDessinerParticulesMonstre();
     jumpDessinerEffets();
 
     // Célébration au premier plan.
@@ -5270,7 +5369,7 @@ function jumpBoucle(timestamp) {
         jumpGenererMonde();
 
         // ACTUALISATION DES MONSTRES.
-        jumpActualiserMonstres(delta);
+        jumpActualiserMonstres(delta, anciennePositionY);
 
         jumpVerifierPalierBoss();
 
