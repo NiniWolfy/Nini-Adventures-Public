@@ -103,7 +103,8 @@
             zonePause: "jeuBubulle",
 
             sauvegardes: [
-                "niniBubullesProgression"
+                "niniBubullesProgression",
+                "niniBubullesPartie-v1"
             ]
 
         },

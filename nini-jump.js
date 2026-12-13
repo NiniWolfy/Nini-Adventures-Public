@@ -13,6 +13,7 @@
    - Bonus de saut, jetpack et fusée
    - Sauvegarde manuelle
    - Reprise uniquement sur demande
+   - Sauvegarde supprimée à la mort
    - Navigation compatible avec navigation-jeux.js
    - Design, couleurs et personnage conservés
 ========================================================= */
@@ -663,6 +664,7 @@ function jumpSauvegarderProgression() {
     if (
         jumpTutorielActif ||
         jumpEtat !== "paused" ||
+        jumpVies <= 0 ||
         !jumpJoueur ||
         !jumpPlateformes.length
     ) {
@@ -2756,6 +2758,7 @@ function jumpPerdreVie(message = "TOUCHÉ ! -1 VIE") {
     jumpSon(220, 0.2, "triangle");
 
     if (jumpVies <= 0) {
+        if (!jumpTutorielActif) jumpEffacerProgression();
         jumpCameraFigee = true;
         jumpJoueur.vitesseY = Math.max(0, jumpJoueur.vitesseY);
     }
@@ -5088,6 +5091,7 @@ function jumpDessinerGameOver() {
 function jumpTerminerPartie() {
     if (jumpEtat === "gameover") return;
 
+    if (!jumpTutorielActif) jumpEffacerProgression();
     jumpAfficherAideBossTutoriel(false);
     jumpEtat = "gameover";
 
