@@ -5685,9 +5685,10 @@ function jumpAjusterTailleCommandes() {
 }
 
 function jumpAppliquerResolution() {
-    const largeurAffichee = jumpCanvas.clientWidth || JUMP_LARGEUR;
+    const rect = jumpCanvas.getBoundingClientRect();
+    const largeurAffichee = rect.width || jumpCanvas.clientWidth || JUMP_LARGEUR;
     const dpr = window.devicePixelRatio || 1;
-    const echelle = Math.min(3, Math.max(1, largeurAffichee * dpr / JUMP_LARGEUR));
+    const echelle = Math.min(12, Math.max(1, largeurAffichee * dpr / JUMP_LARGEUR));
     const largeur = Math.round(JUMP_LARGEUR * echelle);
     const hauteur = Math.round(JUMP_HAUTEUR * echelle);
 

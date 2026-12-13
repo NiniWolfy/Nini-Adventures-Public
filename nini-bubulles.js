@@ -1087,7 +1087,9 @@ function dessinerNiniBulle() {
     const taille = Math.max(1, bulle.clientWidth);
     if (taille <= 1) return;
 
-    const ratio = window.devicePixelRatio || 1;
+    const rect = bulle.getBoundingClientRect();
+    const facteurAffichage = rect.width ? rect.width / taille : 1;
+    const ratio = (window.devicePixelRatio || 1) * facteurAffichage;
     const dimension = Math.round(taille * ratio);
 
     if (

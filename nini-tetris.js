@@ -46,8 +46,11 @@ const TETRIS_SUIVANT_HAUTEUR = tetrisCanvasSuivant ? tetrisCanvasSuivant.height 
 /* Résolution interne adaptée à l'écran : pas de flou ni de pixels visibles, tout le code dessine en coordonnées logiques. */
 function tetrisPreparerCanvas(canvas, ctx, largeurLogique, hauteurLogique) {
     const dpr = window.devicePixelRatio || 1;
-    const affichee = canvas.clientWidth || largeurLogique;
-    const echelle = Math.min(3, Math.max(1, affichee * dpr / largeurLogique));
+    const rect = typeof canvas.getBoundingClientRect === "function"
+        ? canvas.getBoundingClientRect()
+        : null;
+    const affichee = rect && rect.width || canvas.clientWidth || largeurLogique;
+    const echelle = Math.min(12, Math.max(1, affichee * dpr / largeurLogique));
     const largeur = Math.round(largeurLogique * echelle);
     const hauteur = Math.round(hauteurLogique * echelle);
 
