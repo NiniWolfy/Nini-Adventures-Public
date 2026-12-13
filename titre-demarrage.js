@@ -38,8 +38,15 @@
         return Math.min(window.devicePixelRatio || 1, 2);
     }
 
+    function largeurAffichee(t) {
+        const rect = typeof t.canvas.getBoundingClientRect === 'function'
+            ? t.canvas.getBoundingClientRect()
+            : null;
+        return rect && rect.width || t.canvas.clientWidth || t.L;
+    }
+
     function ajuster(t) {
-        const largeur = t.canvas.clientWidth || t.L;
+        const largeur = largeurAffichee(t);
         t.canvas.width = Math.round(largeur * ratio());
         t.canvas.height = Math.round(largeur * ratio() * t.H / t.L);
     }
@@ -109,7 +116,7 @@
 
     function dessiner(t, temps) {
         if (!t.canvas.clientWidth) return;
-        if (Math.abs(t.canvas.width - t.canvas.clientWidth * ratio()) > 2) ajuster(t);
+        if (Math.abs(t.canvas.width - largeurAffichee(t) * ratio()) > 2) ajuster(t);
         const ctx = t.ctx;
         const s = mouvementReduit ? 0 : temps / 1000;
         ctx.setTransform(t.canvas.width / t.L, 0, 0, t.canvas.width / t.L, 0, 0);
